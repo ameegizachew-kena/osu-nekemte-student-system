@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,7 +110,7 @@ NEKEMTE CAMPUS<br>STUDENT PORTAL
 <form id="transcriptForm">
 <div class="searchrow">
 <input id="transcriptCode" placeholder="Enter Verification Code" required>
-<button type="submit">Search</button>
+<button type="submit" id="transcriptButton">Search</button>
 </div>
 </form>
 <div id="transcriptMessage" class="message"></div>
@@ -339,42 +338,70 @@ showMessage("forgotMessage","Password reset instructions have been sent to your 
 }
 });
 
-// OFFICIAL TRANSCRIPT VERIFICATION
+// OFFICIAL TRANSCRIPT VERIFICATION - FIXED
 $("transcriptForm").addEventListener("submit",async e=>{
 e.preventDefault();
+
 clearResult("transcriptResult");
+$("transcriptMessage").className="message";
+
+const b=$("transcriptButton");
+b.disabled=true;
+b.textContent="Checking...";
+
+try{
+const code=$("transcriptCode").value.trim();
 
 const {data,error}=await db.rpc("verify_transcript_code",{
-p_code:$("transcriptCode").value.trim()
+p_code:code
 });
 
 if(error){
-showMessage("transcriptMessage","Verification service is not ready: "+error.message);
+throw error;
+}
+
+// SQL RETURNS TABLE, SO SUPABASE RETURNS AN ARRAY OF ROWS
+const record=Array.isArray(data)?data[0]:data;
+
+if(!record){
+showMessage(
+"transcriptMessage",
+"No valid transcript was found for this verification code."
+);
 return;
 }
 
-if(!data?.found){
-showMessage("transcriptMessage","No valid transcript was found for this verification code.");
-return;
-}
-
-showMessage("transcriptMessage","Transcript verified successfully.","success");
+showMessage(
+"transcriptMessage",
+"Transcript verified successfully.",
+"success"
+);
 
 resultBox("transcriptResult",[
-["Student Name",data.full_name],
-["Student ID",data.student_id],
-["Program",data.program],
-["Qualification",data.qualification],
-["Graduation Year",String(data.graduation_year??"")],
-["Issue Date",data.issue_date],
-["Record Status",data.status]
+["Student Name",record.student_name],
+["Student ID",record.student_id],
+["Department",record.department],
+["Level",record.level],
+["Year",record.year_level],
+["Transcript Status",record.verification_status]
 ]);
+
+}catch(err){
+showMessage(
+"transcriptMessage",
+"Verification service error: "+(err.message||"Please try again.")
+);
+}finally{
+b.disabled=false;
+b.textContent="Search";
+}
 });
 
 // STUDENT VERIFICATION
 $("studentVerifyForm").addEventListener("submit",async e=>{
 e.preventDefault();
 clearResult("studentVerifyResult");
+$("studentVerifyMessage").className="message";
 
 const {data,error}=await db.rpc("verify_student_id",{
 p_student_id:$("verifyStudentId").value.trim()
@@ -406,6 +433,7 @@ resultBox("studentVerifyResult",[
 $("trackerForm").addEventListener("submit",async e=>{
 e.preventDefault();
 clearResult("trackerResult");
+$("trackerMessage").className="message";
 
 const {data,error}=await db.rpc("track_application",{
 p_application_number:$("applicationNumber").value.trim(),
