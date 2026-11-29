@@ -652,7 +652,134 @@ document.getElementById("applicationAdminForm")
 });
 
 // INITIALIZE DASHBOARD
-checkAdmin();
+  
+// OFFICIAL TRANSCRIPT MANAGEMENT
+
+async function loadTranscriptRecords() {
+  const box = document.getElementById("transcriptAdminList");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  const { data, error } = await db
+    .from("transcript_verifications")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Could not load transcript records: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = "No transcript records found.";
+    return;
+  }
+
+  data.forEach(record => {
+    const item = document.createElement("div");
+    item.className = "record-item";
+
+    const heading = document.createElement("h3");
+    heading.textContent = record.student_name;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Student ID: " + record.student_id +
+      " | Department: " + record.department +
+      " | Qualification: " + record.level +
+      " | Year: " + record.year_level +
+      " | Graduation Year: " + (record.graduation_year || "N/A") +
+      " | Issue Date: " + (record.issue_date || "N/A") +
+      " | Verification Code: " + record.verification_code +
+      " | Status: " + record.verification_status;
+
+    item.append(heading, details);
+    box.appendChild(item);
+  });
+}
+
+document.getElementById("transcriptAdminForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = e.target.querySelector("button[type='submit']");
+  button.disabled = true;
+  button.textContent = "Creating...";
+
+  try {
+    const studentId =
+      document.getElementById("trStudentId").value.trim();
+
+    const department =
+      document.getElementById("trProgram").value.trim();
+
+    const qualification =
+      document.getElementById("trQualification").value.trim();
+
+    const graduationYear =
+      document.getElementById("trYear").value.trim();
+
+    const issueDate =
+      document.getElementById("trIssueDate").value;
+
+    if (!studentId || !department || !qualification ||
+        !graduationYear || !issueDate) {
+      throw new Error("Please complete all transcript fields.");
+    }
+
+    // Find the real student in the students table
+    const { data: student, error: studentError } = await db
+      .from("students")
+      .select("full_name, student_id, department, level, year_level")
+      .eq("student_id", studentId)
+      .maybeSingle();
+
+    if (studentError) throw studentError;
+
+    if (!student) {
+      throw new Error("Student ID was not found in the student database.");
+    }
+
+    const verificationCode = randomCode("OSU-TR-");
+
+    const transcript = {
+      verification_code: verificationCode,
+      student_name: student.full_name,
+      student_id: student.student_id,
+      department: department,
+      level: qualification,
+      year_level: student.year_level,
+      graduation_year: graduationYear,
+      issue_date: issueDate,
+      verification_status: "Valid"
+    };
+
+    const { data, error } = await db
+      .from("transcript_verifications")
+      .insert(transcript)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    alert(
+      "Transcript created successfully!\n\n" +
+      "Student: " + data.student_name +
+      "\nVerification Code: " + data.verification_code
+    );
+
+    e.target.reset();
+    await loadTranscriptRecords();
+
+  } catch (error) {
+    alert("Transcript Error: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Transcript Verification";
+  }
+});
+checkAdmin().then(() => loadTranscriptRecords());
 
 </script>
 
