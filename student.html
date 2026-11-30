@@ -3,467 +3,488 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1728">
+  <meta name="theme-color" content="#ffffff">
   <title>OSU Nekemte | Student Portal</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style> 
-.menu-area {
-  position: relative;
-  margin-right: auto;
-}
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --primary: #087653;
+      --primary-light: #e7f5ef;
+      --text: #172b3a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 5px 20px rgba(15, 23, 42, .06);
+    }
 
-.menu-toggle {
-  width: 43px;
-  height: 43px;
-  border: 1px solid #dce5e1;
-  background: #f0f7f3;
-  color: #087653;
-  border-radius: 9px;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-.menu-dropdown {
-  display: none;
-  position: absolute;
-  top: 52px;
-  left: 0;
-  width: 220px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 10px 28px rgba(0,0,0,.13);
-  padding: 8px;
-  z-index: 100;
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
 
-.menu-dropdown.show {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
+    /* HEADER */
+    header {
+      background: white;
+      color: var(--text);
+      padding: 18px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-.menu-dropdown button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: none;
-  background: white;
-  color: #263b50;
-  padding: 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-    
-.menu-dropdown button:hover {
-  background: #e7f5ef;
-  color: #087653;
-}
+    .menu-area {
+      position: relative;
+      margin-right: auto;
+    }
 
-.menu-dropdown button:first-child {
-  background: #087653;
-  color: white;
-}
-:root {
-  --bg: #f4f7fb;
-  --surface: #ffffff;
-  --primary: #087653;
-  --primary-light: #e7f5ef;
-  --text: #172b3a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --shadow: 0 5px 20px rgba(15, 23, 42, .06);
-}
+    .menu-toggle {
+      width: 43px;
+      height: 43px;
+      border: 1px solid #dce5e1;
+      background: #f0f7f3;
+      color: var(--primary);
+      border-radius: 9px;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: Arial, Helvetica, sans-serif;
-}
+    .menu-toggle:hover {
+      background: var(--primary);
+      color: white;
+    }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-}
+    /* VERTICAL MENU */
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 52px;
+      left: 0;
+      width: 220px;
+      max-height: 75vh;
+      overflow-y: auto;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.13);
+      padding: 8px;
+      z-index: 100;
+    }
 
-header {
-  background: #ffffff;
-  color: var(--text);
-  padding: 18px 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
+    .menu-dropdown.show {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
 
-.brand h2 {
-  color: var(--primary);
-  font-size: 21px;
-  margin-bottom: 5px;
-}
+    .menu-dropdown button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: white;
+      color: #263b50;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .2s ease;
+      margin-bottom: 3px;
+    }
 
-.brand p {
-  color: var(--muted);
-  font-size: 13px;
-}
+    .menu-dropdown button:hover,
+    .menu-dropdown button.active {
+      background: var(--primary);
+      color: white;
+    }
 
-.container {
-  width: min(1150px, 94%);
-  margin: 25px auto;
-  padding-bottom: 35px;
-}
+    .brand {
+      flex: 1;
+      text-align: center;
+    }
 
-.welcome {
-  background: #ffffff;
-  padding: 25px;
-  border-radius: 14px;
-  margin-bottom: 20px;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-}
+    .brand h2 {
+      color: var(--primary);
+      font-size: 21px;
+      margin-bottom: 5px;
+    }
 
-.welcome h2 {
-  color: var(--primary);
-  margin-bottom: 8px;
-  font-size: 23px;
-}
+    .brand p {
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-.muted {
-  color: var(--muted);
-  line-height: 1.7;
-}
+    .logout-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 12px 19px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
 
-/* HORIZONTAL NAVIGATION */
-nav {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 9px;
-  margin-bottom: 20px;
-  overflow-x: auto;
-  padding: 5px 2px 12px;
-  scrollbar-width: thin;
-}
+    .logout-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
 
-nav button {
-  flex: 0 0 auto;
-  min-width: 115px;
-  border: 1px solid var(--border);
-  padding: 13px 17px;
-  background: #ffffff;
-  color: #334155;
-  border-radius: 9px;
-  font-weight: bold;
-  cursor: pointer;
-  white-space: nowrap;
-}
+    /* MAIN CONTAINER */
+    .container {
+      width: min(1150px, 94%);
+      margin: 25px auto;
+      padding-bottom: 35px;
+    }
 
-nav button.active {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-}
+    .welcome {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
 
-.section {
-  display: none;
-  background: #ffffff;
-  padding: 25px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  margin-bottom: 20px;
-}
+    .welcome h2 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-size: 23px;
+    }
 
-.section.active {
-  display: block;
-}
+    .muted {
+      color: var(--muted);
+      line-height: 1.7;
+    }
 
-.section h2 {
-  color: var(--primary);
-  margin-bottom: 20px;
-  font-size: 22px;
-}
+    .student-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 17px;
+    }
 
-.section h3 {
-  color: var(--primary);
-  margin: 20px 0 12px;
-}
+    .summary-tag {
+      display: inline-block;
+      padding: 8px 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+    }
 
-/* HORIZONTAL INFORMATION CARDS */
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
+    /* SECTIONS */
+    .section {
+      display: none;
+      background: white;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
 
-.info-card {
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  padding: 17px;
-  border-radius: 10px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
+    .section.active {
+      display: block;
+    }
 
-.info-card small {
-  display: block;
-  color: var(--muted);
-  margin-bottom: 8px;
-  font-size: 12px;
-}
+    .section h2 {
+      color: var(--primary);
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
 
-.info-card strong {
-  display: block;
-  color: #172b3a;
-  font-size: 15px;
-  line-height: 1.5;
-}
+    .section h3 {
+      color: var(--primary);
+      margin: 20px 0 12px;
+    }
 
-/* PROFILE PHOTO */
-.profile-heading {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 20px;
-  margin-bottom: 22px;
-  background: #f8fafc;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-}
+    /* INFORMATION CARDS */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
 
-.profile-photo {
-  width: 115px;
-  height: 115px;
-  flex: 0 0 115px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #d1fae5;
-  background: #e7f5ef;
-}
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 10px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
 
-.profile-initials {
-  width: 115px;
-  height: 115px;
-  flex: 0 0 115px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 35px;
-  font-weight: bold;
-  border: 4px solid #d1fae5;
-}
+    .info-card small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
 
-.profile-heading h3 {
-  margin: 0 0 7px;
-  color: var(--primary);
-  font-size: 21px;
-}
+    .info-card strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
 
-.profile-heading p {
-  color: var(--muted);
-  line-height: 1.6;
-}
+    /* PROFILE */
+    .profile-heading {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 20px;
+      margin-bottom: 22px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
 
-label {
-  display: block;
-  margin: 14px 0 7px;
-  font-weight: bold;
-  color: #334155;
-  font-size: 14px;
-}
+    .profile-photo,
+    .profile-initials {
+      width: 115px;
+      height: 115px;
+      flex: 0 0 115px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #d1fae5;
+    }
 
-input, select, textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 15px;
-  background: #ffffff;
-  color: #172b3a;
-  outline: none;
-}
+    .profile-photo {
+      background: #e7f5ef;
+    }
 
-input:focus, select:focus, textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(8, 118, 83, .1);
-}
+    .profile-initials {
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+      font-weight: bold;
+    }
 
-textarea {
-  resize: vertical;
-}
+    .profile-heading h3 {
+      margin: 0 0 7px;
+      color: var(--primary);
+      font-size: 21px;
+    }
 
-.main-btn {
-  border: none;
-  background: var(--primary);
-  color: white;
-  padding: 13px 19px;
-  border-radius: 8px;
-  margin-top: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .profile-heading p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
 
-.main-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
+    /* FORMS */
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      font-weight: bold;
+      color: #334155;
+      font-size: 14px;
+    }
 
-.logout-btn {
-  background: #dc2626;
-  color: white;
-  border: none;
-  padding: 12px 19px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-}
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
 
-.message {
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: 8px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(8, 118, 83, .1);
+    }
 
-.message:empty {
-  display: none;
-}
+    textarea {
+      resize: vertical;
+    }
 
-.message.error {
-  color: #991b1b;
-  background: #fee2e2;
-}
+    .main-btn {
+      border: none;
+      background: var(--primary);
+      color: white;
+      padding: 13px 19px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.message.success {
-  color: #166534;
-  background: #dcfce7;
-}
+    .main-btn:hover,
+    .refresh-btn:hover {
+      background: #065b40;
+    }
 
-.message.info {
-  color: #075985;
-  background: #e0f2fe;
-}
+    .main-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
 
-.request-card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 16px;
-  margin-top: 12px;
-  background: #f8fafc;
-}
+    /* MESSAGES */
+    .message {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
 
-.request-card p {
-  margin: 8px 0;
-  color: #334155;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
+    .message:empty {
+      display: none;
+    }
 
-.status {
-  font-weight: bold;
-  color: var(--primary);
-}
+    .message.error {
+      color: #991b1b;
+      background: #fee2e2;
+    }
 
-.empty {
-  text-align: center;
-  color: var(--muted);
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 10px;
-  padding: 20px;
-  margin-top: 15px;
-}
+    .message.success {
+      color: #166534;
+      background: #dcfce7;
+    }
 
-.refresh-btn {
-  background: var(--primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 16px;
-  cursor: pointer;
-  font-weight: bold;
-  margin: 10px 0;
-}
+    .message.info {
+      color: #075985;
+      background: #e0f2fe;
+    }
 
-.divider {
-  border: 0;
-  border-top: 1px solid var(--border);
-  margin: 22px 0;
-}
+    /* WITHDRAWAL */
+    .request-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 12px;
+      background: #f8fafc;
+    }
 
-.hidden {
-  display: none !important;
-}
+    .request-card h3 {
+      margin-top: 0;
+    }
 
-footer {
-  text-align: center;
-  color: var(--muted);
-  padding: 25px;
-  font-size: 13px;
-}
+    .request-card p {
+      margin: 8px 0;
+      color: #334155;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
 
-@media (max-width: 750px) {
-  .info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 15px;
+    }
 
-  .section {
-    padding: 18px;
-  }
-}
+    .refresh-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 10px 0;
+    }
 
-@media (max-width: 480px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
 
-  .profile-heading {
-    align-items: center;
-    gap: 14px;
-    padding: 14px;
-  }
+    .hidden {
+      display: none !important;
+    }
 
-  .profile-photo,
-  .profile-initials {
-    width: 85px;
-    height: 85px;
-    flex-basis: 85px;
-    font-size: 27px;
-  }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px;
+      font-size: 13px;
+    }
 
-  .profile-heading h3 {
-    font-size: 17px;
-  }
-
-  header {
-    padding: 14px 4%;
-  }
-
-  .brand h2 {
-    font-size: 17px;
-  }
-}
-
-      nav {
-        grid-template-columns: repeat(2, minmax(0,1fr));
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 750px) {
+      .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
+      .section {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 480px) {
       .info-grid {
         grid-template-columns: 1fr;
+      }
+
+      .profile-heading {
+        gap: 14px;
+        padding: 14px;
+      }
+
+      .profile-photo,
+      .profile-initials {
+        width: 85px;
+        height: 85px;
+        flex-basis: 85px;
+        font-size: 27px;
+      }
+
+      .profile-heading h3 {
+        font-size: 17px;
+      }
+
+      header {
+        padding: 14px 4%;
+      }
+
+      .brand h2 {
+        font-size: 17px;
+      }
+
+      .brand p {
+        font-size: 11px;
+      }
+
+      .logout-btn {
+        padding: 10px 12px;
+        font-size: 12px;
+      }
+
+      .menu-dropdown {
+        width: 210px;
       }
     }
   </style>
@@ -472,19 +493,26 @@ footer {
 <body>
 
 <header>
+
   <div class="menu-area">
-    <button id="menuToggle" class="menu-toggle" aria-label="Open menu">
+    <button
+      id="menuToggle"
+      class="menu-toggle"
+      aria-label="Open menu"
+      aria-expanded="false">
       ⋮
     </button>
 
     <div id="menuDropdown" class="menu-dropdown">
-      <button data-section="profile">👤 Profile</button>
+
+      <button class="active" data-section="profile">👤 Profile</button>
       <button data-section="home">🏠 Home</button>
       <button data-section="contact">📞 Contact</button>
       <button data-section="academic">🎓 Academic</button>
       <button data-section="transcript">📄 Transcript</button>
       <button data-section="payment">💳 Payment</button>
       <button data-section="withdrawal">📝 Withdrawal</button>
+
     </div>
   </div>
 
@@ -494,7 +522,9 @@ footer {
   </div>
 
   <button class="logout-btn" id="logoutBtn">Logout</button>
+
 </header>
+
 
 <main class="container">
 
@@ -505,7 +535,11 @@ footer {
   <div id="dashboard" class="hidden">
 
     <div class="welcome">
-      <h2>Welcome, <span id="welcomeName">Student</span></h2>
+
+      <h2>
+        Welcome, <span id="welcomeName">Student</span>
+      </h2>
+
       <p class="muted">
         Welcome to your personal student dashboard.
       </p>
@@ -515,24 +549,17 @@ footer {
         <span class="summary-tag" id="summaryDepartment">Department</span>
         <span class="summary-tag" id="summaryStatus">Status</span>
       </div>
-    </div>
 
-    <nav>
-      <button class="active" data-section="home">Home</button>
-      <button data-section="profile">Profile</button>
-      <button data-section="contact">Contact</button>
-      <button data-section="academic">Academic</button>
-      <button data-section="transcript">Transcript</button>
-      <button data-section="payment">Payment</button>
-      <button data-section="withdrawal">Withdrawal</button>
-    </nav>
+    </div>
 
 
     <!-- HOME -->
-    <section id="home" class="section active">
+    <section id="home" class="section">
+
       <h2>Home Dashboard</h2>
 
       <div class="info-grid">
+
         <div class="info-card">
           <small>Student Name</small>
           <strong id="homeName">Loading...</strong>
@@ -567,80 +594,87 @@ footer {
           <small>Student Status</small>
           <strong id="homeStatus">Loading...</strong>
         </div>
+
       </div>
 
       <div id="accountNotice" class="message info"></div>
+
     </section>
 
-<!-- PROFILE -->
-<section id="profile" class="section">
-  <h2>My Profile</h2>
 
-  <div class="profile-heading">
+    <!-- PROFILE -->
+    <section id="profile" class="section active">
 
-    <img
-      id="profilePhoto"
-      class="profile-photo hidden"
-      alt="Student Profile Photo"
-    >
+      <h2>My Profile</h2>
 
-    <div id="profileInitials" class="profile-initials">
-      ST
-    </div>
+      <div class="profile-heading">
 
-    <div>
-      <h3 id="profileDisplayName">Student Name</h3>
-      <p id="profileDisplayId">Student ID</p>
-      <p id="profileDisplayDepartment">Department</p>
-    </div>
+        <img
+          id="profilePhoto"
+          class="profile-photo hidden"
+          alt="Student Profile Photo">
 
-  </div>
+        <div id="profileInitials" class="profile-initials">
+          ST
+        </div>
 
-  <div class="info-grid">
+        <div>
+          <h3 id="profileDisplayName">Student Name</h3>
+          <p id="profileDisplayId">Student ID</p>
+          <p id="profileDisplayDepartment">Department</p>
+        </div>
 
-    <div class="info-card">
-      <small>Full Name</small>
-      <strong id="profileName">-</strong>
-    </div>
+      </div>
 
-    <div class="info-card">
-      <small>Student ID</small>
-      <strong id="profileStudentId">-</strong>
-    </div>
+      <div class="info-grid">
 
-    <div class="info-card">
-      <small>Department</small>
-      <strong id="profileDepartment">-</strong>
-    </div>
+        <div class="info-card">
+          <small>Full Name</small>
+          <strong id="profileName">-</strong>
+        </div>
 
-    <div class="info-card">
-      <small>Level</small>
-      <strong id="profileLevel">-</strong>
-    </div>
+        <div class="info-card">
+          <small>Student ID</small>
+          <strong id="profileStudentId">-</strong>
+        </div>
 
-    <div class="info-card">
-      <small>Year Level</small>
-      <strong id="profileYear">-</strong>
-    </div>
+        <div class="info-card">
+          <small>Department</small>
+          <strong id="profileDepartment">-</strong>
+        </div>
 
-    <div class="info-card">
-      <small>Stream</small>
-      <strong id="profileStream">-</strong>
-    </div>
+        <div class="info-card">
+          <small>Level</small>
+          <strong id="profileLevel">-</strong>
+        </div>
 
-    <div class="info-card">
-      <small>Account Status</small>
-      <strong id="profileStatus">-</strong>
-    </div>
+        <div class="info-card">
+          <small>Year Level</small>
+          <strong id="profileYear">-</strong>
+        </div>
 
-  </div>
-</section>
+        <div class="info-card">
+          <small>Stream</small>
+          <strong id="profileStream">-</strong>
+        </div>
+
+        <div class="info-card">
+          <small>Account Status</small>
+          <strong id="profileStatus">-</strong>
+        </div>
+
+      </div>
+
+    </section>
+
 
     <!-- CONTACT -->
     <section id="contact" class="section">
+
       <h2>Contact Information</h2>
 
       <div class="info-grid">
+
         <div class="info-card">
           <small>Email Address</small>
           <strong id="contactEmail">-</strong>
@@ -660,15 +694,19 @@ footer {
           <small>Guardian Phone</small>
           <strong id="contactGuardianPhone">-</strong>
         </div>
+
       </div>
+
     </section>
 
 
     <!-- ACADEMIC -->
     <section id="academic" class="section">
+
       <h2>Academic Information</h2>
 
       <div class="info-grid">
+
         <div class="info-card">
           <small>Department</small>
           <strong id="academicDepartment">-</strong>
@@ -683,11 +721,13 @@ footer {
           <small>Year Level</small>
           <strong id="academicYear">-</strong>
         </div>
+
       </div>
 
       <hr class="divider">
 
       <h3>GPA / CGPA</h3>
+
       <p class="muted">
         GPA and CGPA will appear here after official semester
         results are connected to the academic records database.
@@ -698,14 +738,17 @@ footer {
       </div>
 
       <h3>Semester Results</h3>
+
       <div class="empty">
         No semester results are available yet.
       </div>
+
     </section>
 
 
     <!-- TRANSCRIPT -->
     <section id="transcript" class="section">
+
       <h2>Official Transcript</h2>
 
       <p class="muted">
@@ -716,14 +759,17 @@ footer {
       <div class="empty">
         Transcript records are not connected yet.
       </div>
+
     </section>
 
 
     <!-- PAYMENT -->
     <section id="payment" class="section">
+
       <h2>Payment Information</h2>
 
       <div class="info-grid">
+
         <div class="info-card">
           <small>Payment Status</small>
           <strong>Not connected</strong>
@@ -733,17 +779,20 @@ footer {
           <small>Payment Slip</small>
           <strong>Not connected</strong>
         </div>
+
       </div>
 
       <div class="empty">
         Payment information will appear here after the payment
         records and payment slip system are connected.
       </div>
+
     </section>
 
 
     <!-- WITHDRAWAL -->
     <section id="withdrawal" class="section">
+
       <h2>Withdrawal Request</h2>
 
       <p class="muted">
@@ -774,28 +823,41 @@ footer {
           placeholder="Write your explanation here..."
           required></textarea>
 
-        <button class="main-btn" id="withdrawalSubmit" type="submit">
+        <button
+          class="main-btn"
+          id="withdrawalSubmit"
+          type="submit">
           Submit Withdrawal Request
         </button>
 
-        <div id="withdrawalMessage" class="message" role="status"></div>
+        <div
+          id="withdrawalMessage"
+          class="message"
+          role="status"></div>
+
       </form>
 
       <hr class="divider">
 
       <h3>My Withdrawal Requests</h3>
 
-      <button type="button" class="refresh-btn" id="refreshWithdrawal">
+      <button
+        type="button"
+        class="refresh-btn"
+        id="refreshWithdrawal">
         Refresh History
       </button>
 
       <div id="withdrawalHistory">
         Loading withdrawal requests...
       </div>
+
     </section>
 
   </div>
+
 </main>
+
 
 <footer>
   OSU Nekemte Student Portal
@@ -804,6 +866,7 @@ footer {
 
 <script>
   // SUPABASE CONNECTION
+
   const SUPABASE_URL =
     "https://udebmbzafavpdimoayuw.supabase.co";
 
@@ -820,6 +883,7 @@ footer {
 
 
   // HELPER FUNCTIONS
+
   function setText(id, value) {
     const element = document.getElementById(id);
 
@@ -834,54 +898,105 @@ footer {
   function showMessage(id, message, type) {
     const element = document.getElementById(id);
 
+    if (!element) return;
+
     element.textContent = message;
     element.className = "message " + type;
   }
 
 
-// THREE DOT MENU
-const menuToggle = document.getElementById("menuToggle");
-const menuDropdown = document.getElementById("menuDropdown");
+  // THREE DOT MENU
 
-menuToggle.addEventListener("click", function(event) {
-  event.stopPropagation();
-  menuDropdown.classList.toggle("show");
-});
+  const menuToggle = document.getElementById("menuToggle");
+  const menuDropdown = document.getElementById("menuDropdown");
 
-document.addEventListener("click", function(event) {
-  if (!menuDropdown.contains(event.target) &&
-      !menuToggle.contains(event.target)) {
-    menuDropdown.classList.remove("show");
-  }
-});
+  menuToggle.addEventListener("click", function(event) {
+    event.stopPropagation();
 
-// MENU NAVIGATION
-document.querySelectorAll(".menu-dropdown button").forEach(button => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.section;
+    const isOpen = menuDropdown.classList.toggle("show");
 
-    document.querySelectorAll(".section").forEach(section => {
-      section.classList.remove("active");
-    });
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+  });
 
-    document.getElementById(target).classList.add("active");
+  // Close menu when clicking outside
 
-    menuDropdown.classList.remove("show");
-
-    if (target === "withdrawal") {
-      loadWithdrawalHistory();
+  document.addEventListener("click", function(event) {
+    if (
+      !menuDropdown.contains(event.target) &&
+      !menuToggle.contains(event.target)
+    ) {
+      menuDropdown.classList.remove("show");
+      menuToggle.setAttribute("aria-expanded", "false");
     }
   });
-});
 
-// DEFAULT PAGE: PROFILE
-document.querySelectorAll(".section").forEach(section => {
-  section.classList.remove("active");
-});
 
-document.getElementById("profile").classList.add("active");
+  // MENU NAVIGATION AND GREEN ACTIVE BUTTON
+
+  document.querySelectorAll(".menu-dropdown button").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      const target = button.dataset.section;
+      const selectedSection = document.getElementById(target);
+
+      if (!selectedSection) return;
+
+      // Hide all sections
+
+      document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+      });
+
+      // Show selected section
+
+      selectedSection.classList.add("active");
+
+      // Remove active class from all menu buttons
+
+      document.querySelectorAll(".menu-dropdown button").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      // Make selected button green
+
+      button.classList.add("active");
+
+      // Close menu
+
+      menuDropdown.classList.remove("show");
+      menuToggle.setAttribute("aria-expanded", "false");
+
+      // Load withdrawal history when opening withdrawal
+
+      if (target === "withdrawal") {
+        loadWithdrawalHistory();
+      }
+
+    });
+
+  });
+
+
+  // DEFAULT PAGE: PROFILE
+
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  document.getElementById("profile").classList.add("active");
+
+  document.querySelectorAll(".menu-dropdown button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  document.querySelector(
+    '.menu-dropdown button[data-section="profile"]'
+  ).classList.add("active");
+
 
   // LOAD STUDENT SESSION AND PROFILE
+
   async function loadStudent() {
 
     showMessage(
@@ -917,11 +1032,13 @@ document.getElementById("profile").classList.add("active");
       }
 
       if (!data) {
+
         showMessage(
           "pageMessage",
           "Student profile was not found. Please contact the administrator.",
           "error"
         );
+
         return;
       }
 
@@ -941,10 +1058,12 @@ document.getElementById("profile").classList.add("active");
       );
 
     }
+
   }
 
 
   // DISPLAY STUDENT INFORMATION
+
   function displayStudent(student) {
 
     const name = student.full_name || "Student";
@@ -956,7 +1075,9 @@ document.getElementById("profile").classList.add("active");
     setText("summaryDepartment", student.department);
     setText("summaryStatus", student.status);
 
+
     // HOME
+
     setText("homeName", name);
     setText("homeStudentId", studentId);
     setText("homeDepartment", student.department);
@@ -965,54 +1086,76 @@ document.getElementById("profile").classList.add("active");
     setText("homeStream", student.stream);
     setText("homeStatus", student.status);
 
-// PROFILE
-setText("profileName", name);
-setText("profileStudentId", studentId);
-setText("profileDepartment", student.department);
-setText("profileLevel", student.level);
-setText("profileYear", student.year_level);
-setText("profileStream", student.stream);
-setText("profileStatus", student.status);
 
-// PROFILE HEADING
-setText("profileDisplayName", name);
-setText("profileDisplayId", "Student ID: " + (studentId || "-"));
-setText(
-  "profileDisplayDepartment",
-  student.department || "Department not available"
-);
+    // PROFILE
 
-// PROFILE INITIALS
-const initials = name
-  .trim()
-  .split(/\s+/)
-  .slice(0, 2)
-  .map(word => word.charAt(0).toUpperCase())
-  .join("");
+    setText("profileName", name);
+    setText("profileStudentId", studentId);
+    setText("profileDepartment", student.department);
+    setText("profileLevel", student.level);
+    setText("profileYear", student.year_level);
+    setText("profileStream", student.stream);
+    setText("profileStatus", student.status);
 
-const initialsBox = document.getElementById("profileInitials");
-const photo = document.getElementById("profilePhoto");
 
-initialsBox.textContent = initials || "ST";
+    // PROFILE HEADING
 
-// If a photo URL exists in the student record, display it.
-const photoUrl = student.photo_url;
+    setText("profileDisplayName", name);
 
-if (photoUrl) {
-  photo.src = photoUrl;
-  photo.classList.remove("hidden");
-  initialsBox.classList.add("hidden");
+    setText(
+      "profileDisplayId",
+      "Student ID: " + (studentId || "-")
+    );
 
-  photo.onerror = function() {
-    photo.classList.add("hidden");
-    initialsBox.classList.remove("hidden");
-  };
-} else {
-  photo.classList.add("hidden");
-  initialsBox.classList.remove("hidden");
-}
+    setText(
+      "profileDisplayDepartment",
+      student.department || "Department not available"
+    );
+
+
+    // PROFILE INITIALS
+
+    const initials = name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word.charAt(0).toUpperCase())
+      .join("");
+
+    const initialsBox = document.getElementById("profileInitials");
+    const photo = document.getElementById("profilePhoto");
+
+    initialsBox.textContent = initials || "ST";
+
+
+    // PROFILE PHOTO
+
+    const photoUrl = student.photo_url;
+
+    if (photoUrl) {
+
+      photo.src = photoUrl;
+
+      photo.onload = function() {
+        photo.classList.remove("hidden");
+        initialsBox.classList.add("hidden");
+      };
+
+      photo.onerror = function() {
+        photo.classList.add("hidden");
+        initialsBox.classList.remove("hidden");
+      };
+
+    } else {
+
+      photo.classList.add("hidden");
+      initialsBox.classList.remove("hidden");
+
+    }
+
 
     // CONTACT
+
     setText(
       "contactEmail",
       student.email || currentSession.user.email
@@ -1022,13 +1165,19 @@ if (photoUrl) {
     setText("contactGuardian", student.guardian_name);
     setText("contactGuardianPhone", student.guardian_phone);
 
+
     // ACADEMIC
+
     setText("academicDepartment", student.department);
     setText("academicLevel", student.level);
     setText("academicYear", student.year_level);
 
+
     // ACCOUNT STATUS NOTICE
-    if (student.status === "active") {
+
+    if (
+      String(student.status || "").toLowerCase() === "active"
+    ) {
 
       showMessage(
         "accountNotice",
@@ -1049,10 +1198,12 @@ if (photoUrl) {
       document.getElementById("withdrawalSubmit").disabled = true;
 
     }
+
   }
 
 
   // SUBMIT WITHDRAWAL REQUEST
+
   document
     .getElementById("withdrawalForm")
     .addEventListener("submit", async function(event) {
@@ -1073,7 +1224,9 @@ if (photoUrl) {
         return;
       }
 
-      if (currentStudent.status !== "active") {
+      if (
+        String(currentStudent.status || "").toLowerCase() !== "active"
+      ) {
 
         showMessage(
           "withdrawalMessage",
@@ -1140,7 +1293,9 @@ if (photoUrl) {
 
       } finally {
 
-        submitButton.disabled = currentStudent.status !== "active";
+        submitButton.disabled =
+          String(currentStudent.status || "").toLowerCase() !== "active";
+
         submitButton.textContent = "Submit Withdrawal Request";
 
       }
@@ -1149,6 +1304,7 @@ if (photoUrl) {
 
 
   // LOAD WITHDRAWAL HISTORY
+
   async function loadWithdrawalHistory() {
 
     const history = document.getElementById("withdrawalHistory");
@@ -1177,11 +1333,14 @@ if (photoUrl) {
       if (!data || data.length === 0) {
 
         const empty = document.createElement("div");
+
         empty.className = "empty";
+
         empty.textContent =
           "You have not submitted any withdrawal requests.";
 
         history.appendChild(empty);
+
         return;
       }
 
@@ -1236,21 +1395,25 @@ if (photoUrl) {
         "Unable to load withdrawal requests: " + error.message;
 
     }
+
   }
 
 
   // REFRESH WITHDRAWAL HISTORY
+
   document
     .getElementById("refreshWithdrawal")
     .addEventListener("click", loadWithdrawalHistory);
 
 
   // LOGOUT
+
   document
     .getElementById("logoutBtn")
     .addEventListener("click", async () => {
 
       const button = document.getElementById("logoutBtn");
+
       button.disabled = true;
       button.textContent = "Logging out...";
 
@@ -1262,6 +1425,7 @@ if (photoUrl) {
         button.textContent = "Logout";
 
         alert("Logout failed: " + error.message);
+
         return;
       }
 
@@ -1271,6 +1435,7 @@ if (photoUrl) {
 
 
   // START PORTAL
+
   loadStudent();
 
 </script>
