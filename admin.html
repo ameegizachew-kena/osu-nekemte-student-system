@@ -1411,205 +1411,66 @@ document.getElementById("transcriptAdminForm")
    WITHDRAWAL REQUEST MANAGEMENT
 ================================= */
 
-async function loadWithdrawalRequests() {
-  const box =
-    document.getElementById("withdrawalAdminList");
 
-  const message =
-    document.getElementById("withdrawalAdminMessage");
+async function updateWithdrawal(newStatus) {
+  if (!["Pending", "Approved", "Rejected"].includes(newStatus)) {
+    showMessage(message, "Invalid withdrawal status.", true);
+    return;
+  }
 
-  if (!box || !message) return;
+  if (
+    !confirm(
+      "Are you sure you want to set this request to " +
+      newStatus + "?"
+    )
+  ) {
+    return;
+  }
 
-  box.replaceChildren();
+  save.disabled = true;
+  approve.disabled = true;
+  reject.disabled = true;
 
-  showMessage(message, "Loading withdrawal requests...");
+  showMessage(message, "Updating withdrawal request...");
 
-  const { data, error } = await db
-    .from("withdrawal_requests")
-    .select("*")
-    .order("created_at", { ascending: false });
+  try {
+    const { data: updated, error: updateError } = await db
+      .from("withdrawal_requests")
+      .update({
+        status: newStatus,
+        admin_remark: remark.value.trim() || null,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", request.id)
+      .select("id, status");
 
-  if (error) {
+    if (updateError) throw updateError;
+
+    if (!updated || updated.length === 0) {
+      throw new Error(
+        "No request updated. Check Admin permissions."
+      );
+    }
+
     showMessage(
       message,
-      "Unable to load requests: " + error.message,
+      "Withdrawal request updated successfully."
+    );
+
+    await loadWithdrawalRequests();
+
+  } catch (error) {
+    showMessage(
+      message,
+      "Update failed: " + error.message,
       true
     );
-
-    box.textContent = "Could not load withdrawal requests.";
-    return;
+  } finally {
+    save.disabled = false;
+    approve.disabled = false;
+    reject.disabled = false;
   }
-
-  if (!data || data.length === 0) {
-    showMessage(message, "No withdrawal requests found.");
-    box.textContent = "No requests available.";
-    return;
-  }
-
-  for (const request of data) {
-    const student = allStudents.find(
-      s => s.auth_user_id === request.auth_user_id
-    );
-
-    const card = document.createElement("div");
-    card.className = "withdrawal-card";
-
-    const heading = document.createElement("h3");
-
-    heading.textContent = student
-      ? safeText(student.full_name)
-      : "Student record not found";
-
-    card.appendChild(heading);
-
-    function addLine(label, value) {
-      const p = document.createElement("p");
-      p.textContent = label + ": " + safeText(value);
-      card.appendChild(p);
-    }
-
-    addLine("Student ID", student?.student_id);
-    addLine("Department", student?.department);
-    addLine("Email", student?.email);
-    addLine("Reason", request.reason);
-    addLine("Description", request.description);
-
-    addLine(
-      "Submitted",
-      request.created_at
-        ? new Date(request.created_at).toLocaleString()
-        : "Not available"
-    );
-
-    addLine("Current Status", request.status);
-
-    const statusLabel = document.createElement("label");
-    statusLabel.textContent = "Change Request Status";
-
-    const select = document.createElement("select");
-
-    ["Pending", "Approved", "Rejected"].forEach(value => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
-      select.appendChild(option);
-    });
-
-    select.value = request.status || "Pending";
-
-    const remarkLabel = document.createElement("label");
-    remarkLabel.textContent = "Admin Remark";
-
-    const remark = document.createElement("textarea");
-    remark.rows = 3;
-    remark.placeholder = "Write an admin remark...";
-    remark.value = request.admin_remark || "";
-
-    const actions = document.createElement("div");
-    actions.className = "withdrawal-actions";
-
-    const save = document.createElement("button");
-    save.textContent = "Save Status";
-    save.className = "withdrawal-save";
-
-    const approve = document.createElement("button");
-    approve.textContent = "Approve";
-    approve.className = "withdrawal-approve";
-
-    const reject = document.createElement("button");
-    reject.textContent = "Reject";
-    reject.className = "withdrawal-reject";
-
-
-    async function updateWithdrawal(newStatus) {
-      if (
-        !confirm(
-          "Are you sure you want to set this request to " +
-          newStatus + "?"
-        )
-      ) {
-        return;
-      }
-
-      save.disabled = true;
-      approve.disabled = true;
-      reject.disabled = true;
-
-      showMessage(message, "Updating withdrawal request...");
-
-      const { data: updated, error: updateError } = await db
-        .from("withdrawal_requests")
-        .update({
-          status: newStatus,
-          admin_remark: remark.value.trim() || null
-        })
-        .eq("id", request.id)
-        .select("id,status");
-
-      save.disabled = false;
-      approve.disabled = false;
-      reject.disabled = false;
-
-      if (updateError) {
-        showMessage(
-          message,
-          "Update failed: " + updateError.message,
-          true
-        );
-        return;
-      }
-
-      if (!updated || updated.length === 0) {
-        showMessage(
-          message,
-          "No request updated. Check Admin permissions.",
-          true
-        );
-        return;
-      }
-
-      showMessage(
-        message,
-        "Withdrawal request updated successfully."
-      );
-
-      await loadWithdrawalRequests();
-    }
-
-
-    save.addEventListener("click", () => {
-      updateWithdrawal(select.value);
-    });
-
-    approve.addEventListener("click", () => {
-      select.value = "Approved";
-      updateWithdrawal("Approved");
-    });
-
-    reject.addEventListener("click", () => {
-      select.value = "Rejected";
-      updateWithdrawal("Rejected");
-    });
-
-    actions.append(save, approve, reject);
-
-    card.append(
-      statusLabel,
-      select,
-      remarkLabel,
-      remark,
-      actions
-    );
-
-    box.appendChild(card);
-  }
-
-  showMessage(
-    message,
-    data.length + " withdrawal request(s) loaded."
-  );
 }
-
 
 /* REFRESH WITHDRAWAL REQUESTS */
 
