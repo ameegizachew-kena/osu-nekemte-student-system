@@ -1061,10 +1061,9 @@
 
   }
 
-
   // DISPLAY STUDENT INFORMATION
 
-  function displayStudent(student) {
+  async function displayStudent(student) {
 
     const name = student.full_name || "Student";
     const studentId = student.student_id;
@@ -1075,9 +1074,7 @@
     setText("summaryDepartment", student.department);
     setText("summaryStatus", student.status);
 
-
     // HOME
-
     setText("homeName", name);
     setText("homeStudentId", studentId);
     setText("homeDepartment", student.department);
@@ -1086,9 +1083,7 @@
     setText("homeStream", student.stream);
     setText("homeStatus", student.status);
 
-
     // PROFILE
-
     setText("profileName", name);
     setText("profileStudentId", studentId);
     setText("profileDepartment", student.department);
@@ -1097,9 +1092,7 @@
     setText("profileStream", student.stream);
     setText("profileStatus", student.status);
 
-
     // PROFILE HEADING
-
     setText("profileDisplayName", name);
 
     setText(
@@ -1112,9 +1105,7 @@
       student.department || "Department not available"
     );
 
-
     // PROFILE INITIALS
-
     const initials = name
       .trim()
       .split(/\s+/)
@@ -1127,35 +1118,38 @@
 
     initialsBox.textContent = initials || "ST";
 
+    // PRIVATE PROFILE PHOTO - SIGNED URL
+    photo.classList.add("hidden");
+    initialsBox.classList.remove("hidden");
+    photo.removeAttribute("src");
 
-    // PROFILE PHOTO
+    if (student.photo_url) {
+      try {
+        const { data, error } = await db.storage
+          .from("student-photos")
+          .createSignedUrl(student.photo_url, 3600);
 
-    const photoUrl = student.photo_url;
+        if (error) throw error;
 
-    if (photoUrl) {
+        if (data && data.signedUrl) {
+          photo.onload = function () {
+            photo.classList.remove("hidden");
+            initialsBox.classList.add("hidden");
+          };
 
-      photo.src = photoUrl;
+          photo.onerror = function () {
+            photo.classList.add("hidden");
+            initialsBox.classList.remove("hidden");
+          };
 
-      photo.onload = function() {
-        photo.classList.remove("hidden");
-        initialsBox.classList.add("hidden");
-      };
-
-      photo.onerror = function() {
-        photo.classList.add("hidden");
-        initialsBox.classList.remove("hidden");
-      };
-
-    } else {
-
-      photo.classList.add("hidden");
-      initialsBox.classList.remove("hidden");
-
+          photo.src = data.signedUrl;
+        }
+      } catch (error) {
+        console.error("Profile photo error:", error.message);
+      }
     }
 
-
     // CONTACT
-
     setText(
       "contactEmail",
       student.email || currentSession.user.email
@@ -1165,20 +1159,15 @@
     setText("contactGuardian", student.guardian_name);
     setText("contactGuardianPhone", student.guardian_phone);
 
-
     // ACADEMIC
-
     setText("academicDepartment", student.department);
     setText("academicLevel", student.level);
     setText("academicYear", student.year_level);
 
-
-    // ACCOUNT STATUS NOTICE
-
+    // ACCOUNT STATUS
     if (
       String(student.status || "").toLowerCase() === "active"
     ) {
-
       showMessage(
         "accountNotice",
         "Your student account is active.",
@@ -1188,7 +1177,6 @@
       document.getElementById("withdrawalSubmit").disabled = false;
 
     } else {
-
       showMessage(
         "accountNotice",
         "Your account is not active yet. Please contact the administration.",
@@ -1196,9 +1184,7 @@
       );
 
       document.getElementById("withdrawalSubmit").disabled = true;
-
     }
-
   }
 
 
