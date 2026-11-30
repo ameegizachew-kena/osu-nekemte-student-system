@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -517,14 +516,18 @@ if(!a.session){
 throw Error("Email confirmation must be OFF in Supabase Authentication settings.");
 }
 
-const path=a.user.id+"/profile."+ext(f);
+const path = a.user.id + "/profile";
 
-const {error:ue}=await db.storage.from("student-photos").upload(path,f,{
-upsert:true,
-contentType:f.type||"image/jpeg"
-});
+const { error: ue } = await db.storage
+  .from("student-photos")
+  .upload(path, f, {
+    upsert: false,
+    contentType: f.type || "image/jpeg"
+  });
 
-if(ue)throw Error("Photo upload failed: "+ue.message);
+if (ue) {
+  throw Error("Photo upload failed: " + ue.message);
+}
 
 const {data:s,error:se}=await db.from("students").insert({
 auth_user_id:a.user.id,
