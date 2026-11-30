@@ -3,121 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OSU Nekemte - Student Dashboard</title>
+<title>OSU Nekemte - Student Portal</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial,sans-serif;
-  background:#f1f5f9;
-  color:#263746;
+* {
+  box-sizing: border-box;
 }
-header{
-  background:#12334a;
-  color:white;
-  padding:18px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fa;
+  color: #263746;
 }
-header h2{font-size:18px}
-.logout{
-  background:#dc2626;
-  color:white;
-  border:0;
-  padding:10px 15px;
-  border-radius:7px;
+
+header {
+  background: #176b91;
+  color: white;
+  padding: 20px;
+  text-align: center;
 }
-.container{
-  max-width:950px;
-  margin:auto;
-  padding:18px;
+
+header h2 {
+  margin: 0 0 6px;
 }
-.nav{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-  margin-bottom:18px;
+
+header p {
+  margin: 0;
+  font-size: 13px;
 }
-.nav button{
-  border:0;
-  padding:15px 8px;
-  border-radius:8px;
-  background:white;
-  color:#287ca4;
-  font-weight:bold;
-  cursor:pointer;
+
+.container {
+  max-width: 850px;
+  margin: 20px auto;
+  padding: 0 15px 35px;
 }
-.nav button.active{
-  background:#287ca4;
-  color:white;
+
+.student-header {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px #0000000c;
 }
-.card{
-  background:white;
-  padding:20px;
-  border-radius:12px;
-  margin-bottom:15px;
-  box-shadow:0 2px 8px #0000000a;
+
+.student-header h3 {
+  color: #176b91;
+  margin-top: 0;
 }
-.card h2{
-  color:#17648b;
-  margin-bottom:15px;
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
 }
-.welcome{
-  background:#17648b;
-  color:white;
-  padding:24px;
-  border-radius:12px;
-  margin-bottom:18px;
+
+nav button {
+  border: 0;
+  padding: 14px 5px;
+  background: white;
+  color: #176b91;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
 }
-.welcome h2{margin-bottom:8px}
-.info{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
+
+nav button.active {
+  background: #176b91;
+  color: white;
 }
-.info div{
-  padding:13px;
-  background:#f1f8fb;
-  border-radius:8px;
-  overflow-wrap:anywhere;
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px #0000000c;
 }
-.info small{
-  display:block;
-  color:#64748b;
-  margin-bottom:6px;
+
+.panel h3 {
+  color: #176b91;
+  margin-top: 0;
 }
-.info strong{font-size:14px}
-.notice{
-  padding:13px;
-  background:#fff7df;
-  color:#805b00;
-  border-radius:8px;
-  line-height:1.6;
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
-.message{
-  margin:12px 0;
-  padding:12px;
-  border-radius:7px;
-  line-height:1.5;
+
+.info-card {
+  background: #f3f8fb;
+  padding: 15px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
 }
-.hidden{display:none!important}
-.status{
-  display:inline-block;
-  background:#dcfce7;
-  color:#166534;
-  padding:6px 12px;
-  border-radius:20px;
-  font-size:13px;
+
+.info-card small {
+  display: block;
+  color: #657987;
+  margin-bottom: 7px;
 }
-@media(max-width:520px){
-  .container{padding:12px}
-  .info{grid-template-columns:1fr}
-  header h2{font-size:15px}
-  .nav button{font-size:13px}
+
+.info-card strong {
+  color: #176b91;
+}
+
+.profile-row {
+  padding: 13px 0;
+  border-bottom: 1px solid #e8edf0;
+  overflow-wrap: anywhere;
+}
+
+.profile-row span {
+  display: block;
+  color: #71818b;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.profile-row strong {
+  color: #263746;
+}
+
+.status {
+  display: inline-block;
+  background: #fff4d8;
+  color: #805900;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.message {
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  background: #fff0f0;
+  color: #a12626;
+  overflow-wrap: anywhere;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.logout {
+  background: #d94b4b;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #71818b;
+  font-size: 13px;
+}
+
+@media(max-width:520px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  nav button {
+    font-size: 12px;
+  }
 }
 </style>
 </head>
@@ -125,236 +182,330 @@ header h2{font-size:18px}
 <body>
 
 <header>
-  <h2>OSU Nekemte | Student Portal</h2>
-  <button class="logout" id="logoutBtn">Logout</button>
+  <h2>OROMIA STATE UNIVERSITY</h2>
+  <p>NEKEMTE CAMPUS - STUDENT PORTAL</p>
 </header>
 
-<main class="container">
+<div class="container">
 
-  <nav class="nav">
+  <div class="student-header">
+    <h3 id="welcomeName">Welcome, Student</h3>
+    <p id="welcomeId">Student ID: Loading...</p>
+    <button class="logout" id="logoutButton">Logout</button>
+  </div>
+
+  <div id="pageMessage" class="message hidden"></div>
+
+  <nav>
     <button class="active" data-page="home">Home</button>
     <button data-page="profile">Profile</button>
     <button data-page="academic">Academic</button>
   </nav>
 
-  <div id="message" class="message hidden"></div>
-
   <!-- HOME -->
-  <section id="homePage">
-    <div class="welcome">
-      <h2>Welcome, <span id="homeName">Student</span></h2>
-      <p>Welcome to Oromia State University Student Portal.</p>
-    </div>
+  <section id="homePage" class="panel">
+    <h3>Home</h3>
+    <p>Welcome to your student dashboard.</p>
 
-    <div class="card">
-      <h2>Student Overview</h2>
-      <div class="info">
-        <div>
-          <small>Student ID</small>
-          <strong id="homeId">Loading...</strong>
-        </div>
-        <div>
-          <small>Department</small>
-          <strong id="homeDepartment">Loading...</strong>
-        </div>
-        <div>
-          <small>Year Level</small>
-          <strong id="homeYear">Loading...</strong>
-        </div>
-        <div>
-          <small>Registration Status</small>
-          <strong id="homeStatus">Loading...</strong>
-        </div>
+    <div class="card-grid">
+
+      <div class="info-card">
+        <small>Student Name</small>
+        <strong id="homeName">Loading...</strong>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>Portal Services</h2>
-      <p>Use the menu above to view your profile and academic information.</p>
+      <div class="info-card">
+        <small>Student ID</small>
+        <strong id="homeId">Loading...</strong>
+      </div>
+
+      <div class="info-card">
+        <small>Department</small>
+        <strong id="homeDepartment">Loading...</strong>
+      </div>
+
+      <div class="info-card">
+        <small>Academic Level</small>
+        <strong id="homeLevel">Loading...</strong>
+      </div>
+
+      <div class="info-card">
+        <small>Year</small>
+        <strong id="homeYear">Loading...</strong>
+      </div>
+
+      <div class="info-card">
+        <small>Student Status</small>
+        <strong id="homeStatus">Loading...</strong>
+      </div>
+
     </div>
   </section>
 
   <!-- PROFILE -->
-  <section id="profilePage" class="hidden">
-    <div class="card">
-      <h2>My Student Profile</h2>
-      <div id="profileStatus"></div>
+  <section id="profilePage" class="panel hidden">
+    <h3>My Profile</h3>
 
-      <div class="info">
-        <div><small>Full Name</small><strong id="pName">-</strong></div>
-        <div><small>Student ID</small><strong id="pId">-</strong></div>
-        <div><small>Email</small><strong id="pEmail">-</strong></div>
-        <div><small>Phone Number</small><strong id="pPhone">-</strong></div>
-        <div><small>Department</small><strong id="pDepartment">-</strong></div>
-        <div><small>Level</small><strong id="pLevel">-</strong></div>
-        <div><small>Year Level</small><strong id="pYear">-</strong></div>
-        <div><small>Stream</small><strong id="pStream">-</strong></div>
-        <div><small>Guardian Name</small><strong id="pGuardian">-</strong></div>
-        <div><small>Guardian Phone</small><strong id="pGuardianPhone">-</strong></div>
-      </div>
+    <div class="profile-row">
+      <span>Full Name</span>
+      <strong id="profileName">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Student ID</span>
+      <strong id="profileId">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Email Address</span>
+      <strong id="profileEmail">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Phone Number</span>
+      <strong id="profilePhone">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Department</span>
+      <strong id="profileDepartment">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Level</span>
+      <strong id="profileLevel">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Year</span>
+      <strong id="profileYear">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Stream</span>
+      <strong id="profileStream">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Guardian Name</span>
+      <strong id="profileGuardian">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Guardian Phone</span>
+      <strong id="profileGuardianPhone">Loading...</strong>
+    </div>
+
+    <div class="profile-row">
+      <span>Account Status</span>
+      <strong id="profileStatus">Loading...</strong>
     </div>
   </section>
 
   <!-- ACADEMIC -->
-  <section id="academicPage" class="hidden">
-    <div class="card">
-      <h2>Academic Information</h2>
-      <p class="notice">
-        Academic records will appear here after the university
-        administrator publishes your academic information.
-      </p>
+  <section id="academicPage" class="panel hidden">
+    <h3>Academic Information</h3>
+
+    <div class="info-card">
+      <small>Department</small>
+      <strong id="academicDepartment">Not available</strong>
     </div>
 
-    <div class="card">
-      <h2>My Courses</h2>
-      <p>No published course records are available yet.</p>
+    <br>
+
+    <div class="info-card">
+      <small>Current Level</small>
+      <strong id="academicLevel">Not available</strong>
     </div>
 
-    <div class="card">
-      <h2>Semester Results</h2>
-      <p>No published semester results are available yet.</p>
+    <br>
+
+    <div class="info-card">
+      <small>Current Year</small>
+      <strong id="academicYear">Not available</strong>
     </div>
 
-    <div class="card">
-      <h2>GPA / CGPA</h2>
-      <p>GPA and CGPA will appear after verified grades are published.</p>
+    <br>
+
+    <h3>Semester Results</h3>
+    <p>Semester results will appear here when the university adds your grades to the academic records system.</p>
+
+    <h3>GPA and CGPA</h3>
+    <div class="card-grid">
+
+      <div class="info-card">
+        <small>GPA</small>
+        <strong>Not available</strong>
+      </div>
+
+      <div class="info-card">
+        <small>CGPA</small>
+        <strong>Not available</strong>
+      </div>
+
     </div>
+
+    <br>
+
+    <p>
+      <strong>Note:</strong>
+      Your official grades, GPA and CGPA will be displayed after the academic records are connected.
+    </p>
   </section>
 
-</main>
+</div>
+
+<footer>
+  Powered by OSU · Oromia State University
+</footer>
 
 <script>
-const SUPABASE_URL =
-"https://udebmbzafavpdimoayuw.supabase.co";
+const SUPABASE_URL = "https://udebmbzafavpdimoayuw.supabase.co";
 
-const SUPABASE_KEY =
+const SUPABASE_ANON_KEY =
 "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
 
 const $ = id => document.getElementById(id);
 
-function showMessage(text){
-  $("message").textContent = text;
-  $("message").classList.remove("hidden");
+function display(id, value) {
+  $(id).textContent =
+    value === null || value === undefined || value === ""
+      ? "Not available"
+      : String(value);
 }
 
-function valueOrDash(value){
-  return value || "Not available";
+function showError(message) {
+  $("pageMessage").textContent = message;
+  $("pageMessage").classList.remove("hidden");
 }
 
 // PAGE NAVIGATION
-document.querySelectorAll("[data-page]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll("[data-page]").forEach(b=>{
-      b.classList.toggle("active",b===button);
+document.querySelectorAll("[data-page]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll("[data-page]").forEach(item => {
+      item.classList.toggle("active", item === button);
     });
 
-    ["home","profile","academic"].forEach(page=>{
-      $(page+"Page").classList.toggle(
+    ["home", "profile", "academic"].forEach(page => {
+      $(page + "Page").classList.toggle(
         "hidden",
-        page!==button.dataset.page
+        page !== button.dataset.page
       );
     });
+
   });
+
 });
 
-// LOAD STUDENT PROFILE
-async function loadStudent(){
+// LOAD STUDENT INFORMATION
+async function loadStudent() {
 
-  const {data:{session},error:sessionError} =
-    await db.auth.getSession();
+  try {
 
-  if(sessionError || !session){
-    location.replace("index.html");
-    return;
-  }
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
 
-  const {data,error} = await db
-    .from("students")
-    .select("*")
-    .eq("auth_user_id",session.user.id)
-    .maybeSingle();
+    if (sessionError) throw sessionError;
 
-  if(error){
-    showMessage("Unable to load student profile: "+error.message);
-    return;
-  }
+    const session = sessionData.session;
 
-  if(!data){
-    showMessage(
-      "Student record not found. Please contact the administrator."
+    if (!session) {
+      location.replace("index.html");
+      return;
+    }
+
+    const { data: student, error } = await db
+      .from("students")
+      .select(`
+        student_id,
+        full_name,
+        email,
+        phone_number,
+        department,
+        level,
+        year_level,
+        stream,
+        guardian_name,
+        guardian_phone,
+        status
+      `)
+      .eq("auth_user_id", session.user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!student) {
+      showError(
+        "Student profile was not found. Please contact the administrator."
+      );
+      return;
+    }
+
+    // HEADER
+    display("welcomeName", "Welcome, " + student.full_name);
+    display("welcomeId", "Student ID: " + student.student_id);
+
+    // HOME
+    display("homeName", student.full_name);
+    display("homeId", student.student_id);
+    display("homeDepartment", student.department);
+    display("homeLevel", student.level);
+    display("homeYear", student.year_level);
+    display("homeStatus", student.status);
+
+    // PROFILE
+    display("profileName", student.full_name);
+    display("profileId", student.student_id);
+    display("profileEmail", student.email);
+    display("profilePhone", student.phone_number);
+    display("profileDepartment", student.department);
+    display("profileLevel", student.level);
+    display("profileYear", student.year_level);
+    display("profileStream", student.stream);
+    display("profileGuardian", student.guardian_name);
+    display("profileGuardianPhone", student.guardian_phone);
+    display("profileStatus", student.status);
+
+    // ACADEMIC
+    display("academicDepartment", student.department);
+    display("academicLevel", student.level);
+    display("academicYear", student.year_level);
+
+  } catch (error) {
+
+    showError(
+      "Unable to load student information: " + error.message
     );
-    return;
+
   }
 
-  // HOME DATA
-  $("homeName").textContent =
-    valueOrDash(data.full_name);
-
-  $("homeId").textContent =
-    valueOrDash(data.student_id);
-
-  $("homeDepartment").textContent =
-    valueOrDash(data.department);
-
-  $("homeYear").textContent =
-    valueOrDash(data.year_level);
-
-  $("homeStatus").textContent =
-    valueOrDash(data.status);
-
-  // PROFILE DATA
-  $("pName").textContent =
-    valueOrDash(data.full_name);
-
-  $("pId").textContent =
-    valueOrDash(data.student_id);
-
-  $("pEmail").textContent =
-    valueOrDash(data.email);
-
-  $("pPhone").textContent =
-    valueOrDash(data.phone_number);
-
-  $("pDepartment").textContent =
-    valueOrDash(data.department);
-
-  $("pLevel").textContent =
-    valueOrDash(data.level);
-
-  $("pYear").textContent =
-    valueOrDash(data.year_level);
-
-  $("pStream").textContent =
-    valueOrDash(data.stream);
-
-  $("pGuardian").textContent =
-    valueOrDash(data.guardian_name);
-
-  $("pGuardianPhone").textContent =
-    valueOrDash(data.guardian_phone);
-
-  $("profileStatus").innerHTML = "";
-
-  const status = document.createElement("span");
-  status.className = "status";
-  status.textContent = "Status: "+valueOrDash(data.status);
-
-  $("profileStatus").appendChild(status);
 }
 
 // LOGOUT
-$("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();
+$("logoutButton").addEventListener("click", async () => {
+
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    showError("Logout failed: " + error.message);
+    return;
+  }
+
   location.replace("index.html");
+
 });
 
+// START
 loadStudent();
+
 </script>
 
 </body>
-            </html>
+</html>
