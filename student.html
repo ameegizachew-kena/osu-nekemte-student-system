@@ -1366,10 +1366,23 @@
         description.textContent =
           "Description: " + (request.description || "-");
 
-        const remark = document.createElement("p");
-        remark.textContent =
-          "Admin Remark: " +
-          (request.admin_remark || "No remark yet");
+        
+const remark = document.createElement("p");
+remark.className = "admin-remark";
+remark.textContent =
+  "Admin Remark: " +
+  (request.admin_remark || "No remark yet");
+
+// Halluu status irratti hundaa'e
+if (String(request.status || "").toLowerCase() === "approved") {
+  remark.style.background = "#e0f2fe";
+  remark.style.color = "#075985";
+  remark.style.borderLeftColor = "#0284c7";
+} else if (String(request.status || "").toLowerCase() === "rejected") {
+  remark.style.background = "#fee2e2";
+  remark.style.color = "#991b1b";
+  remark.style.borderLeftColor = "#dc2626";
+}
 
         card.append(
           heading,
