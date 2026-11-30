@@ -8,7 +8,68 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
+  <style> 
+.menu-area {
+  position: relative;
+  margin-right: auto;
+}
+
+.menu-toggle {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #dce5e1;
+  background: #f0f7f3;
+  color: #087653;
+  border-radius: 9px;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 52px;
+  left: 0;
+  width: 220px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.13);
+  padding: 8px;
+  z-index: 100;
+}
+
+.menu-dropdown.show {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.menu-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: white;
+  color: #263b50;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu-dropdown button:hover {
+  background: #e7f5ef;
+  color: #087653;
+}
+
+.menu-dropdown button:first-child {
+  background: #087653;
+  color: white;
+}
+
     
 :root {
   --bg: #f4f7fb;
@@ -413,6 +474,22 @@ footer {
 <body>
 
 <header>
+  <div class="menu-area">
+    <button id="menuToggle" class="menu-toggle" aria-label="Open menu">
+      ⋮
+    </button>
+
+    <div id="menuDropdown" class="menu-dropdown">
+      <button data-section="profile">👤 Profile</button>
+      <button data-section="home">🏠 Home</button>
+      <button data-section="contact">📞 Contact</button>
+      <button data-section="academic">🎓 Academic</button>
+      <button data-section="transcript">📄 Transcript</button>
+      <button data-section="payment">💳 Payment</button>
+      <button data-section="withdrawal">📝 Withdrawal</button>
+    </div>
+  </div>
+
   <div class="brand">
     <h2>OSU NEKEMTE</h2>
     <p>Student Management Portal</p>
@@ -764,32 +841,47 @@ footer {
   }
 
 
-  // NAVIGATION
-  document.querySelectorAll("nav button").forEach(button => {
+// THREE DOT MENU
+const menuToggle = document.getElementById("menuToggle");
+const menuDropdown = document.getElementById("menuDropdown");
 
-    button.addEventListener("click", () => {
+menuToggle.addEventListener("click", function(event) {
+  event.stopPropagation();
+  menuDropdown.classList.toggle("show");
+});
 
-      const target = button.dataset.section;
+document.addEventListener("click", function(event) {
+  if (!menuDropdown.contains(event.target) &&
+      !menuToggle.contains(event.target)) {
+    menuDropdown.classList.remove("show");
+  }
+});
 
-      document.querySelectorAll(".section").forEach(section => {
-        section.classList.remove("active");
-      });
+// MENU NAVIGATION
+document.querySelectorAll(".menu-dropdown button").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.section;
 
-      document.querySelectorAll("nav button").forEach(item => {
-        item.classList.remove("active");
-      });
-
-      document.getElementById(target).classList.add("active");
-      button.classList.add("active");
-
-      if (target === "withdrawal") {
-        loadWithdrawalHistory();
-      }
-
+    document.querySelectorAll(".section").forEach(section => {
+      section.classList.remove("active");
     });
 
-  });
+    document.getElementById(target).classList.add("active");
 
+    menuDropdown.classList.remove("show");
+
+    if (target === "withdrawal") {
+      loadWithdrawalHistory();
+    }
+  });
+});
+
+// DEFAULT PAGE: PROFILE
+document.querySelectorAll(".section").forEach(section => {
+  section.classList.remove("active");
+});
+
+document.getElementById("profile").classList.add("active");
 
   // LOAD STUDENT SESSION AND PROFILE
   async function loadStudent() {
