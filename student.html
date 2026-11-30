@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSU Nekemte - Student Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;
+  color:#263746;
+}
+header{
+  background:#12334a;
+  color:white;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+header h2{font-size:18px}
+.logout{
+  background:#dc2626;
+  color:white;
+  border:0;
+  padding:10px 15px;
+  border-radius:7px;
+}
+.container{
+  max-width:950px;
+  margin:auto;
+  padding:18px;
+}
+.nav{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:18px;
+}
+.nav button{
+  border:0;
+  padding:15px 8px;
+  border-radius:8px;
+  background:white;
+  color:#287ca4;
+  font-weight:bold;
+  cursor:pointer;
+}
+.nav button.active{
+  background:#287ca4;
+  color:white;
+}
+.card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:15px;
+  box-shadow:0 2px 8px #0000000a;
+}
+.card h2{
+  color:#17648b;
+  margin-bottom:15px;
+}
+.welcome{
+  background:#17648b;
+  color:white;
+  padding:24px;
+  border-radius:12px;
+  margin-bottom:18px;
+}
+.welcome h2{margin-bottom:8px}
+.info{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.info div{
+  padding:13px;
+  background:#f1f8fb;
+  border-radius:8px;
+  overflow-wrap:anywhere;
+}
+.info small{
+  display:block;
+  color:#64748b;
+  margin-bottom:6px;
+}
+.info strong{font-size:14px}
+.notice{
+  padding:13px;
+  background:#fff7df;
+  color:#805b00;
+  border-radius:8px;
+  line-height:1.6;
+}
+.message{
+  margin:12px 0;
+  padding:12px;
+  border-radius:7px;
+  line-height:1.5;
+}
+.hidden{display:none!important}
+.status{
+  display:inline-block;
+  background:#dcfce7;
+  color:#166534;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:13px;
+}
+@media(max-width:520px){
+  .container{padding:12px}
+  .info{grid-template-columns:1fr}
+  header h2{font-size:15px}
+  .nav button{font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>OSU Nekemte | Student Portal</h2>
+  <button class="logout" id="logoutBtn">Logout</button>
+</header>
+
+<main class="container">
+
+  <nav class="nav">
+    <button class="active" data-page="home">Home</button>
+    <button data-page="profile">Profile</button>
+    <button data-page="academic">Academic</button>
+  </nav>
+
+  <div id="message" class="message hidden"></div>
+
+  <!-- HOME -->
+  <section id="homePage">
+    <div class="welcome">
+      <h2>Welcome, <span id="homeName">Student</span></h2>
+      <p>Welcome to Oromia State University Student Portal.</p>
+    </div>
+
+    <div class="card">
+      <h2>Student Overview</h2>
+      <div class="info">
+        <div>
+          <small>Student ID</small>
+          <strong id="homeId">Loading...</strong>
+        </div>
+        <div>
+          <small>Department</small>
+          <strong id="homeDepartment">Loading...</strong>
+        </div>
+        <div>
+          <small>Year Level</small>
+          <strong id="homeYear">Loading...</strong>
+        </div>
+        <div>
+          <small>Registration Status</small>
+          <strong id="homeStatus">Loading...</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Portal Services</h2>
+      <p>Use the menu above to view your profile and academic information.</p>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profilePage" class="hidden">
+    <div class="card">
+      <h2>My Student Profile</h2>
+      <div id="profileStatus"></div>
+
+      <div class="info">
+        <div><small>Full Name</small><strong id="pName">-</strong></div>
+        <div><small>Student ID</small><strong id="pId">-</strong></div>
+        <div><small>Email</small><strong id="pEmail">-</strong></div>
+        <div><small>Phone Number</small><strong id="pPhone">-</strong></div>
+        <div><small>Department</small><strong id="pDepartment">-</strong></div>
+        <div><small>Level</small><strong id="pLevel">-</strong></div>
+        <div><small>Year Level</small><strong id="pYear">-</strong></div>
+        <div><small>Stream</small><strong id="pStream">-</strong></div>
+        <div><small>Guardian Name</small><strong id="pGuardian">-</strong></div>
+        <div><small>Guardian Phone</small><strong id="pGuardianPhone">-</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACADEMIC -->
+  <section id="academicPage" class="hidden">
+    <div class="card">
+      <h2>Academic Information</h2>
+      <p class="notice">
+        Academic records will appear here after the university
+        administrator publishes your academic information.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>My Courses</h2>
+      <p>No published course records are available yet.</p>
+    </div>
+
+    <div class="card">
+      <h2>Semester Results</h2>
+      <p>No published semester results are available yet.</p>
+    </div>
+
+    <div class="card">
+      <h2>GPA / CGPA</h2>
+      <p>GPA and CGPA will appear after verified grades are published.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://udebmbzafavpdimoayuw.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text){
+  $("message").textContent = text;
+  $("message").classList.remove("hidden");
+}
+
+function valueOrDash(value){
+  return value || "Not available";
+}
+
+// PAGE NAVIGATION
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-page]").forEach(b=>{
+      b.classList.toggle("active",b===button);
+    });
+
+    ["home","profile","academic"].forEach(page=>{
+      $(page+"Page").classList.toggle(
+        "hidden",
+        page!==button.dataset.page
+      );
+    });
+  });
+});
+
+// LOAD STUDENT PROFILE
+async function loadStudent(){
+
+  const {data:{session},error:sessionError} =
+    await db.auth.getSession();
+
+  if(sessionError || !session){
+    location.replace("index.html");
+    return;
+  }
+
+  const {data,error} = await db
+    .from("students")
+    .select("*")
+    .eq("auth_user_id",session.user.id)
+    .maybeSingle();
+
+  if(error){
+    showMessage("Unable to load student profile: "+error.message);
+    return;
+  }
+
+  if(!data){
+    showMessage(
+      "Student record not found. Please contact the administrator."
+    );
+    return;
+  }
+
+  // HOME DATA
+  $("homeName").textContent =
+    valueOrDash(data.full_name);
+
+  $("homeId").textContent =
+    valueOrDash(data.student_id);
+
+  $("homeDepartment").textContent =
+    valueOrDash(data.department);
+
+  $("homeYear").textContent =
+    valueOrDash(data.year_level);
+
+  $("homeStatus").textContent =
+    valueOrDash(data.status);
+
+  // PROFILE DATA
+  $("pName").textContent =
+    valueOrDash(data.full_name);
+
+  $("pId").textContent =
+    valueOrDash(data.student_id);
+
+  $("pEmail").textContent =
+    valueOrDash(data.email);
+
+  $("pPhone").textContent =
+    valueOrDash(data.phone_number);
+
+  $("pDepartment").textContent =
+    valueOrDash(data.department);
+
+  $("pLevel").textContent =
+    valueOrDash(data.level);
+
+  $("pYear").textContent =
+    valueOrDash(data.year_level);
+
+  $("pStream").textContent =
+    valueOrDash(data.stream);
+
+  $("pGuardian").textContent =
+    valueOrDash(data.guardian_name);
+
+  $("pGuardianPhone").textContent =
+    valueOrDash(data.guardian_phone);
+
+  $("profileStatus").innerHTML = "";
+
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = "Status: "+valueOrDash(data.status);
+
+  $("profileStatus").appendChild(status);
+}
+
+// LOGOUT
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.replace("index.html");
+});
+
+loadStudent();
+</script>
+
+</body>
+            </html>
