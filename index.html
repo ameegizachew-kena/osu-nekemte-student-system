@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -338,7 +339,7 @@ showMessage("forgotMessage","Password reset instructions have been sent to your 
 }
 });
 
-// OFFICIAL TRANSCRIPT VERIFICATION - FIXED
+// OFFICIAL TRANSCRIPT VERIFICATION
 $("transcriptForm").addEventListener("submit",async e=>{
 e.preventDefault();
 
@@ -360,22 +361,14 @@ if(error){
 throw error;
 }
 
-// SQL RETURNS TABLE, SO SUPABASE RETURNS AN ARRAY OF ROWS
 const record=Array.isArray(data)?data[0]:data;
 
 if(!record){
-showMessage(
-"transcriptMessage",
-"No valid transcript was found for this verification code."
-);
+showMessage("transcriptMessage","No valid transcript was found for this verification code.");
 return;
 }
 
-showMessage(
-"transcriptMessage",
-"Transcript verified successfully.",
-"success"
-);
+showMessage("transcriptMessage","Transcript verified successfully.","success");
 
 resultBox("transcriptResult",[
 ["Student Name",record.student_name],
@@ -387,10 +380,7 @@ resultBox("transcriptResult",[
 ]);
 
 }catch(err){
-showMessage(
-"transcriptMessage",
-"Verification service error: "+(err.message||"Please try again.")
-);
+showMessage("transcriptMessage","Verification service error: "+(err.message||"Please try again."));
 }finally{
 b.disabled=false;
 b.textContent="Search";
