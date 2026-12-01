@@ -9,24 +9,82 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+   
+/* ADMIN MENU */
+
+.admin-menu {
+  position: relative;
+  margin: 20px 0;
+  z-index: 5;
+}
+
+.admin-menu summary {
+  list-style: none;
+  cursor: pointer;
+  background: #0284c7;
+  color: white;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.admin-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-menu-links {
+  display: grid;
+  gap: 7px;
+  background: white;
+  border: 1px solid #dce4ed;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+  box-shadow: 0 8px 20px rgba(15,23,42,.10);
+}
+
+.admin-menu-links a {
+  display: block;
+  padding: 12px;
+  text-decoration: none;
+  color: #334155;
+  border-radius: 8px;
+  background: #f5f7fb;
+  font-weight: 600;
+}
+
+.admin-menu-links a:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#overview, #students, #transcripts,
+#applications, #withdrawals, #academic {
+  scroll-margin-top: 90px;
+}
+
 /* ================================
    OSU NEKEMTE PROFESSIONAL ADMIN UI
 ================================ */
 
 :root {
-  --bg: #0b1220;
-  --surface: #111c2e;
-  --surface-light: #17263c;
-  --border: #263850;
-  --primary: #0ea5e9;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-light: #eef4fa;
+  --border: #dce4ed;
+  --primary: #0284c7;
   --primary-dark: #0284c7;
   --success: #16a34a;
   --danger: #dc2626;
   --warning: #d97706;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
+  --text: #172b4d;
+  --muted: #64748b;
   --radius: 14px;
-  --shadow: 0 12px 30px rgba(0,0,0,.22);
+  --shadow: 0 5px 18px rgba(15, 23, 42, .07);
 }
 
 * {
@@ -507,6 +565,88 @@ label {
   }
 }
 </style>
+   
+/* WHITE PROFESSIONAL THEME */
+
+body {
+  background: #f5f7fb;
+  color: #172b4d;
+}
+
+header {
+  background: #ffffff;
+  border-bottom: 1px solid #dce4ed;
+}
+
+header h2,
+.login-box h2,
+.student-card h2,
+.student-card h3,
+.record-item h3 {
+  color: #0284c7;
+}
+
+p, label {
+  color: #475569;
+}
+
+.login-box,
+.student-card,
+.stat,
+.empty {
+  background: #ffffff;
+  color: #172b4d;
+  border-color: #dce4ed;
+  box-shadow: 0 5px 18px rgba(15,23,42,.06);
+}
+
+.stat {
+  background: #ffffff;
+}
+
+.stat strong {
+  color: #0284c7;
+}
+
+input, select, textarea {
+  background: #ffffff;
+  color: #172b4d;
+  border-color: #cbd5e1;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8;
+}
+
+.filters button,
+.refresh {
+  background: #eef4fa;
+  color: #334155;
+  border-color: #dce4ed;
+}
+
+.filters button.active {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.withdrawal-card {
+  background: #ffffff;
+  border-color: #dce4ed;
+}
+
+.withdrawal-card h3 {
+  color: #0284c7;
+}
+
+.record-item {
+  border-color: #dce4ed;
+}
+
+.message {
+  color: #0284c7;
+}
 </head>
 
 <body>
@@ -547,9 +687,27 @@ label {
   <h2>Admin Dashboard</h2>
   <p id="welcome">Welcome, Admin</p>
 
+   
+<!-- ADMIN NAVIGATION MENU -->
+
+<details class="admin-menu">
+  <summary>
+    <span>☰</span> Dashboard Menu
+  </summary>
+
+  <nav class="admin-menu-links">
+    <a href="#overview">🏠 Dashboard Home</a>
+    <a href="#students">👨‍🎓 Student Management</a>
+    <a href="#transcripts">📄 Transcript Records</a>
+    <a href="#applications">📝 Application Records</a>
+    <a href="#withdrawals">↩️ Withdrawal Management</a>
+    <a href="#academic">📊 Academic Results</a>
+  </nav>
+</details>
+
   <!-- STUDENT STATISTICS -->
 
-  <div class="stats">
+<div class="stats" id="overview">
     <div class="stat">
       Total Students
       <strong id="totalCount">0</strong>
@@ -569,7 +727,7 @@ label {
 
   <!-- STUDENT FILTERS -->
 
-  <h2>Student Management</h2>
+  <h2 id="students">Student Management</h2>
 
   <div class="filters">
     <button class="active" data-filter="all">All Students</button>
@@ -588,7 +746,7 @@ label {
 
   <!-- OFFICIAL TRANSCRIPT RECORDS -->
 
-  <section class="student-card">
+<section class="student-card" id="transcripts">
     <h2>Official Transcript Records</h2>
     <p>Create a transcript verification record. Give the generated code to the graduate.</p>
 
@@ -619,7 +777,7 @@ label {
 
   <!-- APPLICATION RECORDS -->
 
-  <section class="student-card">
+<section class="student-card" id="applications">
     <h2>Application Records</h2>
     <p>Create and manage student application records.</p>
 
@@ -649,7 +807,7 @@ label {
 
   <!-- WITHDRAWAL MANAGEMENT -->
 
-  <section class="student-card">
+  <section class="student-card" id="withdrawals">
     <h2>Withdrawal Management</h2>
     <p>View and manage student withdrawal requests.</p>
 
@@ -666,13 +824,11 @@ label {
 
 </main>
 
-
 <script>
-
    
-<!-- ACADEMIC RESULTS MANAGEMENT -->
 
-<section class="student-card">
+<!-- ACADEMIC RESULTS MANAGEMENT -->
+<section class="student-card" id="academic">
   <h2>Academic Results Management</h2>
   <p>Enter and manage students' semester results.</p>
 
