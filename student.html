@@ -496,6 +496,52 @@
         width: 210px;
       }
     }
+
+/* ACADEMIC RESULTS */
+
+#semesterResults {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.semester-result {
+  margin-top: 18px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.semester-result h3 {
+  margin-top: 0;
+}
+
+.academic-table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  margin-top: 14px;
+  background: white;
+}
+
+.academic-table th,
+.academic-table td {
+  border: 1px solid var(--border);
+  padding: 11px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.academic-table th {
+  background: var(--primary);
+  color: white;
+}
+
+.semester-gpa {
+  margin-top: 10px;
+  color: var(--primary);
+  font-weight: bold;
+}
   </style>
 </head>
 
@@ -709,51 +755,67 @@
     </section>
 
 
-    <!-- ACADEMIC -->
-    <section id="academic" class="section">
+<!-- ACADEMIC -->
+<section id="academic" class="section">
 
-      <h2>Academic Information</h2>
+  <h2>Academic Information</h2>
 
-      <div class="info-grid">
+  <div class="info-grid">
+    <div class="info-card">
+      <small>Department</small>
+      <strong id="academicDepartment">-</strong>
+    </div>
 
-        <div class="info-card">
-          <small>Department</small>
-          <strong id="academicDepartment">-</strong>
-        </div>
+    <div class="info-card">
+      <small>Level</small>
+      <strong id="academicLevel">-</strong>
+    </div>
 
-        <div class="info-card">
-          <small>Level</small>
-          <strong id="academicLevel">-</strong>
-        </div>
+    <div class="info-card">
+      <small>Year Level</small>
+      <strong id="academicYear">-</strong>
+    </div>
+  </div>
 
-        <div class="info-card">
-          <small>Year Level</small>
-          <strong id="academicYear">-</strong>
-        </div>
+  <hr class="divider">
 
-      </div>
+  <h3>GPA / CGPA</h3>
 
-      <hr class="divider">
+  <div class="info-grid">
+    <div class="info-card">
+      <small>Cumulative GPA (CGPA)</small>
+      <strong id="studentCGPA">-</strong>
+    </div>
 
-      <h3>GPA / CGPA</h3>
+    <div class="info-card">
+      <small>Total Credit Hours</small>
+      <strong id="studentTotalCredits">-</strong>
+    </div>
 
-      <p class="muted">
-        GPA and CGPA will appear here after official semester
-        results are connected to the academic records database.
-      </p>
+    <div class="info-card">
+      <small>Total Courses</small>
+      <strong id="studentTotalCourses">-</strong>
+    </div>
+  </div>
 
-      <div class="empty">
-        Academic results are not connected yet.
-      </div>
+  <button
+    type="button"
+    class="refresh-btn"
+    id="refreshStudentAcademic">
+    Refresh Academic Results
+  </button>
 
-      <h3>Semester Results</h3>
+  <div id="academicMessage" class="message info"></div>
 
-      <div class="empty">
-        No semester results are available yet.
-      </div>
+  <h3>Semester Results</h3>
 
-    </section>
+  <div id="semesterResults">
+    <div class="empty">
+      Semester results will appear here.
+    </div>
+  </div>
 
+</section>
 
     <!-- TRANSCRIPT -->
     <section id="transcript" class="section">
@@ -982,6 +1044,11 @@
         loadWithdrawalHistory();
       }
 
+      // Load academic results when opening Academic
+
+if (target === "academic") {
+  loadStudentAcademicResults();
+}
     });
 
   });
@@ -1298,6 +1365,216 @@
     });
 
 
+/* =================================
+   STUDENT ACADEMIC RESULTS
+================================= */
+
+async function loadStudentAcademicResults() {
+  const summaryMessage =
+    document.getElementById("academicMessage");
+
+  const resultsBox =
+    document.getElementById("semesterResults");
+
+  const cgpaBox =
+    document.getElementById("studentCGPA");
+
+  const creditsBox =
+    document.getElementById("studentTotalCredits");
+
+  const coursesBox =
+    document.getElementById("studentTotalCourses");
+
+  if (!currentSession) {
+    summaryMessage.textContent = "Please login first.";
+    return;
+  }
+
+  summaryMessage.textContent = "Loading academic results...";
+  summaryMessage.className = "message info";
+
+  resultsBox.textContent = "Loading semester results...";
+
+  try {
+    const { data, error } = await db
+      .from("academic_results")
+      .select(
+        "id, course_code, course_name, credit_hours, grade, grade_point, semester, academic_year, created_at"
+      )
+      .eq("auth_user_id", currentSession.user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      cgpaBox.textContent = "-";
+      creditsBox.textContent = "0";
+      coursesBox.textContent = "0";
+
+      resultsBox.replaceChildren();
+
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent =
+        "No academic results have been published yet.";
+
+      resultsBox.appendChild(empty);
+
+      summaryMessage.textContent =
+        "Your academic results are not available yet.";
+
+      return;
+    }
+
+    // CALCULATE CGPA
+    let totalCredits = 0;
+    let totalWeightedPoints = 0;
+
+    data.forEach(result => {
+      const credit = Number(result.credit_hours);
+      const point = Number(result.grade_point);
+
+      if (
+        Number.isFinite(credit) &&
+        Number.isFinite(point) &&
+        credit > 0 &&
+        point >= 0 &&
+        point <= 4
+      ) {
+        totalCredits += credit;
+        totalWeightedPoints += credit * point;
+      }
+    });
+
+    const cgpa = totalCredits > 0
+      ? (totalWeightedPoints / totalCredits).toFixed(2)
+      : "N/A";
+
+    cgpaBox.textContent = cgpa;
+    creditsBox.textContent = totalCredits;
+    coursesBox.textContent = data.length;
+
+    // GROUP COURSES BY ACADEMIC YEAR AND SEMESTER
+    const groups = {};
+
+    data.forEach(result => {
+      const key =
+        (result.academic_year || "Year not specified") +
+        " | " +
+        (result.semester || "Semester not specified");
+
+      if (!groups[key]) {
+        groups[key] = {
+          courses: [],
+          credits: 0,
+          weightedPoints: 0
+        };
+      }
+
+      groups[key].courses.push(result);
+
+      const credit = Number(result.credit_hours);
+      const point = Number(result.grade_point);
+
+      if (
+        Number.isFinite(credit) &&
+        Number.isFinite(point) &&
+        credit > 0 &&
+        point >= 0 &&
+        point <= 4
+      ) {
+        groups[key].credits += credit;
+        groups[key].weightedPoints += credit * point;
+      }
+    });
+
+    // DISPLAY RESULTS
+    resultsBox.replaceChildren();
+
+    Object.entries(groups).forEach(([semesterName, group]) => {
+      const section = document.createElement("div");
+      section.className = "semester-result";
+
+      const heading = document.createElement("h3");
+      heading.textContent = semesterName;
+
+      const semesterGPA = group.credits > 0
+        ? (group.weightedPoints / group.credits).toFixed(2)
+        : "N/A";
+
+      const gpaText = document.createElement("p");
+      gpaText.className = "semester-gpa";
+      gpaText.textContent =
+        "Semester GPA: " + semesterGPA +
+        " | Total Credits: " + group.credits;
+
+      const table = document.createElement("table");
+      table.className = "academic-table";
+
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      [
+        "Course Code",
+        "Course Name",
+        "Credit Hours",
+        "Grade",
+        "Grade Point"
+      ].forEach(label => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+
+      const tbody = document.createElement("tbody");
+
+      group.courses.forEach(course => {
+        const row = document.createElement("tr");
+
+        [
+          course.course_code,
+          course.course_name,
+          course.credit_hours,
+          course.grade,
+          course.grade_point
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = String(value ?? "-");
+          row.appendChild(td);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      table.append(thead, tbody);
+      section.append(heading, gpaText, table);
+      resultsBox.appendChild(section);
+    });
+
+    summaryMessage.textContent =
+      "Academic results loaded successfully.";
+
+    summaryMessage.className = "message success";
+
+  } catch (error) {
+    summaryMessage.textContent =
+      "Unable to load academic results: " + error.message;
+
+    summaryMessage.className = "message error";
+
+    resultsBox.textContent =
+      "Please try again later.";
+  }
+}
+
+
+// REFRESH ACADEMIC RESULTS
+document
+  .getElementById("refreshStudentAcademic")
+  .addEventListener("click", loadStudentAcademicResults);
+  
   // LOAD WITHDRAWAL HISTORY
 
   async function loadWithdrawalHistory() {
