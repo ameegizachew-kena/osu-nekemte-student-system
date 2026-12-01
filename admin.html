@@ -668,6 +668,86 @@ label {
 
 
 <script>
+
+   
+<!-- ACADEMIC RESULTS MANAGEMENT -->
+
+<section class="student-card">
+  <h2>Academic Results Management</h2>
+  <p>Enter and manage students' semester results.</p>
+
+  <form id="academicAdminForm">
+
+    <label>Select Student</label>
+    <select id="academicStudent" required>
+      <option value="">Loading students...</option>
+    </select>
+
+    <label>Course Code</label>
+    <input id="courseCode"
+      placeholder="Example: MATH101" required>
+
+    <label>Course Name</label>
+    <input id="courseName"
+      placeholder="Enter course name" required>
+
+    <label>Credit Hours</label>
+    <input id="creditHours"
+      type="number" min="0.5" step="0.5"
+      placeholder="Example: 3" required>
+
+    <label>Grade</label>
+    <select id="courseGrade" required>
+      <option value="">Select Grade</option>
+      <option value="A+">A+</option>
+      <option value="A">A</option>
+      <option value="A-">A-</option>
+      <option value="B+">B+</option>
+      <option value="B">B</option>
+      <option value="B-">B-</option>
+      <option value="C+">C+</option>
+      <option value="C">C</option>
+      <option value="C-">C-</option>
+      <option value="D">D</option>
+      <option value="F">F</option>
+    </select>
+
+    <label>Grade Point</label>
+    <input id="gradePoint"
+      type="number" min="0" max="4" step="0.01"
+      placeholder="Official grade point" required>
+
+    <label>Semester</label>
+    <select id="academicSemester" required>
+      <option value="">Select Semester</option>
+      <option value="Semester 1">Semester 1</option>
+      <option value="Semester 2">Semester 2</option>
+    </select>
+
+    <label>Academic Year</label>
+    <input id="academicYear"
+      placeholder="Example: 2026/2027" required>
+
+    <button class="primary" type="submit">
+      Save Academic Result
+    </button>
+
+  </form>
+
+  <div id="academicAdminMessage" class="message"></div>
+
+  <h3>Saved Academic Results</h3>
+
+  <button type="button" class="refresh"
+    id="refreshAcademic">
+    Refresh Results
+  </button>
+
+  <div id="academicAdminList" class="record-list">
+    Academic results will appear here.
+  </div>
+</section>
+
 /* =================================
    SUPABASE CONFIGURATION
 ================================= */
@@ -783,9 +863,9 @@ async function checkAdmin() {
   showDashboard();
 
   await loadStudents();
-  await loadVerificationRecords();
-  await loadTranscriptRecords();
-  await loadWithdrawalRequests();
+populateAcademicStudents();
+await loadAcademicResults();
+await loadVerificationRecords();
 }
 
 
@@ -1635,6 +1715,188 @@ checkAdmin().then(() => {
   // Dashboard data is loaded after admin verification.
 });
 
+/* =================================
+   ACADEMIC RESULTS MANAGEMENT
+================================= */
+
+function populateAcademicStudents() {
+  const select = document.getElementById("academicStudent");
+
+  select.replaceChildren();
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "Select Student";
+  select.appendChild(firstOption);
+
+  allStudents.forEach(student => {
+    const option = document.createElement("option");
+
+    option.value = student.id;
+
+    option.textContent =
+      safeText(student.full_name) +
+      " - " + safeText(student.student_id);
+
+    select.appendChild(option);
+  });
+}
+
+
+async function loadAcademicResults() {
+  const box = document.getElementById("academicAdminList");
+
+  box.textContent = "Loading academic results...";
+
+  try {
+    const { data, error } = await db
+      .from("academic_results")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    if (!data || data.length === 0) {
+      box.textContent = "No academic results found.";
+      return;
+    }
+
+    data.forEach(result => {
+      const item = document.createElement("div");
+      item.className = "record-item";
+
+      const student = allStudents.find(
+        s => s.student_id === result.student_id
+      );
+
+      const heading = document.createElement("h3");
+      heading.textContent =
+        safeText(student?.full_name) +
+        " - " + safeText(result.student_id);
+
+      const details = document.createElement("p");
+
+      details.textContent =
+        "Course: " + safeText(result.course_name) +
+        " | Code: " + safeText(result.course_code) +
+        " | Credit Hours: " + safeText(result.credit_hours) +
+        " | Grade: " + safeText(result.grade) +
+        " | Grade Point: " + safeText(result.grade_point) +
+        " | Semester: " + safeText(result.semester) +
+        " | Academic Year: " + safeText(result.academic_year);
+
+      item.append(heading, details);
+      box.appendChild(item);
+    });
+
+  } catch (error) {
+    box.textContent =
+      "Unable to load academic results: " + error.message;
+  }
+}
+
+
+document.getElementById("academicAdminForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = this.querySelector("button[type='submit']");
+
+  const studentDatabaseId =
+    document.getElementById("academicStudent").value;
+
+  const student = allStudents.find(
+    s => String(s.id) === studentDatabaseId
+  );
+
+  if (!student) {
+    adminMsg(
+      "academicAdminMessage",
+      "Please select a valid student.",
+      true
+    );
+    return;
+  }
+
+  const creditHours =
+    Number(document.getElementById("creditHours").value);
+
+  const gradePoint =
+    Number(document.getElementById("gradePoint").value);
+
+  if (
+    !Number.isFinite(creditHours) ||
+    creditHours <= 0 ||
+    !Number.isFinite(gradePoint) ||
+    gradePoint < 0 ||
+    gradePoint > 4
+  ) {
+    adminMsg(
+      "academicAdminMessage",
+      "Enter valid credit hours and grade point.",
+      true
+    );
+    return;
+  }
+
+  const row = {
+    auth_user_id: student.auth_user_id,
+    student_id: student.student_id,
+    course_code: document.getElementById("courseCode").value.trim(),
+    course_name: document.getElementById("courseName").value.trim(),
+    credit_hours: creditHours,
+    grade: document.getElementById("courseGrade").value,
+    grade_point: gradePoint,
+    semester: document.getElementById("academicSemester").value,
+    academic_year: document.getElementById("academicYear").value.trim()
+  };
+
+  if (!row.auth_user_id) {
+    adminMsg(
+      "academicAdminMessage",
+      "This student has no linked login account.",
+      true
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const { error } = await db
+      .from("academic_results")
+      .insert(row);
+
+    if (error) throw error;
+
+    adminMsg(
+      "academicAdminMessage",
+      "Academic result saved successfully."
+    );
+
+    this.reset();
+
+    await loadAcademicResults();
+
+  } catch (error) {
+    adminMsg(
+      "academicAdminMessage",
+      "Save failed: " + error.message,
+      true
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Academic Result";
+  }
+});
+
+
+document.getElementById("refreshAcademic")
+.addEventListener("click", loadAcademicResults);
+   
 </script>
 
 </body>
