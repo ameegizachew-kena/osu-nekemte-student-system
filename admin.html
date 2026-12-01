@@ -1059,12 +1059,8 @@ document.getElementById("loginForm")
 .addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const email =
-    document.getElementById("email").value.trim();
-
-  const password =
-    document.getElementById("password").value;
-
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
   const btn = document.getElementById("loginBtn");
 
   btn.disabled = true;
@@ -1072,10 +1068,13 @@ document.getElementById("loginForm")
 
   showMessage(loginMessage, "Logging in...");
 
-  const { error } = await db.auth.signInWithPassword({
+  const { data, error } = await db.auth.signInWithPassword({
     email,
     password
   });
+
+  console.log("LOGIN ERROR:", error);
+  console.log("LOGIN USER:", data?.user?.id);
 
   btn.disabled = false;
   btn.textContent = "Login";
