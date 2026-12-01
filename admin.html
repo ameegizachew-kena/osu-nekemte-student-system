@@ -1000,9 +1000,10 @@ async function checkAdmin() {
     const { data: isAdmin, error: adminError } =
       await db.rpc("is_admin");
 
-    console.log("Admin check result:", isAdmin);
-    console.log("Admin check error:", adminError);
-
+console.log("USER ID:", session.user.id);
+console.log("USER EMAIL:", session.user.email);
+console.log("ADMIN RESULT:", isAdmin);
+console.log("ADMIN ERROR:", adminError);
     if (adminError) {
       showLogin();
 
