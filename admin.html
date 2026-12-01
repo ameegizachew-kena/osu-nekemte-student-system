@@ -1899,5 +1899,174 @@ document.getElementById("refreshAcademic")
    
 </script>
 
+   
+// =====================================
+// ACADEMIC RESULTS MANAGEMENT
+// =====================================
+
+// Load students into the academic student dropdown
+function populateAcademicStudents() {
+    const select = document.getElementById("academicStudent");
+
+    if (!select) return;
+
+    select.innerHTML = '<option value="">Select Student</option>';
+
+    if (!Array.isArray(allStudents) || allStudents.length === 0) {
+        select.innerHTML = '<option value="">No students found</option>';
+        return;
+    }
+
+    allStudents.forEach(student => {
+        const option = document.createElement("option");
+
+        option.value = student.auth_user_id;
+        option.dataset.studentId = student.student_id;
+
+        option.textContent =
+            student.full_name + " (" + student.student_id + ")";
+
+        select.appendChild(option);
+    });
+}
+
+
+// Save academic result
+const academicForm = document.getElementById("academicAdminForm");
+
+if (academicForm) {
+    academicForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("academicAdminMessage");
+        const selected = document.getElementById("academicStudent")
+            .selectedOptions[0];
+
+        if (!selected || !selected.value) {
+            message.textContent = "Please select a student.";
+            message.className = "message error";
+            return;
+        }
+
+        const result = {
+            auth_user_id: selected.value,
+            student_id: selected.dataset.studentId,
+            course_code: document.getElementById("courseCode").value.trim(),
+            course_name: document.getElementById("courseName").value.trim(),
+            credit_hours: Number(document.getElementById("creditHours").value),
+            grade: document.getElementById("courseGrade").value,
+            grade_point: Number(document.getElementById("gradePoint").value),
+            semester: document.getElementById("academicSemester").value,
+            academic_year: document.getElementById("academicYear").value.trim()
+        };
+
+        if (
+            !result.student_id ||
+            !result.course_code ||
+            !result.course_name ||
+            !result.semester ||
+            !result.academic_year ||
+            !Number.isFinite(result.credit_hours) ||
+            result.credit_hours <= 0 ||
+            !Number.isFinite(result.grade_point) ||
+            result.grade_point < 0 ||
+            result.grade_point > 4
+        ) {
+            message.textContent = "Please enter valid academic information.";
+            message.className = "message error";
+            return;
+        }
+
+        const saveButton = academicForm.querySelector('button[type="submit"]');
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        message.textContent = "Saving academic result...";
+        message.className = "message info";
+
+        try {
+            const { error } = await db
+                .from("academic_results")
+                .insert([result]);
+
+            if (error) throw error;
+
+            message.textContent = "Student academic result saved successfully!";
+            message.className = "message success";
+
+            academicForm.reset();
+
+            await loadAcademicResults();
+
+        } catch (error) {
+            message.textContent = "Error: " + error.message;
+            message.className = "message error";
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Academic Result";
+        }
+    });
+}
+
+
+// Load saved academic results
+async function loadAcademicResults() {
+    const container = document.getElementById("academicAdminList");
+
+    if (!container) return;
+
+    container.textContent = "Loading academic results...";
+
+    try {
+        const { data, error } = await db
+            .from("academic_results")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        container.replaceChildren();
+
+        if (!data || data.length === 0) {
+            container.textContent = "No academic results have been saved yet.";
+            return;
+        }
+
+        data.forEach(result => {
+            const card = document.createElement("div");
+            card.className = "record-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = result.course_code + " - " + result.course_name;
+
+            const details = document.createElement("p");
+            details.textContent =
+                "Student ID: " + result.student_id +
+                " | Grade: " + result.grade +
+                " | Grade Point: " + result.grade_point +
+                " | Credit Hours: " + result.credit_hours;
+
+            const semester = document.createElement("p");
+            semester.textContent =
+                result.semester + " | " + result.academic_year;
+
+            card.append(heading, details, semester);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load results: " + error.message;
+    }
+}
+
+
+// Refresh button
+const refreshAcademicButton =
+    document.getElementById("refreshAcademic");
+
+if (refreshAcademicButton) {
+    refreshAcademicButton.addEventListener("click", loadAcademicResults);
+}
+
 </body>
 </html>
