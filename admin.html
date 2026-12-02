@@ -647,6 +647,55 @@ textarea::placeholder {
   color: #0284c7;
 }
 
+  /* DASHBOARD SECTION NAVIGATION */
+
+.dashboard-section {
+  display: none;
+  animation: sectionFade .25s ease;
+}
+
+.dashboard-section.active-section {
+  display: block;
+}
+
+.admin-menu-links a.active-link {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+@keyframes sectionFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-panel {
+  background: #ffffff;
+  border: 1px solid #dce4ed;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+@media(max-width:700px) {
+  .admin-menu-links {
+    grid-template-columns: 1fr;
+  }
+
+  .section-panel {
+    padding: 15px;
+  }
+}
 </style>
 </head>
 
@@ -693,22 +742,53 @@ textarea::placeholder {
 
 <details class="admin-menu">
   <summary>
-    <span>☰</span> Dashboard Menu
+    ☰ Dashboard Menu
   </summary>
 
   <nav class="admin-menu-links">
-    <a href="#overview">🏠 Dashboard Home</a>
-    <a href="#students">👨‍🎓 Student Management</a>
-    <a href="#transcripts">📄 Transcript Records</a>
-    <a href="#applications">📝 Application Records</a>
-    <a href="#withdrawals">↩️ Withdrawal Management</a>
-    <a href="#academic">📊 Academic Results</a>
+    <a href="#overview" data-section="overview">
+      🏠 Dashboard Home
+    </a>
+
+    <a href="#students" data-section="students">
+      👨‍🎓 Student Management
+    </a>
+
+    <a href="#transcripts" data-section="transcripts">
+      📄 Transcript Verification
+    </a>
+
+    <a href="#applications" data-section="applications">
+      📝 Application Management
+    </a>
+
+    <a href="#withdrawals" data-section="withdrawals">
+      ↩️ Withdrawal Management
+    </a>
+
+    <a href="#academic" data-section="academic">
+      📊 Academic Results & GPA
+    </a>
+
+    <a href="#payments" data-section="payments">
+      💳 Payment Management
+    </a>
+
+    <a href="#settings" data-section="settings">
+      ⚙️ Settings
+    </a>
   </nav>
 </details>
 
-  <!-- STUDENT STATISTICS -->
+<!-- DASHBOARD HOME -->
 
-<div class="stats" id="overview">
+<section id="overview"
+  class="dashboard-section active-section">
+
+  <h2>Dashboard Home</h2>
+  <p>University statistics overview.</p>
+
+  <div class="stats">
     <div class="stat">
       Total Students
       <strong id="totalCount">0</strong>
@@ -725,10 +805,15 @@ textarea::placeholder {
     </div>
   </div>
 
+</section>
 
-  <!-- STUDENT FILTERS -->
 
-  <h2 id="students">Student Management</h2>
+<!-- STUDENT MANAGEMENT -->
+
+<section id="students" class="dashboard-section">
+
+  <h2>Student Management</h2>
+  <p>View, search, approve and suspend students.</p>
 
   <div class="filters">
     <button class="active" data-filter="all">All Students</button>
@@ -744,10 +829,11 @@ textarea::placeholder {
   <div id="studentList" class="students"></div>
   <div id="dashboardMessage" class="message"></div>
 
+</section>
 
   <!-- OFFICIAL TRANSCRIPT RECORDS -->
 
-<section class="student-card" id="transcripts">
+<section class="student-card dashboard-section" id="transcripts">
     <h2>Official Transcript Records</h2>
     <p>Create a transcript verification record. Give the generated code to the graduate.</p>
 
@@ -778,7 +864,7 @@ textarea::placeholder {
 
   <!-- APPLICATION RECORDS -->
 
-<section class="student-card" id="applications">
+<section class="student-card dashboard-section" id="applications">
     <h2>Application Records</h2>
     <p>Create and manage student application records.</p>
 
@@ -808,7 +894,7 @@ textarea::placeholder {
 
   <!-- WITHDRAWAL MANAGEMENT -->
 
-  <section class="student-card" id="withdrawals">
+  <section class="student-card dashboard-section" id="withdrawals">
     <h2>Withdrawal Management</h2>
     <p>View and manage student withdrawal requests.</p>
 
@@ -824,7 +910,7 @@ textarea::placeholder {
   </section>
 
 <!-- ACADEMIC RESULTS MANAGEMENT -->
-<section class="student-card" id="academic">
+<section class="student-card dashboard-section" id="academic">
   <h2>Academic Results Management</h2>
   <p>Enter and manage students' semester results.</p>
 
@@ -900,6 +986,43 @@ textarea::placeholder {
   </div>
 </section>
 
+  <!-- PAYMENT MANAGEMENT -->
+
+<section id="payments"
+  class="student-card dashboard-section">
+
+  <h2>Payment Management</h2>
+  <p>View student payments and payment slips.</p>
+
+  <div id="paymentAdminMessage" class="message">
+    Payment records will appear here.
+  </div>
+
+  <div id="paymentAdminList" class="record-list">
+    Payment records are not connected yet.
+  </div>
+
+</section>
+
+<!-- SETTINGS -->
+
+<section id="settings"
+  class="student-card dashboard-section">
+
+  <h2>Admin Settings</h2>
+
+  <div class="section-panel">
+    <h3>Admin Information</h3>
+    <p id="adminEmail">Admin account information</p>
+  </div>
+
+  <div class="section-panel">
+    <h3>Admin Account Settings</h3>
+    <p>Manage your administrator account.</p>
+  </div>
+
+</section>
+
 </main>
 
 <script>
@@ -935,6 +1058,60 @@ const studentList = document.getElementById("studentList");
 
 let allStudents = [];
 let currentFilter = "all";
+
+  /* =================================
+   DASHBOARD SECTION NAVIGATION
+================================= */
+
+const menuLinks = document.querySelectorAll(
+  ".admin-menu-links a[data-section]"
+);
+
+const dashboardSections = document.querySelectorAll(
+  ".dashboard-section"
+);
+
+function openDashboardSection(sectionId) {
+
+  dashboardSections.forEach(section => {
+    section.classList.remove("active-section");
+  });
+
+  menuLinks.forEach(link => {
+    link.classList.remove("active-link");
+  });
+
+  const selectedSection =
+    document.getElementById(sectionId);
+
+  const selectedLink =
+    document.querySelector(
+      '.admin-menu-links a[data-section="' +
+      sectionId + '"]'
+    );
+
+  if (!selectedSection) return;
+
+  selectedSection.classList.add("active-section");
+
+  if (selectedLink) {
+    selectedLink.classList.add("active-link");
+  }
+
+  document.querySelector(".admin-menu").open = false;
+}
+
+menuLinks.forEach(link => {
+  link.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    const sectionId = this.dataset.section;
+
+    openDashboardSection(sectionId);
+  });
+});
+
+openDashboardSection("overview");
 
 
 /* =================================
