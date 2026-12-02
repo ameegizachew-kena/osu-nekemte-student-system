@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSU Nekemte - Student Registration</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #07111f;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 25px auto;
+      padding: 24px;
+      background: #122238;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px #0005;
+    }
+
+    h2 {
+      text-align: center;
+      color: #42b8ff;
+      margin-bottom: 15px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #bdc9d8;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px;
+      margin-top: 7px;
+      border: 1px solid #3a506b;
+      border-radius: 8px;
+      background: #07182b;
+      color: white;
+      font-size: 16px;
+    }
+
+    input[type="file"] {
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 8px;
+      background: #0789e8;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .footer {
+      text-align: center;
+      color: #9eafc2;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h2>OSU NEKEMTE CAMPUS</h2>
+
+    <p class="subtitle">Online Student Registration</p>
+
+    <form id="registerForm">
+
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text"
+        placeholder="Enter your full name" required>
+
+      <label for="email">Email Address</label>
+      <input id="email" type="email"
+        placeholder="Enter your email" required>
+
+      <label for="phone">Phone Number</label>
+      <input id="phone" type="tel"
+        placeholder="Enter your phone number" required>
+
+      <label for="password">Create Password</label>
+      <input id="password" type="password"
+        minlength="8" placeholder="Minimum 8 characters" required>
+
+      <label for="department">Department</label>
+      <input id="department" type="text"
+        placeholder="Enter your department" required>
+
+      <label for="year">Year</label>
+      <select id="year" required>
+        <option value="">Select Year</option>
+        <option value="Year 1">Year 1</option>
+        <option value="Year 2">Year 2</option>
+        <option value="Year 3">Year 3</option>
+        <option value="Year 4">Year 4</option>
+        <option value="Year 5">Year 5</option>
+      </select>
+
+      <label for="className">Class</label>
+      <input id="className" type="text"
+        placeholder="Enter your class" required>
+
+      <label for="guardianName">Guardian Name</label>
+      <input id="guardianName" type="text"
+        placeholder="Enter guardian name" required>
+
+      <label for="guardianPhone">Guardian Phone Number</label>
+      <input id="guardianPhone" type="tel"
+        placeholder="Enter guardian phone number" required>
+
+      <label for="photo">Student Photo</label>
+      <input id="photo" type="file"
+        accept="image/*" required>
+
+      <button id="submitBtn" type="submit">
+        CREATE ACCOUNT & REGISTER
+      </button>
+
+    </form>
+
+    <div id="message" role="status"></div>
+
+    <div class="footer">
+      Oromia State University - Nekemte Campus
+    </div>
+
+  </div>
+
+<script>
+const SUPABASE_URL =
+  "https://udebmbzafavpdimoayuw.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "PLEASE WAIT...";
+  message.textContent = "";
+
+  let stage = "account";
+
+  try {
+    const fullName =
+      document.getElementById("fullName").value.trim();
+
+    const email =
+      document.getElementById("email").value.trim().toLowerCase();
+
+    const phone =
+      document.getElementById("phone").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    const department =
+      document.getElementById("department").value.trim();
+
+    const year =
+      document.getElementById("year").value;
+
+    const className =
+      document.getElementById("className").value.trim();
+
+    const guardianName =
+      document.getElementById("guardianName").value.trim();
+
+    const guardianPhone =
+      document.getElementById("guardianPhone").value.trim();
+
+    const photo =
+      document.getElementById("photo").files[0];
+
+    // Check photo
+    if (!photo || !photo.type.startsWith("image/")) {
+      throw new Error("Please select a valid image.");
+    }
+
+    if (photo.size > 5 * 1024 * 1024) {
+      throw new Error("Photo must be smaller than 5MB.");
+    }
+
+    if (password.length < 8) {
+      throw new Error("Password must be at least 8 characters.");
+    }
+
+    /// STEP 1: Create account or sign in to existing account
+stage = "account";
+
+let authData;
+let authError;
+
+const signupResult = await supabaseClient.auth.signUp({
+  email: email,
+  password: password,
+  options: {
+    data: {
+      full_name: fullName
+    }
+  }
+});
+
+authData = signupResult.data;
+authError = signupResult.error;
+
+// If account already exists, sign in instead
+if (authError && authError.message.toLowerCase().includes("already")) {
+
+  const loginResult =
+    await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+  authData = loginResult.data;
+  authError = loginResult.error;
+}
+
+if (authError) throw authError;
+
+if (!authData.user || !authData.session) {
+  throw new Error("Account session not available. Check email confirmation settings.");
+}
+
+const userId = authData.user.id;
+
+    // STEP 2: Upload student photo
+    stage = "photo upload";
+
+    const fileExt = photo.name.split(".").pop().toLowerCase();
+
+    const filePath = userId + "/profile." + fileExt;
+
+    const { error: uploadError } =
+      await supabaseClient.storage
+        .from("student-photos")
+        .upload(filePath, photo, {
+          upsert: true,
+          contentType: photo.type
+        });
+
+    if (uploadError) throw uploadError;
+
+    // STEP 3: Save student information
+    stage = "student information";
+
+    const { error: insertError } =
+      await supabaseClient
+        .from("students")
+        .insert({
+          auth_user_id: userId,
+          full_name: fullName,
+          email: email,
+          phone_number: phone,
+          department: department,
+          year_level: year,
+          class_name: className,
+          guardian_name: guardianName,
+          guardian_phone: guardianPhone,
+          photo_url: filePath,
+          status: "pending"
+        });
+
+    if (insertError) throw insertError;
+
+    // SUCCESS
+    message.style.color = "#65e6a5";
+
+    message.textContent =
+      "Registration submitted successfully! Your account has been created. Your student registration is waiting for administrator approval.";
+
+    form.reset();
+
+  } catch (error) {
+
+    message.style.color = "#ff8585";
+
+    message.textContent =
+      "Registration Error (" + stage + "): " + error.message;
+
+    console.error("Registration error:", stage, error);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "CREATE ACCOUNT & REGISTER";
+
+  }
+});
+</script>
+
+</body>
+</html>
