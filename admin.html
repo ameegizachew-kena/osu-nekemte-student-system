@@ -696,6 +696,22 @@ textarea::placeholder {
     padding: 15px;
   }
 }
+  /* GPA CALCULATOR */
+
+#gpaMessage {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.section-panel .stats {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media(max-width:700px) {
+  .section-panel .stats {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 
@@ -984,6 +1000,44 @@ textarea::placeholder {
   <div id="academicAdminList" class="record-list">
     Academic results will appear here.
   </div>
+  
+  <!-- GPA AND CGPA CALCULATOR -->
+
+<div class="section-panel">
+
+  <h3>Student GPA & CGPA</h3>
+
+  <label>Select Student</label>
+  <select id="gpaStudent">
+    <option value="">Select Student</option>
+  </select>
+
+  <button type="button"
+    class="primary"
+    id="calculateGPA">
+    Calculate GPA & CGPA
+  </button>
+
+  <div id="gpaMessage" class="message"></div>
+
+  <div class="stats">
+    <div class="stat">
+      Semester GPA
+      <strong id="semesterGPA">0.00</strong>
+    </div>
+
+    <div class="stat">
+      Cumulative GPA (CGPA)
+      <strong id="cumulativeGPA">0.00</strong>
+    </div>
+
+    <div class="stat">
+      Total Credit Hours
+      <strong id="totalCredits">0</strong>
+    </div>
+  </div>
+
+</div>
 </section>
 
   <!-- PAYMENT MANAGEMENT -->
@@ -1247,25 +1301,35 @@ document.getElementById("loginForm")
   btn.disabled = true;
   btn.textContent = "Please wait...";
 
-  showMessage(loginMessage, "Logging in...");
+  showMessage(loginMessage, "Connecting to server...", false);
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  console.log("LOGIN ERROR:", error);
-  console.log("LOGIN USER:", data?.user?.id);
+    if (error) {
+      throw error;
+    }
 
-  btn.disabled = false;
-  btn.textContent = "Login";
+    showMessage(loginMessage, "Login successful. Verifying admin...");
 
-  if (error) {
-    showMessage(loginMessage, error.message, true);
-    return;
+    await checkAdmin();
+
+  } catch (error) {
+    console.error("LOGIN ERROR:", error);
+
+    showMessage(
+      loginMessage,
+      "Login failed: " + error.message,
+      true
+    );
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Login";
   }
-
-  await checkAdmin();
 });
 
 
@@ -2102,12 +2166,14 @@ function populateAcademicStudents() {
 
     select.appendChild(option);
   });
+
+  populateGPAStudents();
 }
 
 
 async function loadAcademicResults() {
   const box = document.getElementById("academicAdminList");
-
+  
   box.textContent = "Loading academic results...";
 
   try {
@@ -2124,7 +2190,7 @@ async function loadAcademicResults() {
       box.textContent = "No academic results found.";
       return;
     }
-
+    
     data.forEach(result => {
       const item = document.createElement("div");
       item.className = "record-item";
@@ -2257,7 +2323,133 @@ document.getElementById("academicAdminForm")
 
 document.getElementById("refreshAcademic")
 .addEventListener("click", loadAcademicResults);
-   
+  
+  /* =================================
+   GPA AND CGPA CALCULATION
+================================= */
+
+function populateGPAStudents() {
+
+  const select = document.getElementById("gpaStudent");
+
+  select.replaceChildren();
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = "Select Student";
+
+  select.appendChild(first);
+
+  allStudents.forEach(student => {
+
+    const option = document.createElement("option");
+
+    option.value = student.student_id;
+
+    option.textContent =
+      safeText(student.full_name) +
+      " - " + safeText(student.student_id);
+
+    select.appendChild(option);
+  });
+}
+
+
+async function calculateStudentGPA() {
+
+  const studentId =
+    document.getElementById("gpaStudent").value;
+
+  const message =
+    document.getElementById("gpaMessage");
+
+  if (!studentId) {
+    showMessage(message, "Please select a student.", true);
+    return;
+  }
+
+  showMessage(message, "Calculating GPA...");
+
+  try {
+
+    const { data, error } = await db
+      .from("academic_results")
+      .select("credit_hours, grade_point, semester, academic_year")
+      .eq("student_id", studentId);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("No academic results found.");
+    }
+
+    const totalCredits = data.reduce(
+      (sum, row) => sum + Number(row.credit_hours),
+      0
+    );
+
+    const totalPoints = data.reduce(
+      (sum, row) =>
+        sum +
+        Number(row.credit_hours) * Number(row.grade_point),
+      0
+    );
+
+    const cgpa = totalCredits > 0
+      ? totalPoints / totalCredits
+      : 0;
+
+    const latest = data[0];
+
+    const semesterRows = data.filter(row =>
+      row.semester === latest.semester &&
+      row.academic_year === latest.academic_year
+    );
+
+    const semesterCredits = semesterRows.reduce(
+      (sum, row) => sum + Number(row.credit_hours),
+      0
+    );
+
+    const semesterPoints = semesterRows.reduce(
+      (sum, row) =>
+        sum +
+        Number(row.credit_hours) * Number(row.grade_point),
+      0
+    );
+
+    const gpa = semesterCredits > 0
+      ? semesterPoints / semesterCredits
+      : 0;
+
+    document.getElementById("semesterGPA").textContent =
+      gpa.toFixed(2);
+
+    document.getElementById("cumulativeGPA").textContent =
+      cgpa.toFixed(2);
+
+    document.getElementById("totalCredits").textContent =
+      totalCredits.toFixed(1);
+
+    showMessage(
+      message,
+      "GPA and CGPA calculated successfully."
+    );
+
+  } catch (error) {
+
+    showMessage(
+      message,
+      "Calculation failed: " + error.message,
+      true
+    );
+
+  }
+}
+
+
+document.getElementById("calculateGPA")
+.addEventListener("click", calculateStudentGPA);
 </script>
 </body>
 </html>
