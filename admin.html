@@ -932,10 +932,18 @@ textarea::placeholder {
 
   <form id="academicAdminForm">
 
-    <label>Select Student</label>
-    <select id="academicStudent" required>
-      <option value="">Loading students...</option>
-    </select>
+    <label>Search Student (Name or Student ID)</label>
+<input
+  type="search"
+  id="academicStudentSearch"
+  placeholder="Type student name or ID..."
+  autocomplete="off"
+>
+
+<label>Select Student</label>
+<select id="academicStudent" required>
+  <option value="">Loading students...</option>
+</select>
 
     <label>Course Code</label>
     <input id="courseCode"
@@ -1007,10 +1015,18 @@ textarea::placeholder {
 
   <h3>Student GPA & CGPA</h3>
 
-  <label>Select Student</label>
-  <select id="gpaStudent">
-    <option value="">Select Student</option>
-  </select>
+<label>Search Student (Name or Student ID)</label>
+<input
+  type="search"
+  id="gpaStudentSearch"
+  placeholder="Type student name or ID..."
+  autocomplete="off"
+>
+
+<label>Select Student</label>
+<select id="gpaStudent">
+  <option value="">Select Student</option>
+</select>
 
   <button type="button"
     class="primary"
@@ -2141,24 +2157,53 @@ checkAdmin().then(() => {
   // Dashboard data is loaded after admin verification.
 });
 
+
 /* =================================
-   ACADEMIC RESULTS MANAGEMENT
+   STUDENT SEARCH FOR ACADEMIC & GPA
 ================================= */
 
-function populateAcademicStudents() {
-  const select = document.getElementById("academicStudent");
+function fillStudentSelect(selectId, searchId, valueKey) {
 
+  const select = document.getElementById(selectId);
+  const searchInput = document.getElementById(searchId);
+
+  if (!select || !searchInput) return;
+
+  // Keep previously selected student
+  const previousValue = select.value;
+
+  // Get search text
+  const searchText = searchInput.value.trim().toLowerCase();
+
+  // Filter students by name or Student ID
+  const filteredStudents = allStudents.filter(student => {
+
+    const name = String(student.full_name || "").toLowerCase();
+    const studentId = String(student.student_id || "").toLowerCase();
+
+    return (
+      name.includes(searchText) ||
+      studentId.includes(searchText)
+    );
+  });
+
+  // Clear old options
   select.replaceChildren();
 
   const firstOption = document.createElement("option");
   firstOption.value = "";
-  firstOption.textContent = "Select Student";
+  firstOption.textContent = searchText
+    ? "Select matching student"
+    : "Select Student";
+
   select.appendChild(firstOption);
 
-  allStudents.forEach(student => {
+  // Add matching students
+  filteredStudents.forEach(student => {
+
     const option = document.createElement("option");
 
-    option.value = student.id;
+    option.value = student[valueKey];
 
     option.textContent =
       safeText(student.full_name) +
@@ -2167,9 +2212,76 @@ function populateAcademicStudents() {
     select.appendChild(option);
   });
 
+  // Restore selected student if still in search results
+  if (
+    previousValue &&
+    filteredStudents.some(
+      student => String(student[valueKey]) === previousValue
+    )
+  ) {
+    select.value = previousValue;
+  }
+
+  if (filteredStudents.length === 0) {
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "No matching student found";
+    emptyOption.disabled = true;
+    select.appendChild(emptyOption);
+  }
+}
+
+
+/* ACADEMIC RESULTS STUDENT SEARCH */
+
+function populateAcademicStudents() {
+
+  fillStudentSelect(
+    "academicStudent",
+    "academicStudentSearch",
+    "id"
+  );
+
   populateGPAStudents();
 }
 
+
+/* GPA & CGPA STUDENT SEARCH */
+
+function populateGPAStudents() {
+
+  fillStudentSelect(
+    "gpaStudent",
+    "gpaStudentSearch",
+    "student_id"
+  );
+}
+
+
+/* SEARCH INPUT EVENTS */
+
+document.getElementById("academicStudentSearch")
+.addEventListener("input", function() {
+
+  fillStudentSelect(
+    "academicStudent",
+    "academicStudentSearch",
+    "id"
+  );
+
+});
+
+
+document.getElementById("gpaStudentSearch")
+.addEventListener("input", function() {
+
+  fillStudentSelect(
+    "gpaStudent",
+    "gpaStudentSearch",
+    "student_id"
+  );
+
+});
 
 async function loadAcademicResults() {
   const box = document.getElementById("academicAdminList");
