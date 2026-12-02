@@ -18,9 +18,18 @@
 
 body {
   font-family: Arial, sans-serif;
-  background: #f3f6fa;
+  background: #ffffff;
   color: #243447;
 }
+
+main {
+  background: #ffffff;
+}
+
+.page {
+  background: #ffffff;
+}
+
 
 header {
   background: #102a43;
@@ -46,12 +55,39 @@ header span {
   min-height: calc(100vh - 65px);
 }
 
+
 .sidebar {
   width: 245px;
-  background: #173b57;
+  background: #ffffff;
   padding: 20px 12px;
   flex-shrink: 0;
+  border-right: 1px solid #e5e7eb;
 }
+
+.sidebar h3 {
+  color: #64748b;
+}
+
+.sidebar button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #243447;
+  text-align: left;
+  padding: 13px 12px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+  background: #087f67;
+  color: #ffffff;
+}
+
 
 .sidebar h3 {
   color: #9fc5dc;
@@ -186,101 +222,278 @@ input, select {
     padding: 16px;
   }
 }
+  
+/* FIX SIDEBAR MENU TEXT VISIBILITY */
+
+.sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid #e5e7eb;
+}
+
+.sidebar h3 {
+  color: #64748b !important;
+}
+
+.sidebar button {
+  color: #243447 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: transparent;
+  text-align: left;
+  min-height: 48px;
+  width: 100%;
+  display: block;
+  padding: 13px 12px;
+}
+
+.sidebar button.active,
+.sidebar button:hover {
+  background: #087f67 !important;
+  color: #ffffff !important;
+}
+
+@media(max-width: 750px) {
+  .sidebar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .sidebar button {
+    min-height: 55px;
+    width: 100%;
+    font-size: 13px !important;
+  }
+}
+
+/* PROFESSIONAL SIDEBAR */
+
+.sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid #e5e7eb;
+  padding: 20px 14px;
+}
+
+.sidebar h3 {
+  color: #94a3b8 !important;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  margin: 22px 10px 12px;
+}
+
+.sidebar button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 13px 14px;
+  margin-bottom: 6px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #334155 !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar button:first-child {
+  margin-bottom: 18px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+  background: #087f67 !important;
+  color: #ffffff !important;
+}
+
+@media(max-width:750px) {
+  .sidebar {
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .sidebar button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .sidebar h3 {
+    margin-top: 18px;
+  }
+}
+  
+/* TOP THREE DOTS MENU */
+
+.top-header {
+  background: #ffffff;
+  color: #102a43;
+  border-bottom: 1px solid #e5e7eb;
+  position: relative;
+  z-index: 1000;
+}
+
+.top-header span {
+  color: #64748b;
+}
+
+.menu-dots {
+  width: 45px;
+  height: 45px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #102a43;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.sidebar {
+  display: none !important;
+  position: fixed;
+  top: 78px;
+  right: 12px;
+  left: auto;
+  width: 270px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.14);
+  z-index: 999;
+}
+
+.sidebar.open {
+  display: block !important;
+}
+
+.sidebar button {
+  color: #243447 !important;
+}
+
+.sidebar button.active {
+  background: #087f67 !important;
+  color: white !important;
+}
+
 </style>
-</head>
 
-<body>
-
-<header>
+<header class="top-header">
   <div>
     <h2>OSU NEKEMTE</h2>
     <span>University Administration System</span>
   </div>
-  <span>ADMIN PANEL</span>
+
+ <button
+  class="menu-dots"
+  id="dashboardMenuButton"
+  onclick="toggleAdminMenu()"
+  style="display:none;"
+>
+  ⋮
+</button>
 </header>
+  
+<section id="loginPanel" style="
+  max-width:420px;
+  margin:50px auto;
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 4px 20px rgba(0,0,0,.08);
+">
+  <h2 style="margin-bottom:10px;color:#102a43">
+    OSU Admin Login
+  </h2>
+
+  <p style="color:#718096;margin-bottom:20px">
+    Sign in with your administrator account.
+  </p>
+
+  <form id="adminLoginForm">
+    <label>Email Address</label>
+    <input
+      type="email"
+      id="adminEmail"
+      placeholder="Admin email"
+      required
+    >
+
+    <label>Password</label>
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Enter password"
+      required
+    >
+
+    <button class="primary" type="submit" style="width:100%">
+      Login
+    </button>
+  </form>
+
+  <p id="loginMessage" style="margin-top:15px"></p>
+</section>
 
 <div class="container">
 
-  <aside class="sidebar">
-    <h3>MAIN MENU</h3>
+  
+<aside class="sidebar">
 
-    <button class="active" onclick="showPage('overview', this)">
-      🏠 Overview
-    </button>
+  <button class="active" onclick="showPage('overview', this)">
+    🏠 Overview / Home
+  </button>
 
-    <button onclick="showPage('students', this)">
-      👨‍🎓 Students
-    </button>
+  <h3>MANAGEMENT MENU</h3>
 
-    <button onclick="showPage('attendance', this)">
-      📋 Attendance & QR
-    </button>
+  <button onclick="showPage('students', this)">
+    👨‍🎓 Students
+  </button>
 
-    <button onclick="showPage('meals', this)">
-      🍽️ Meal Tracking
-    </button>
+  <button onclick="showPage('attendance', this)">
+    📋 Attendance & QR
+  </button>
 
-    <button onclick="showPage('notices', this)">
-      📢 Announcements
-    </button>
+  <button onclick="showPage('meals', this)">
+    🍽️ Meal Tracking
+  </button>
 
-    <button onclick="showPage('idcards', this)">
-      🪪 Student ID Cards
-    </button>
+  <button onclick="showPage('notices', this)">
+    📢 Announcements
+  </button>
 
-    <button onclick="showPage('courses', this)">
-      📚 Course Registration
-    </button>
+  <button onclick="showPage('idcards', this)">
+    🪪 Student ID Cards
+  </button>
 
-    <button onclick="showPage('payments', this)">
-      💳 Payments
-    </button>
+  <button onclick="showPage('courses', this)">
+    📚 Course Registration
+  </button>
 
-    <button onclick="showPage('transcripts', this)">
-      📄 Transcripts
-    </button>
+  <button onclick="showPage('payments', this)">
+    💳 Payments
+  </button>
 
-    <button onclick="showPage('settings', this)">
-      ⚙️ Settings
-    </button>
-  </aside>
+  <button onclick="showPage('transcripts', this)">
+    📄 Transcripts
+  </button>
+
+  <button onclick="showPage('settings', this)">
+    ⚙️ Settings
+  </button>
+
+</aside>
 
   <main>
-
-    <section id="overview" class="page active">
-      <h1>Dashboard Overview</h1>
-      <p class="subtitle">
-        Welcome to OSU Nekemte Administration System.
-      </p>
-
-      <div class="cards">
-        <div class="card">
-          <h3>Total Students</h3>
-          <strong id="totalStudents">0</strong>
-        </div>
-
-        <div class="card">
-          <h3>Today's Attendance</h3>
-          <strong id="todayAttendance">0</strong>
-        </div>
-
-        <div class="card">
-          <h3>Meals Recorded</h3>
-          <strong id="todayMeals">0</strong>
-        </div>
-
-        <div class="card">
-          <h3>Announcements</h3>
-          <strong id="totalNotices">0</strong>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>System Status</h2>
-        <p>OSU Nekemte Admin Dashboard structure created.</p>
-      </div>
-    </section>
-
     <section id="students" class="page">
       <h1>Student Management</h1>
       <p class="subtitle">Manage registered students.</p>
@@ -341,24 +554,238 @@ input, select {
       <h1>System Settings</h1>
       <p class="subtitle">Administration settings.</p>
     </section>
+<section id="overview" class="page">
 
+  <h1>Dashboard Overview</h1>
+
+  <p class="subtitle">
+    Welcome to OSU Nekemte Administration System.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>Total Students</h3>
+      <strong id="totalStudents">0</strong>
+    </div>
+
+    <div class="card">
+      <h3>Today's Attendance</h3>
+      <strong id="todayAttendance">0</strong>
+    </div>
+
+    <div class="card">
+      <h3>Meals Recorded</h3>
+      <strong id="todayMeals">0</strong>
+    </div>
+
+    <div class="card">
+      <h3>Announcements</h3>
+      <strong id="totalNotices">0</strong>
+    </div>
+
+  </div>
+
+  <div class="panel">
+    <h2>System Status</h2>
+    <p>OSU Nekemte Administration System is ready.</p>
+  </div>
+
+</section>
   </main>
 </div>
-
+<body>
 <script>
+
+const SUPABASE_URL =
+  "https://udebmbzafavpdimoayuw.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+
+/* ADMIN LOGIN */
+
+document.getElementById("adminLoginForm")
+.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  message.style.color = "#087f67";
+  message.textContent = "Connecting to Supabase...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      message.style.color = "red";
+      message.textContent = "Login error: " + error.message;
+      return;
+    }
+
+    message.textContent = "Checking admin permission...";
+
+    const { data: isAdmin, error: adminError } =
+      await supabaseClient.rpc("is_admin");
+
+    if (adminError || isAdmin !== true) {
+
+      await supabaseClient.auth.signOut();
+
+      message.style.color = "red";
+      message.textContent = adminError
+        ? adminError.message
+        : "Access denied. Admin account only.";
+
+      return;
+    }
+
+document.getElementById("loginPanel").style.display
+document.getElementById("dashboardContainer").style.display = "block";
+document.querySelectorAll(".page").forEach(page => {
+  page.classList.remove("active");
+});
+
+document.getElementById("overview").classList.add("active");
+    await loadStudents();
+    await loadAttendanceStudents();
+    await loadTodayAttendance();
+
+  } catch (err) {
+
+    console.error("LOGIN CONNECTION ERROR:", err);
+
+    message.style.color = "red";
+    message.textContent =
+      "Connection failed: " + err.message;
+
+  }
+
+});
+
+/* CHECK EXISTING SESSION */
+
+async function checkAdminSession() {
+
+  const { data } =
+    await supabaseClient.auth.getSession();
+
+  if (!data.session) return;
+
+  const { data: isAdmin, error } =
+    await supabaseClient.rpc("is_admin");
+
+  if (!error && isAdmin === true) {
+
+    document.getElementById("loginPanel").style.display = "none";
+    document.querySelector(".container").style.display = "flex";
+
+    loadStudents();
+
+  } else {
+
+    await supabaseClient.auth.signOut();
+
+  }
+}
+
+
+/* LOAD STUDENTS */
+
+async function loadStudents() {
+
+  const { data, error } = await supabaseClient
+    .from("students")
+    .select("id, student_id, full_name, department, year_level")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Student loading error:", error.message);
+    return;
+  }
+
+  document.getElementById("totalStudents").textContent =
+    data.length;
+}
+
+
+/* PAGE NAVIGATION */
+
+function toggleAdminMenu() {
+  document.querySelector(".sidebar")
+    .classList.toggle("open");
+}
+
+/* CLOSE MENU WHEN CLICKING OUTSIDE */
+
+document.addEventListener("click", function(event) {
+
+  const sidebar = document.querySelector(".sidebar");
+  const menuButton = document.querySelector(".menu-dots");
+
+  if (
+    !sidebar.contains(event.target) &&
+    !menuButton.contains(event.target)
+  ) {
+    sidebar.classList.remove("open");
+  }
+
+});
+
+/* CLOSE MENU WITH ESCAPE KEY */
+
+document.addEventListener("keydown", function(event) {
+
+  if (event.key === "Escape") {
+    document.querySelector(".sidebar")
+      .classList.remove("open");
+  }
+
+});
+
 function showPage(pageId, button) {
 
+  // Hide all pages
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
   });
 
+  // Remove active menu style
   document.querySelectorAll(".sidebar button").forEach(btn => {
     btn.classList.remove("active");
   });
 
-  document.getElementById(pageId).classList.add("active");
-  button.classList.add("active");
+  // Open selected page
+  const selectedPage = document.getElementById(pageId);
+
+  if (selectedPage) {
+    selectedPage.classList.add("active");
+  }
+
+  // Highlight selected menu
+  if (button) {
+    button.classList.add("active");
+  }
+
+  // Close dropdown menu
+  document.querySelector(".sidebar").classList.remove("open");
+document.querySelector(".sidebar").classList.remove("open");
 }
+
 </script>
 
 </body>
