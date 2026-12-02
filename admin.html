@@ -778,7 +778,7 @@ textarea::placeholder {
 
   <!-- APPLICATION RECORDS -->
 
-</section>class="student-card" id="applications">
+<section class="student-card" id="applications">
     <h2>Application Records</h2>
     <p>Create and manage student application records.</p>
 
@@ -808,7 +808,7 @@ textarea::placeholder {
 
   <!-- WITHDRAWAL MANAGEMENT -->
 
-  </section>class="student-card" id="withdrawals">
+  <section class="student-card" id="withdrawals">
     <h2>Withdrawal Management</h2>
     <p>View and manage student withdrawal requests.</p>
 
@@ -822,11 +822,6 @@ textarea::placeholder {
       Withdrawal requests will appear here.
     </div>
   </section>
-
-</main>
-
-<script>
-   
 
 <!-- ACADEMIC RESULTS MANAGEMENT -->
 <section class="student-card" id="academic">
@@ -904,6 +899,13 @@ textarea::placeholder {
     Academic results will appear here.
   </div>
 </section>
+
+</main>
+
+<script>
+   
+
+
 
 /* =================================
    SUPABASE CONFIGURATION
@@ -1036,7 +1038,9 @@ console.log("ADMIN ERROR:", adminError);
     await loadStudents();
     populateAcademicStudents();
     await loadAcademicResults();
-    await loadVerificationRecords();
+    await loadVerificationRecords(); // Application records
+    await loadTranscriptRecords();   // Transcript records
+    await loadWithdrawalRequests();  // Withdrawal requests
 
   } catch (error) {
     console.error("Admin login error:", error);
