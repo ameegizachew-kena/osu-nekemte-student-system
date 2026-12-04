@@ -126,10 +126,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="field"><label for="guardian_phone">Guardian Phone *</label><input id="guardian_phone" type="tel" required></div>
 <div class="field"><label for="photo">Student Photo (optional)</label><input id="photo" type="file" accept="image/*"></div>
 </div>
-<p class="hint">Submit your information for administrator review. Your Student ID, username and password will be generated only after the administrator approves your registration. The photo field is optional and is not uploaded in this version.</p>
+<p class="hint">Submit your information to create your student account immediately. Your Student ID, username and temporary password will appear here after successful registration. Keep your password private. The photo field is optional and is not uploaded in this version.</p>
 <button type="submit" id="registerButton">Submit Registration</button>
 </form>
-<div id="pendingInfo" class="result hidden"><strong>Registration received.</strong><p>Your request is Pending administrator approval. You will receive your Student ID, username and password after approval.</p></div>
+<div id="credentialInfo" class="result hidden" aria-live="polite"></div>
 </section>
 </div>
 <footer class="footer">Powered by <span>OSU</span> · Oromia State University</footer>
@@ -282,47 +282,85 @@ $("trackerForm").addEventListener("submit", async event => {
   ]);
 });
 
-// NEW STUDENT REGISTRATION: creates a Pending request only.
-// The Admin approval Edge Function creates the Auth account and Student ID later.
+// NEW STUDENT REGISTRATION: the Edge Function creates the student account immediately.
 $("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
   clearMessage("registerMessage");
-  $("pendingInfo").classList.add("hidden");
+  $("credentialInfo").classList.add("hidden");
+  $("credentialInfo").replaceChildren();
   const button = $("registerButton");
   button.disabled = true;
-  button.textContent = "Submitting...";
+  button.textContent = "Creating student account...";
   try {
     const request = {
       full_name: $("full_name").value.trim(),
       email: $("email").value.trim().toLowerCase(),
       phone_number: $("phone_number").value.trim(),
       department: $("department").value.trim(),
+      level: $("level").value,
       year_level: $("year_level").value,
-      class_name: $("level").value + " / " + $("stream").value,
+      stream: $("stream").value,
       guardian_name: $("guardian_name").value.trim(),
-      guardian_phone: $("guardian_phone").value.trim(),
-      status: "Pending"
+      guardian_phone: $("guardian_phone").value.trim()
     };
 
     const photo = $("photo").files[0];
-    if (photo && !photo.type.startsWith("image/")) {
-      throw new Error("Please choose a valid image file.");
+    if (photo && !photo.type.startsWith("image/")) throw new Error("Please choose a valid image file.");
+    if (photo && photo.size > 5 * 1024 * 1024) throw new Error("Photo must be 5 MB or smaller.");
+
+    const { data, error } = await db.functions.invoke("register-student", { body: request });
+    if (error) {
+      let detail = error.message || "Registration function failed.";
+      try {
+        if (error.context && typeof error.context.json === "function") {
+          const body = await error.context.json();
+          detail = body.error || body.message || detail;
+        }
+      } catch (_) {}
+      throw new Error(detail);
     }
-    if (photo && photo.size > 5 * 1024 * 1024) {
-      throw new Error("Photo must be 5 MB or smaller.");
+    if (!data || !data.success || !data.student_id || !data.username || !data.password) {
+      throw new Error(data?.error || "The registration service did not return student login details.");
     }
 
-    const { error } = await db
-      .from("student_registration_requests")
-      .insert(request);
-    if (error) throw error;
-
+    const box = $("credentialInfo");
+    const heading = document.createElement("strong");
+    heading.textContent = "Registration successful — your account is ready!";
+    const note = document.createElement("p");
+    note.textContent = "Save these login details now. The password is shown only once and is not stored in plain text.";
+    box.append(heading, note);
+    const rows = [
+      ["Student Name", data.full_name],
+      ["Student ID", data.student_id],
+      ["Username", data.username],
+      ["Password", data.password]
+    ];
+    for (const [label, value] of rows) {
+      const p = document.createElement("p");
+      const b = document.createElement("strong");
+      b.textContent = label + ": ";
+      p.append(b, document.createTextNode(String(value)));
+      box.append(p);
+    }
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copy login details";
+    copyButton.addEventListener("click", async () => {
+      const text = rows.map(([label, value]) => `${label}: ${value}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "Copied";
+      } catch (_) {
+        copyButton.textContent = "Please copy the details manually";
+      }
+    });
+    box.append(copyButton);
+    box.classList.remove("hidden");
+    showMessage("registerMessage", "Your student account was created successfully. You can now log in using the username and password above.", "success");
     $("registerForm").reset();
-    $("pendingInfo").classList.remove("hidden");
-    showMessage("registerMessage", "Your registration request was submitted successfully.", "success");
   } catch (error) {
     showMessage("registerMessage", "Registration failed: " + (error.message || "Unknown error"));
-    console.error("Registration error:", error);
+    console.error("Student registration error:", error);
   } finally {
     button.disabled = false;
     button.textContent = "Submit Registration";
