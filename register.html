@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -121,12 +120,7 @@
       <label for="phone">Phone Number</label>
       <input id="phone" type="tel"
         placeholder="Enter your phone number" required>
-
-      <label for="password">Create Password</label>
-      <input id="password" type="password"
-        minlength="8" placeholder="Minimum 8 characters" required>
-
-      <label for="department">Department</label>
+<label for="department">Department</label>
       <input id="department" type="text"
         placeholder="Enter your department" required>
 
@@ -154,10 +148,10 @@
 
       <label for="photo">Student Photo</label>
       <input id="photo" type="file"
-        accept="image/*" required>
+        accept="image/*">
 
       <button id="submitBtn" type="submit">
-        CREATE ACCOUNT & REGISTER
+        SUBMIT REGISTRATION
       </button>
 
     </form>
@@ -171,175 +165,62 @@
   </div>
 
 <script>
-const SUPABASE_URL =
-  "https://udebmbzafavpdimoayuw.supabase.co";
+const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const form = document.getElementById("registerForm");
 const message = document.getElementById("message");
 const button = document.getElementById("submitBtn");
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-
   button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
+  button.textContent = "SUBMITTING...";
   message.textContent = "";
-
-  let stage = "account";
+  message.style.color = "#bdc9d8";
 
   try {
-    const fullName =
-      document.getElementById("fullName").value.trim();
+    const request = {
+      full_name: document.getElementById("fullName").value.trim(),
+      email: document.getElementById("email").value.trim().toLowerCase(),
+      phone_number: document.getElementById("phone").value.trim(),
+      department: document.getElementById("department").value.trim(),
+      year_level: document.getElementById("year").value,
+      class_name: document.getElementById("className").value.trim(),
+      guardian_name: document.getElementById("guardianName").value.trim(),
+      guardian_phone: document.getElementById("guardianPhone").value.trim(),
+      status: "Pending"
+    };
 
-    const email =
-      document.getElementById("email").value.trim().toLowerCase();
-
-    const phone =
-      document.getElementById("phone").value.trim();
-
-    const password =
-      document.getElementById("password").value;
-
-    const department =
-      document.getElementById("department").value.trim();
-
-    const year =
-      document.getElementById("year").value;
-
-    const className =
-      document.getElementById("className").value.trim();
-
-    const guardianName =
-      document.getElementById("guardianName").value.trim();
-
-    const guardianPhone =
-      document.getElementById("guardianPhone").value.trim();
-
-    const photo =
-      document.getElementById("photo").files[0];
-
-    // Check photo
-    if (!photo || !photo.type.startsWith("image/")) {
-      throw new Error("Please select a valid image.");
+    const photo = document.getElementById("photo").files[0];
+    if (photo && !photo.type.startsWith("image/")) {
+      throw new Error("Please choose a valid image file.");
     }
-
-    if (photo.size > 5 * 1024 * 1024) {
+    if (photo && photo.size > 5 * 1024 * 1024) {
       throw new Error("Photo must be smaller than 5MB.");
     }
 
-    if (password.length < 8) {
-      throw new Error("Password must be at least 8 characters.");
-    }
+    // This version saves the registration request first.
+    // Photo upload is intentionally not attempted until Storage upload policy is configured.
+    const { error } = await supabaseClient
+      .from("student_registration_requests")
+      .insert(request);
 
-    /// STEP 1: Create account or sign in to existing account
-stage = "account";
+    if (error) throw error;
 
-let authData;
-let authError;
-
-const signupResult = await supabaseClient.auth.signUp({
-  email: email,
-  password: password,
-  options: {
-    data: {
-      full_name: fullName
-    }
-  }
-});
-
-authData = signupResult.data;
-authError = signupResult.error;
-
-// If account already exists, sign in instead
-if (authError && authError.message.toLowerCase().includes("already")) {
-
-  const loginResult =
-    await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-  authData = loginResult.data;
-  authError = loginResult.error;
-}
-
-if (authError) throw authError;
-
-if (!authData.user || !authData.session) {
-  throw new Error("Account session not available. Check email confirmation settings.");
-}
-
-const userId = authData.user.id;
-
-    // STEP 2: Upload student photo
-    stage = "photo upload";
-
-    const fileExt = photo.name.split(".").pop().toLowerCase();
-
-    const filePath = userId + "/profile." + fileExt;
-
-    const { error: uploadError } =
-      await supabaseClient.storage
-        .from("student-photos")
-        .upload(filePath, photo, {
-          upsert: true,
-          contentType: photo.type
-        });
-
-    if (uploadError) throw uploadError;
-
-    // STEP 3: Save student information
-    stage = "student information";
-
-    const { error: insertError } =
-      await supabaseClient
-        .from("students")
-        .insert({
-          auth_user_id: userId,
-          full_name: fullName,
-          email: email,
-          phone_number: phone,
-          department: department,
-          year_level: year,
-          class_name: className,
-          guardian_name: guardianName,
-          guardian_phone: guardianPhone,
-          photo_url: filePath,
-          status: "pending"
-        });
-
-    if (insertError) throw insertError;
-
-    // SUCCESS
     message.style.color = "#65e6a5";
-
     message.textContent =
-      "Registration submitted successfully! Your account has been created. Your student registration is waiting for administrator approval.";
-
+      "Registration submitted successfully. Your request is Pending. The administrator will review it and create your student login account after approval.";
     form.reset();
-
   } catch (error) {
-
     message.style.color = "#ff8585";
-
-    message.textContent =
-      "Registration Error (" + stage + "): " + error.message;
-
-    console.error("Registration error:", stage, error);
-
+    message.textContent = "Registration failed: " + (error.message || "Unknown error");
+    console.error("Registration error:", error);
   } finally {
-
     button.disabled = false;
-    button.textContent = "CREATE ACCOUNT & REGISTER";
-
+    button.textContent = "SUBMIT REGISTRATION";
   }
 });
 </script>
