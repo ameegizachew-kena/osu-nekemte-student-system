@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSU Nekemte Student Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#263746;font-family:Arial,sans-serif;min-height:100vh}
@@ -20,7 +19,7 @@ label{display:block;font-size:14px;margin:0 0 7px;color:#4b5563}
 input,select{width:100%;padding:16px 18px;border:1px solid #cbd5db;border-radius:7px;background:#fff;color:#263746;font-size:16px;outline:none}
 input:focus,select:focus{border-color:#438fb0;box-shadow:0 0 0 2px #d8edf6}
 button,.btn{border:0;border-radius:5px;background:#438fb0;color:#fff;padding:14px 26px;font-size:16px;cursor:pointer;text-decoration:none;display:inline-block}
-button:disabled{opacity:.55}
+button:disabled{opacity:.55;cursor:not-allowed}
 .login-submit{text-align:center;margin-top:8px}
 .login-submit button{min-width:160px}
 .forgot{display:block;color:#438fb0;text-decoration:none;margin:8px 0 28px}
@@ -60,522 +59,274 @@ button:disabled{opacity:.55}
 }
 </style>
 </head>
-
 <body>
 <div class="page">
-
 <header class="top">
 <div class="seal">OROMIA STATE<br>UNIVERSITY<br><small>NEKEMTE CAMPUS</small></div>
-<div class="univ">
-<b>OROMIA STATE UNIVERSITY</b>
-NEKEMTE CAMPUS<br>STUDENT PORTAL
-</div>
+<div class="univ"><b>OROMIA STATE UNIVERSITY</b>NEKEMTE CAMPUS<br>STUDENT PORTAL</div>
 </header>
-
 <div class="login-icon" aria-hidden="true">👤</div>
 
-<!-- STUDENT LOGIN -->
 <section id="loginPanel" class="panel">
 <h2>Student Login</h2>
 <div id="loginMessage" class="message"></div>
-
 <form id="loginForm">
-<div class="field">
-<input id="loginUsername" placeholder="Enter your user name" autocomplete="username" required>
-</div>
-<div class="field">
-<input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required>
-</div>
-<div class="login-submit">
-<button type="submit" id="loginButton">Log in</button>
-</div>
+<div class="field"><input id="loginUsername" placeholder="Enter your Student ID / Username (e.g. OSU10008)" autocomplete="username" required></div>
+<div class="field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required></div>
+<div class="login-submit"><button type="submit" id="loginButton">Log in</button></div>
 </form>
-
 <a class="forgot" href="#" id="forgotLink">Forgot your password?</a>
 <div id="forgotMessage" class="message"></div>
 </section>
 
-<!-- STUDENT SERVICES -->
 <nav class="navgrid" aria-label="Student services">
-<button class="navitem active" data-panel="transcript">Official Transcript Verification</button>
-<button class="navitem" data-panel="studentVerify">Student Verification</button>
-<button class="navitem" data-panel="tracker">Application Tracker</button>
-<button class="navitem" data-panel="register">New Student Account</button>
+<button type="button" class="navitem active" data-panel="transcript">Official Transcript Verification</button>
+<button type="button" class="navitem" data-panel="studentVerify">Student Verification</button>
+<button type="button" class="navitem" data-panel="tracker">Application Tracker</button>
+<button type="button" class="navitem" data-panel="register">New Student Account</button>
 </nav>
 
-<!-- TRANSCRIPT VERIFICATION -->
 <section id="transcriptPanel" class="panel servicePanel">
 <h2>Official Transcript Verification</h2>
 <p class="hint">Enter the verification code printed on the transcript.</p>
-<form id="transcriptForm">
-<div class="searchrow">
-<input id="transcriptCode" placeholder="Enter Verification Code" required>
-<button type="submit" id="transcriptButton">Search</button>
-</div>
-</form>
-<div id="transcriptMessage" class="message"></div>
-<div id="transcriptResult"></div>
+<form id="transcriptForm"><div class="searchrow"><input id="transcriptCode" placeholder="Enter Verification Code" required><button type="submit">Search</button></div></form>
+<div id="transcriptMessage" class="message"></div><div id="transcriptResult"></div>
 </section>
 
-<!-- STUDENT VERIFICATION -->
 <section id="studentVerifyPanel" class="panel servicePanel hidden">
 <h2>Student Verification</h2>
 <p class="hint">Enter the official Student ID to verify a student's current registration status.</p>
-<form id="studentVerifyForm">
-<div class="searchrow">
-<input id="verifyStudentId" placeholder="Enter Student ID (e.g. OSUNC/10000)" required>
-<button type="submit">Search</button>
-</div>
-</form>
-<div id="studentVerifyMessage" class="message"></div>
-<div id="studentVerifyResult"></div>
+<form id="studentVerifyForm"><div class="searchrow"><input id="verifyStudentId" placeholder="Enter Student ID (e.g. OSU10008)" required><button type="submit">Search</button></div></form>
+<div id="studentVerifyMessage" class="message"></div><div id="studentVerifyResult"></div>
 </section>
 
-<!-- APPLICATION TRACKER -->
 <section id="trackerPanel" class="panel servicePanel hidden">
 <h2>Application Tracker</h2>
 <p class="hint">Enter your application number and verification code.</p>
 <form id="trackerForm">
-<div class="field">
-<input id="applicationNumber" placeholder="Enter Application Number" required>
-</div>
-<div class="searchrow">
-<input id="applicationCode" placeholder="Enter Verification Code" required>
-<button type="submit">Search</button>
-</div>
+<div class="field"><input id="applicationNumber" placeholder="Enter Application Number" required></div>
+<div class="searchrow"><input id="applicationCode" placeholder="Enter Verification Code" required><button type="submit">Search</button></div>
 </form>
-<div id="trackerMessage" class="message"></div>
-<div id="trackerResult"></div>
+<div id="trackerMessage" class="message"></div><div id="trackerResult"></div>
 </section>
 
-<!-- NEW STUDENT ACCOUNT -->
 <section id="registerPanel" class="panel hidden">
-<h2>New Student Account</h2>
+<h2>New Student Registration</h2>
 <div id="registerMessage" class="message"></div>
-
 <form id="registerForm">
 <div class="register-grid">
-
-<div class="field">
-<label>Full Name *</label>
-<input id="full_name" required>
+<div class="field"><label for="full_name">Full Name *</label><input id="full_name" required></div>
+<div class="field"><label for="email">Email Address *</label><input id="email" type="email" required></div>
+<div class="field"><label for="phone_number">Phone Number *</label><input id="phone_number" type="tel" required></div>
+<div class="field"><label for="department">Department *</label><input id="department" required></div>
+<div class="field"><label for="level">Level *</label><select id="level" required><option value="">Select level</option><option>Diploma</option><option>Degree</option><option>MA</option></select></div>
+<div class="field"><label for="year_level">Year *</label><select id="year_level" required><option value="">Select year</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select></div>
+<div class="field"><label for="stream">Stream *</label><select id="stream" required><option value="">Select stream</option><option>Natural</option><option>Social</option></select></div>
+<div class="field"><label for="guardian_name">Guardian Name *</label><input id="guardian_name" required></div>
+<div class="field"><label for="guardian_phone">Guardian Phone *</label><input id="guardian_phone" type="tel" required></div>
+<div class="field"><label for="photo">Student Photo (optional)</label><input id="photo" type="file" accept="image/*"></div>
 </div>
-
-<div class="field">
-<label>Email Address *</label>
-<input id="email" type="email" required>
-</div>
-
-<div class="field">
-<label>Phone Number *</label>
-<input id="phone_number" type="tel" required>
-</div>
-
-<div class="field">
-<label>Department *</label>
-<input id="department" required>
-</div>
-
-<div class="field">
-<label>Level *</label>
-<select id="level" required>
-<option value="">Select level</option>
-<option>Diploma</option>
-<option>Degree</option>
-<option>MA</option>
-</select>
-</div>
-
-<div class="field">
-<label>Year *</label>
-<select id="year_level" required>
-<option value="">Select year</option>
-<option>Year 1</option>
-<option>Year 2</option>
-<option>Year 3</option>
-<option>Year 4</option>
-</select>
-</div>
-
-<div class="field">
-<label>Stream *</label>
-<select id="stream" required>
-<option value="">Select stream</option>
-<option>Natural</option>
-<option>Social</option>
-</select>
-</div>
-
-<div class="field">
-<label>Guardian Name *</label>
-<input id="guardian_name" required>
-</div>
-
-<div class="field">
-<label>Guardian Phone *</label>
-<input id="guardian_phone" type="tel" required>
-</div>
-
-<div class="field">
-<label>Student Photo *</label>
-<input id="photo" type="file" accept="image/*" required>
-</div>
-
-</div>
-
-<p class="hint">A username and strong password will be generated automatically. Save them safely after registration.</p>
-<button type="submit" id="registerButton">Create Student Account</button>
+<p class="hint">Submit your information for administrator review. Your Student ID, username and password will be generated only after the administrator approves your registration. The photo field is optional and is not uploaded in this version.</p>
+<button type="submit" id="registerButton">Submit Registration</button>
 </form>
-
-<div id="credentials" class="result hidden">
-<h3>Registration Successful</h3>
-<p>Student ID: <strong id="newStudentId"></strong></p>
-<p>Username: <strong id="newUsername"></strong></p>
-<p>Password: <strong id="newPassword"></strong></p>
-<button type="button" id="copyCredentials">Copy Login Details</button>
-</div>
+<div id="pendingInfo" class="result hidden"><strong>Registration received.</strong><p>Your request is Pending administrator approval. You will receive your Student ID, username and password after approval.</p></div>
 </section>
-
 </div>
-
 <footer class="footer">Powered by <span>OSU</span> · Oromia State University</footer>
 
 <script>
-const SUPABASE_URL="https://udebmbzafavpdimoayuw.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
+  
+const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
 
-const $=id=>document.getElementById(id);
-
-function showMessage(id,text,type="error"){
-const e=$(id);
-e.textContent=text;
-e.className="message show "+type;
+function showMessage(id, text, type = "error") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message show " + type;
 }
-
-function clearResult(id){
-$(id).replaceChildren();
+function clearMessage(id) {
+  $(id).textContent = "";
+  $(id).className = "message";
 }
-
-function resultBox(id,rows){
-const box=document.createElement("div");
-box.className="result";
-for(const [k,v] of rows){
-const p=document.createElement("p");
-const b=document.createElement("strong");
-b.textContent=k+": ";
-p.append(b,document.createTextNode(v??"Not available"));
-box.append(p);
-}
-$(id).replaceChildren(box);
+function clearResult(id) { $(id).replaceChildren(); }
+function resultBox(id, rows) {
+  const box = document.createElement("div");
+  box.className = "result";
+  for (const [key, value] of rows) {
+    const p = document.createElement("p");
+    const b = document.createElement("strong");
+    b.textContent = key + ": ";
+    p.append(b, document.createTextNode(value == null ? "Not available" : String(value)));
+    box.append(p);
+  }
+  $(id).replaceChildren(box);
 }
 
 // SERVICE TAB NAVIGATION
-document.querySelectorAll("[data-panel]").forEach(btn=>{
-btn.addEventListener("click",()=>{
-document.querySelectorAll("[data-panel]").forEach(x=>{
-x.classList.toggle("active",x===btn);
+document.querySelectorAll("[data-panel]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-panel]").forEach(x => x.classList.toggle("active", x === btn));
+    ["transcript", "studentVerify", "tracker", "register"].forEach(name => {
+      $(name + "Panel").classList.toggle("hidden", name !== btn.dataset.panel);
+    });
+    $("loginPanel").classList.toggle("hidden", btn.dataset.panel === "register");
+  });
 });
 
-["transcript","studentVerify","tracker","register"].forEach(n=>{
-$(n+"Panel").classList.toggle("hidden",n!==btn.dataset.panel);
+// STUDENT LOGIN: login-student Edge Function returns access_token and refresh_token at the top level.
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("loginMessage");
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  try {
+    const username = $("loginUsername").value.trim().toUpperCase();
+    const password = $("loginPassword").value;
+    const { data, error } = await db.functions.invoke("login-student", {
+      body: { username, password }
+    });
+
+    if (error) {
+      let detail = error.message || "Login function failed.";
+      try {
+        const response = error.context;
+        if (response && typeof response.json === "function") {
+          const body = await response.json();
+          detail = body.error || body.message || detail;
+        }
+      } catch (_) {}
+      throw new Error(detail);
+    }
+
+    if (!data || !data.access_token || !data.refresh_token) {
+      throw new Error(data?.error || "Login function did not return a valid session.");
+    }
+
+    const { error: sessionError } = await db.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token
+    });
+    if (sessionError) throw sessionError;
+    window.location.href = "student.html";
+  } catch (error) {
+    showMessage("loginMessage", error.message || "Login failed.");
+    console.error("Student login error:", error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Log in";
+  }
 });
 
-$("loginPanel").classList.toggle("hidden",btn.dataset.panel==="register");
-});
-});
-
-// STUDENT LOGIN
-$("loginForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const b=$("loginButton");
-b.disabled=true;
-b.textContent="Please wait...";
-
-try{
-const {data,error}=await db.functions.invoke("login-student",{
-body:{
-username:$("loginUsername").value.trim(),
-password:$("loginPassword").value
-}
-});
-
-if(error)throw error;
-if(!data?.success||!data.session){
-throw Error(data?.error||"Invalid username or password.");
-}
-
-const {error:se}=await db.auth.setSession({
-access_token:data.session.access_token,
-refresh_token:data.session.refresh_token
-});
-
-if(se)throw se;
-location.href="student.html";
-
-}catch(err){
-showMessage("loginMessage",err.message||"Login failed.");
-}finally{
-b.disabled=false;
-b.textContent="Log in";
-}
-});
-
-// FORGOT PASSWORD
-$("forgotLink").addEventListener("click",async e=>{
-e.preventDefault();
-const email=prompt("Enter the email address used during registration:");
-if(!email)return;
-
-const {error}=await db.auth.resetPasswordForEmail(email,{
-redirectTo:location.origin+location.pathname
-});
-
-if(error){
-showMessage("forgotMessage",error.message);
-}else{
-showMessage("forgotMessage","Password reset instructions have been sent to your email.","success");
-}
+// Password resets for generated student usernames are handled by the administrator.
+$("forgotLink").addEventListener("click", event => {
+  event.preventDefault();
+  showMessage("forgotMessage", "Student passwords are generated by the administrator. Please contact the OSU Nekemte administrator for help.");
 });
 
 // OFFICIAL TRANSCRIPT VERIFICATION
-$("transcriptForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-clearResult("transcriptResult");
-$("transcriptMessage").className="message";
-
-const b=$("transcriptButton");
-b.disabled=true;
-b.textContent="Checking...";
-
-try{
-const code=$("transcriptCode").value.trim();
-
-const {data,error}=await db.rpc("verify_transcript_code",{
-p_code:code
-});
-
-if(error){
-throw error;
-}
-
-const record=Array.isArray(data)?data[0]:data;
-
-if(!record){
-showMessage("transcriptMessage","No valid transcript was found for this verification code.");
-return;
-}
-
-showMessage("transcriptMessage","Transcript verified successfully.","success");
-
-resultBox("transcriptResult",[
-["Student Name",record.student_name],
-["Student ID",record.student_id],
-["Department",record.department],
-["Level",record.level],
-["Year",record.year_level],
-["Transcript Status",record.verification_status]
-]);
-
-}catch(err){
-showMessage("transcriptMessage","Verification service error: "+(err.message||"Please try again."));
-}finally{
-b.disabled=false;
-b.textContent="Search";
-}
+$("transcriptForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("transcriptMessage");
+  clearResult("transcriptResult");
+  const { data, error } = await db.rpc("verify_transcript_code", {
+    p_code: $("transcriptCode").value.trim()
+  });
+  if (error) { showMessage("transcriptMessage", "Verification service is not ready: " + error.message); return; }
+  if (!data?.found) { showMessage("transcriptMessage", "No valid transcript was found for this verification code."); return; }
+  showMessage("transcriptMessage", "Transcript verified successfully.", "success");
+  resultBox("transcriptResult", [
+    ["Student Name", data.full_name], ["Student ID", data.student_id],
+    ["Program", data.program], ["Qualification", data.qualification],
+    ["Graduation Year", data.graduation_year], ["Issue Date", data.issue_date],
+    ["Record Status", data.status]
+  ]);
 });
 
 // STUDENT VERIFICATION
-$("studentVerifyForm").addEventListener("submit",async e=>{
-e.preventDefault();
-clearResult("studentVerifyResult");
-$("studentVerifyMessage").className="message";
-
-const {data,error}=await db.rpc("verify_student_id",{
-p_student_id:$("verifyStudentId").value.trim()
-});
-
-if(error){
-showMessage("studentVerifyMessage","Verification service is not ready: "+error.message);
-return;
-}
-
-if(!data?.found){
-showMessage("studentVerifyMessage","Student ID not found.");
-return;
-}
-
-showMessage("studentVerifyMessage","Student record found.","success");
-
-resultBox("studentVerifyResult",[
-["Student Name",data.full_name],
-["Student ID",data.student_id],
-["Department",data.department],
-["Level",data.level],
-["Year",data.year_level],
-["Status",data.status]
-]);
+$("studentVerifyForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("studentVerifyMessage");
+  clearResult("studentVerifyResult");
+  const { data, error } = await db.rpc("verify_student_id", {
+    p_student_id: $("verifyStudentId").value.trim().toUpperCase()
+  });
+  if (error) { showMessage("studentVerifyMessage", "Verification service is not ready: " + error.message); return; }
+  if (!data?.found) { showMessage("studentVerifyMessage", "Student ID not found."); return; }
+  showMessage("studentVerifyMessage", "Student record found.", "success");
+  resultBox("studentVerifyResult", [
+    ["Student Name", data.full_name], ["Student ID", data.student_id],
+    ["Department", data.department], ["Level", data.level],
+    ["Year", data.year_level], ["Status", data.status]
+  ]);
 });
 
 // APPLICATION TRACKER
-$("trackerForm").addEventListener("submit",async e=>{
-e.preventDefault();
-clearResult("trackerResult");
-$("trackerMessage").className="message";
-
-const {data,error}=await db.rpc("track_application",{
-p_application_number:$("applicationNumber").value.trim(),
-p_code:$("applicationCode").value.trim()
-});
-
-if(error){
-showMessage("trackerMessage","Application tracking service is not ready: "+error.message);
-return;
-}
-
-if(!data?.found){
-showMessage("trackerMessage","Application not found. Check your application number and verification code.");
-return;
-}
-
-showMessage("trackerMessage","Application record found.","success");
-
-resultBox("trackerResult",[
-["Application Number",data.application_number],
-["Applicant",data.applicant_name],
-["Program",data.program],
-["Status",data.status],
-["Last Updated",data.updated_at],
-["Remarks",data.remarks]
-]);
-});
-
-// REGISTRATION HELPERS
-function randChars(chars,n){
-const a=new Uint32Array(n);
-crypto.getRandomValues(a);
-return Array.from(a,x=>chars[x%chars.length]).join("");
-}
-
-function makeUsername(){
-return "OSU"+randChars("ABCDEFGHJKLMNPQRSTUVWXYZ23456789",10);
-}
-
-function makePassword(){
-return randChars("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+",16)+"A1!";
-}
-
-function ext(file){
-const x=(file.name.split(".").pop()||"jpg").toLowerCase();
-return ["jpg","jpeg","png","webp"].includes(x)?x:"jpg";
-}
-
-// NEW STUDENT REGISTRATION
-$("registerForm").addEventListener("submit",async e=>{
-e.preventDefault();
-
-$("credentials").classList.add("hidden");
-
-const b=$("registerButton");
-const f=$("photo").files[0];
-
-if(!f){
-showMessage("registerMessage","Please select a student photo.");
-return;
-}
-
-if(f.size>5242880){
-showMessage("registerMessage","Photo must be 5 MB or smaller.");
-return;
-}
-
-b.disabled=true;
-b.textContent="Creating account...";
-
-let created=false;
-const email=$("email").value.trim();
-const pw=makePassword();
-const un=makeUsername();
-
-try{
-const {data:a,error:ae}=await db.auth.signUp({
-email,
-password:pw,
-options:{
-data:{full_name:$("full_name").value.trim()}
-}
-});
-
-if(ae)throw ae;
-if(!a.user)throw Error("Account could not be created.");
-
-created=true;
-
-if(!a.session){
-throw Error("Email confirmation must be OFF in Supabase Authentication settings.");
-}
-
-const path = a.user.id + "/profile";
-
-const { error: ue } = await db.storage
-  .from("student-photos")
-  .upload(path, f, {
-    upsert: false,
-    contentType: f.type || "image/jpeg"
+$("trackerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("trackerMessage");
+  clearResult("trackerResult");
+  const { data, error } = await db.rpc("track_application", {
+    p_application_number: $("applicationNumber").value.trim(),
+    p_code: $("applicationCode").value.trim()
   });
-
-if (ue) {
-  throw Error("Photo upload failed: " + ue.message);
-}
-
-const {data:s,error:se}=await db.from("students").insert({
-auth_user_id:a.user.id,
-full_name:$("full_name").value.trim(),
-email,
-phone_number:$("phone_number").value.trim(),
-department:$("department").value.trim(),
-level:$("level").value,
-year_level:$("year_level").value,
-stream:$("stream").value,
-guardian_name:$("guardian_name").value.trim(),
-guardian_phone:$("guardian_phone").value.trim(),
-photo_url:path,
-username:un,
-status:"pending"
-}).select("student_id").single();
-
-if(se)throw Error("Student record could not be saved: "+se.message);
-
-$("newStudentId").textContent=s.student_id;
-$("newUsername").textContent=un;
-$("newPassword").textContent=pw;
-
-$("credentials").classList.remove("hidden");
-$("registerForm").reset();
-
-showMessage("registerMessage","Registration submitted successfully. Your account is pending administrator approval.","success");
-
-}catch(err){
-showMessage("registerMessage",err.message+(created?" An authentication account may already exist. Ask the administrator to check before retrying with this email.":""));
-}finally{
-b.disabled=false;
-b.textContent="Create Student Account";
-}
+  if (error) { showMessage("trackerMessage", "Application tracking service is not ready: " + error.message); return; }
+  if (!data?.found) { showMessage("trackerMessage", "Application not found. Check your application number and verification code."); return; }
+  showMessage("trackerMessage", "Application record found.", "success");
+  resultBox("trackerResult", [
+    ["Application Number", data.application_number], ["Applicant", data.applicant_name],
+    ["Program", data.program], ["Status", data.status],
+    ["Last Updated", data.updated_at], ["Remarks", data.remarks]
+  ]);
 });
 
-// COPY LOGIN DETAILS
-$("copyCredentials").addEventListener("click",async()=>{
-const t="Student ID: "+$("newStudentId").textContent+
-"\nUsername: "+$("newUsername").textContent+
-"\nPassword: "+$("newPassword").textContent;
+// NEW STUDENT REGISTRATION: creates a Pending request only.
+// The Admin approval Edge Function creates the Auth account and Student ID later.
+$("registerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage("registerMessage");
+  $("pendingInfo").classList.add("hidden");
+  const button = $("registerButton");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+  try {
+    const request = {
+      full_name: $("full_name").value.trim(),
+      email: $("email").value.trim().toLowerCase(),
+      phone_number: $("phone_number").value.trim(),
+      department: $("department").value.trim(),
+      year_level: $("year_level").value,
+      class_name: $("level").value + " / " + $("stream").value,
+      guardian_name: $("guardian_name").value.trim(),
+      guardian_phone: $("guardian_phone").value.trim(),
+      status: "Pending"
+    };
 
-try{
-await navigator.clipboard.writeText(t);
-alert("Login details copied. Save them securely.");
-}catch(e){
-alert(t);
-}
+    const photo = $("photo").files[0];
+    if (photo && !photo.type.startsWith("image/")) {
+      throw new Error("Please choose a valid image file.");
+    }
+    if (photo && photo.size > 5 * 1024 * 1024) {
+      throw new Error("Photo must be 5 MB or smaller.");
+    }
+
+    const { error } = await db
+      .from("student_registration_requests")
+      .insert(request);
+    if (error) throw error;
+
+    $("registerForm").reset();
+    $("pendingInfo").classList.remove("hidden");
+    showMessage("registerMessage", "Your registration request was submitted successfully.", "success");
+  } catch (error) {
+    showMessage("registerMessage", "Registration failed: " + (error.message || "Unknown error"));
+    console.error("Registration error:", error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Registration";
+  }
 });
 </script>
 </body>
