@@ -1281,56 +1281,65 @@ const { data, error } = await db
       student.department || "Department not available"
     );
 
-    // PROFILE INITIALS
-    const initials = name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map(word => word.charAt(0).toUpperCase())
-      .join("");
+ 
+// PROFILE INITIALS
+const initials = name
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map(word => word.charAt(0).toUpperCase())
+  .join("");
 
-    const initialsBox = document.getElementById("profileInitials");
-    const photo = document.getElementById("profilePhoto");
-    const uploadArea = document.getElementById("profilePhotoUpload");
+const initialsBox = document.getElementById("profileInitials");
+const photo = document.getElementById("profilePhoto");
+const uploadArea = document.getElementById("profilePhotoUpload");
 
+initialsBox.textContent = initials || "ST";
+
+// Hide upload area if photo already exists
 if (student.photo_url) {
   uploadArea.classList.add("hidden");
 } else {
   uploadArea.classList.remove("hidden");
 }
 
-    initialsBox.textContent = initials || "ST";
+// Reset photo display
+photo.classList.add("hidden");
+initialsBox.classList.remove("hidden");
+photo.removeAttribute("src");
 
-    // PRIVATE PROFILE PHOTO - SIGNED URL
-    photo.classList.add("hidden");
-    initialsBox.classList.remove("hidden");
-    photo.removeAttribute("src");
+if (student.photo_url) {
+  try {
+    const { data, error } = await db.storage
+      .from("student-photos")
+      .createSignedUrl(student.photo_url, 3600);
 
-    if (student.photo_url) {
-      try {
-        const { data, error } = await db.storage
-          .from("student-photos")
-          .createSignedUrl(student.photo_url, 3600);
-
-        if (error) throw error;
-
-        if (data && data.signedUrl) {
-          photo.onload = function () {
-            photo.classList.remove("hidden");
-            initialsBox.classList.add("hidden");
-          };
-
-          photo.onerror = function () {
-            photo.classList.add("hidden");
-            initialsBox.classList.remove("hidden");
-          };
-
-          photo.src = data.signedUrl;
-        }
-      } catch (error) {
-        console.error("Profile photo error:", error.message);
-      }
+    if (error) {
+      throw error;
     }
+
+    if (!data?.signedUrl) {
+      throw new Error("Signed URL was not created.");
+    }
+
+    photo.onload = () => {
+      photo.classList.remove("hidden");
+      initialsBox.classList.add("hidden");
+    };
+
+    photo.onerror = () => {
+      console.error("Profile image could not be displayed.");
+      photo.classList.add("hidden");
+      initialsBox.classList.remove("hidden");
+    };
+
+    photo.src = data.signedUrl;
+
+  } catch (error) {
+    console.error("Profile photo error:", error);
+    initialsBox.classList.remove("hidden");
+  }
+}
 
     // CONTACT
     setText(
