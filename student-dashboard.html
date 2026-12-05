@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+
+<title>OSU Nekemte | Student Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  color: #243b53;
+}
+
+header {
+  background: #102a43;
+  color: white;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+header h2 {
+  font-size: 19px;
+}
+
+header p {
+  font-size: 12px;
+  margin-top: 5px;
+  color: #d9e8f2;
+}
+
+.logout {
+  background: #e05252;
+  color: white;
+  border: none;
+  padding: 11px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.container {
+  width: 94%;
+  max-width: 1100px;
+  margin: 25px auto;
+}
+
+.welcome {
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  color: #102a43;
+  margin-bottom: 7px;
+}
+
+.profile {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000008;
+  margin-bottom: 22px;
+}
+
+.profile h3 {
+  margin-bottom: 18px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 17px;
+}
+
+.profile-item {
+  background: #f5f8fb;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.profile-item small {
+  color: #718096;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.profile-item strong {
+  overflow-wrap: anywhere;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+.card small {
+  color: #718096;
+}
+
+.card h2 {
+  font-size: 28px;
+  margin-top: 12px;
+  color: #0879a8;
+}
+
+.section {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+}
+
+.section h3 {
+  margin-bottom: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px;
+}
+
+th, td {
+  text-align: left;
+  padding: 13px 10px;
+  border-bottom: 1px solid #e5edf3;
+  font-size: 14px;
+}
+
+th {
+  background: #f3f6fa;
+  color: #334e68;
+}
+
+.status {
+  color: #187443;
+  font-weight: bold;
+}
+
+.message {
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #718096;
+  font-size: 13px;
+}
+
+@media(max-width:480px) {
+  header h2 {font-size:16px;}
+  .logout {padding:9px;font-size:12px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h2>OSU NEKEMTE</h2>
+    <p>STUDENT PORTAL</p>
+  </div>
+
+  <button class="logout" id="logoutButton">
+    Logout
+  </button>
+</header>
+
+<main class="container">
+
+  <div class="welcome">
+    <h2 id="welcomeName">Welcome, Student</h2>
+    <p>Your personal university dashboard.</p>
+  </div>
+
+  <div id="message" class="message">
+    Loading student information...
+  </div>
+
+  <section class="profile">
+    <h3>Student Information</h3>
+
+    <div class="profile-grid">
+
+      <div class="profile-item">
+        <small>Full Name</small>
+        <strong id="fullName">Loading...</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Student ID</small>
+        <strong id="studentID">Loading...</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Department</small>
+        <strong id="department">Loading...</strong>
+      </div>
+
+      <div class="profile-item">
+        <small>Year Level</small>
+        <strong id="yearLevel">Loading...</strong>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="cards">
+
+    <div class="card">
+      <small>Attendance Records</small>
+      <h2 id="attendanceCount">0</h2>
+    </div>
+
+    <div class="card">
+      <small>Meals Recorded</small>
+      <h2 id="mealCount">0</h2>
+    </div>
+
+  </section>
+
+  <section class="section">
+    <h3>My Attendance</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody id="attendanceTable">
+        <tr><td colspan="2">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h3>My Meals</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Meal Type</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+
+      <tbody id="mealTable">
+        <tr><td colspan="2">Loading...</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Oromia State University · Nekemte Campus
+</footer>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+function setText(id, value) {
+  document.getElementById(id).textContent =
+    value ?? "Not available";
+}
+
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value ?? "-";
+  row.appendChild(cell);
+}
+
+async function loadDashboard() {
+  const message = document.getElementById("message");
+
+  try {
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+      window.location.replace("student-login.html");
+      return;
+    }
+
+    if (user.user_metadata?.account_type !== "student") {
+      throw new Error("Student account required.");
+    }
+
+    const studentID = user.user_metadata.student_id;
+
+    if (!studentID) {
+      throw new Error("Student ID not found in account.");
+    }
+
+    const { data: student, error: studentError } =
+      await supabaseClient
+        .from("students")
+        .select("student_id, full_name, department, year_level")
+        .eq("student_id", studentID)
+        .single();
+
+    if (studentError) throw studentError;
+
+    setText("welcomeName", "Welcome, " + student.full_name);
+    setText("fullName", student.full_name);
+    setText("studentID", student.student_id);
+    setText("department", student.department);
+    setText("yearLevel", student.year_level);
+
+    const { data: attendance, error: attendanceError } =
+      await supabaseClient
+        .from("student_attendance")
+        .select("attendance_date, status")
+        .eq("student_id", studentID)
+        .order("attendance_date", { ascending: false });
+
+    if (attendanceError) throw attendanceError;
+
+    const attendanceRows = attendance || [];
+
+    setText("attendanceCount", attendanceRows.length);
+
+    const attendanceTable =
+      document.getElementById("attendanceTable");
+
+    attendanceTable.replaceChildren();
+
+    attendanceRows.forEach(item => {
+      const tr = document.createElement("tr");
+      addCell(tr, item.attendance_date);
+      addCell(tr, item.status);
+      attendanceTable.appendChild(tr);
+    });
+
+    if (!attendanceRows.length) {
+      attendanceTable.innerHTML =
+        "<tr><td colspan='2'>No attendance records yet.</td></tr>";
+    }
+
+    const { data: meals, error: mealError } =
+      await supabaseClient
+        .from("meals_recorded")
+        .select("meal_type, meal_date")
+        .eq("student_id", studentID)
+        .order("meal_date", { ascending: false });
+
+    if (mealError) throw mealError;
+
+    const mealRows = meals || [];
+
+    setText("mealCount", mealRows.length);
+
+    const mealTable = document.getElementById("mealTable");
+
+    mealTable.replaceChildren();
+
+    mealRows.forEach(item => {
+      const tr = document.createElement("tr");
+      addCell(tr, item.meal_type);
+      addCell(tr, item.meal_date);
+      mealTable.appendChild(tr);
+    });
+
+    if (!mealRows.length) {
+      mealTable.innerHTML =
+        "<tr><td colspan='2'>No meal records yet.</td></tr>";
+    }
+
+    message.textContent = "Student information loaded successfully.";
+    message.style.color = "#187443";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = "Error: " + error.message;
+    message.style.color = "#b42318";
+  }
+}
+
+document.getElementById("logoutButton")
+.addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  window.location.replace("student-login.html");
+});
+
+loadDashboard();
+</script>
+
+</body>
+</html>
