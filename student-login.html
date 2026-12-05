@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+
+<title>OSU Nekemte | Student Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fa;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 430px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 75px;
+  height: 75px;
+  background: #e0f2fe;
+  color: #0879a8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  margin: auto auto 12px;
+}
+
+.header h2 {
+  color: #102a43;
+  font-size: 23px;
+}
+
+.header p {
+  color: #668095;
+  margin-top: 7px;
+}
+
+.login-card {
+  background: white;
+  padding: 30px 25px;
+  border-radius: 14px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.07);
+}
+
+.login-card h2 {
+  color: #34495e;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  margin: 17px 0 8px;
+  color: #34495e;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ccd6df;
+  border-radius: 9px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #2588aa;
+  box-shadow: 0 0 0 3px #2588aa20;
+}
+
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  background: #2588aa;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.message {
+  display: none;
+  padding: 13px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.error {
+  display: block;
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.success {
+  display: block;
+  background: #e9f8ef;
+  color: #187443;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #718096;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+  <div class="header">
+    <div class="logo">OSU</div>
+    <h2>OROMIA STATE UNIVERSITY</h2>
+    <p>NEKEMTE CAMPUS · STUDENT PORTAL</p>
+  </div>
+
+  <div class="login-card">
+
+    <h2>Student Login</h2>
+
+    <div id="message" class="message"></div>
+
+    <form id="loginForm">
+
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        placeholder="Enter your username"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        Log in
+      </button>
+
+    </form>
+
+  </div>
+
+  <div class="footer">
+    Powered by OSU · Oromia State University
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const form = document.getElementById("loginForm");
+const button = document.getElementById("loginButton");
+const message = document.getElementById("message");
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const username = document
+    .getElementById("username").value.trim();
+
+  const password = document
+    .getElementById("password").value;
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+
+  message.className = "message";
+
+  try {
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "login-student",
+        {
+          body: {
+            username: username,
+            password: password
+          }
+        }
+      );
+
+    if (error) {
+      let details = data?.error;
+
+      if (!details) {
+        try {
+          const response = await error.context.json();
+          details = response.error;
+        } catch (_) {}
+      }
+
+      throw new Error(
+        details || "Login failed. Please try again."
+      );
+    }
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.error || "Invalid username or password."
+      );
+    }
+
+    const { error: sessionError } =
+      await supabaseClient.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token
+      });
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    showMessage("Login successful! Opening dashboard...", "success");
+
+    window.location.href = "student-dashboard.html";
+
+  } catch (error) {
+    showMessage(
+      error.message || "Something went wrong.",
+      "error"
+    );
+
+    button.disabled = false;
+    button.textContent = "Log in";
+  }
+});
+</script>
+
+</body>
+</html>
