@@ -1136,10 +1136,12 @@ const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 
 const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 
+
 const db = supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_ANON_KEY
 );
+
 
 
 /* =================================
@@ -1264,42 +1266,35 @@ function randomCode(prefix) {
 
 async function checkAdmin() {
   try {
-    const { data: { session }, error } =
+    showMessage(loginMessage, "Checking admin account...", false);
+
+    const { data: sessionData, error: sessionError } =
       await db.auth.getSession();
 
-    if (error || !session) {
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
       showLogin();
+      showMessage(loginMessage, "Please login first.", true);
       return;
     }
 
     const { data: isAdmin, error: adminError } =
       await db.rpc("is_admin");
 
-console.log("USER ID:", session.user.id);
-console.log("USER EMAIL:", session.user.email);
-console.log("ADMIN RESULT:", isAdmin);
-console.log("ADMIN ERROR:", adminError);
     if (adminError) {
-      showLogin();
-
-      showMessage(
-        loginMessage,
-        "Admin verification failed: " + adminError.message,
-        true
-      );
-
-      return;
+      throw new Error("Admin verification: " + adminError.message);
     }
 
     if (isAdmin !== true) {
       showLogin();
-
       showMessage(
         loginMessage,
-        "Your account is not registered as an administrator.",
+        "This account is not an administrator.",
         true
       );
-
       return;
     }
 
@@ -1308,21 +1303,28 @@ console.log("ADMIN ERROR:", adminError);
 
     showDashboard();
 
-    await loadStudents();
-    populateAcademicStudents();
-    await loadAcademicResults();
-    await loadVerificationRecords(); // Application records
-    await loadTranscriptRecords();   // Transcript records
-    await loadWithdrawalRequests();  // Withdrawal requests
+    showMessage(loginMessage, "Admin login successful.", false);
+
+    // Load dashboard data separately.
+    try {
+      await loadStudents();
+      populateAcademicStudents();
+      await loadAcademicResults();
+      await loadVerificationRecords();
+      await loadTranscriptRecords();
+      await loadWithdrawalRequests();
+      await loadRegistrationRequests();
+    } catch (dataError) {
+      console.error("Dashboard data error:", dataError);
+      console.error("Dashboard data error message:", dataError.message);
+    }
 
   } catch (error) {
-    console.error("Admin login error:", error);
-
+    console.error("Admin check error:", error);
     showLogin();
-
     showMessage(
       loginMessage,
-      "Something went wrong: " + error.message,
+      "Login verification failed: " + error.message,
       true
     );
   }
