@@ -71,7 +71,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <h2>Student Login</h2>
 <div id="loginMessage" class="message"></div>
 <form id="loginForm">
-<div class="field"><input id="loginUsername" placeholder="Enter your Student ID / Username (e.g. OSU10008)" autocomplete="username" required></div>
+<div class="field">
+  <input
+  id="loginUsername"
+  type="text"
+  placeholder="Enter your Username"
+  autocomplete="username"
+  required
+>
 <div class="field"><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required></div>
 <div class="login-submit"><button type="submit" id="loginButton">Log in</button></div>
 </form>
@@ -124,7 +131,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="field"><label for="stream">Stream *</label><select id="stream" required><option value="">Select stream</option><option>Natural</option><option>Social</option></select></div>
 <div class="field"><label for="guardian_name">Guardian Name *</label><input id="guardian_name" required></div>
 <div class="field"><label for="guardian_phone">Guardian Phone *</label><input id="guardian_phone" type="tel" required></div>
-<div class="field"><label for="photo">Student Photo (optional)</label><input id="photo" type="file" accept="image/*"></div>
+<div class="field wide">
+  <label for="photo">Upload Student Picture (Optional)</label>
+  <input
+    id="photo"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+  >
+  <p class="hint">
+    Choose your profile picture during registration.
+  </p>
 </div>
 <p class="hint">Submit your information to create your student account immediately. Your Student ID, username and temporary password will appear here after successful registration. Keep your password private. The photo field is optional and is not uploaded in this version.</p>
 <button type="submit" id="registerButton">Submit Registration</button>
@@ -176,32 +192,45 @@ document.querySelectorAll("[data-panel]").forEach(btn => {
 });
 
 // STUDENT LOGIN: login-student Edge Function returns access_token and refresh_token at the top level.
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
   clearMessage("loginMessage");
+
   const button = $("loginButton");
   button.disabled = true;
-  button.textContent = "Please wait...";
+  button.textContent = "Signing in...";
+
   try {
-    const username = $("loginUsername").value.trim().toUpperCase();
+    const rawUsername = $("loginUsername").value.trim();
+
+    // Preserve case for OSUN/ usernames.
+    // Normalize old OSU student IDs only.
+    const username = rawUsername.startsWith("OSUN/")
+      ? rawUsername
+      : rawUsername.toUpperCase();
+
     const password = $("loginPassword").value;
-    const { data, error } = await db.functions.invoke("login-student", {
-      body: { username, password }
-    });
+
+    const { data, error } = await db.functions.invoke(
+      "login-student",
+      { body: { username, password } }
+    );
 
     if (error) {
       let detail = error.message || "Login function failed.";
+
       try {
-        const response = error.context;
-        if (response && typeof response.json === "function") {
-          const body = await response.json();
-          detail = body.error || body.message || detail;
+        if (error.context && typeof error.context.json === "function") {
+          const responseBody = await error.context.json();
+          detail = responseBody.error || responseBody.message || detail;
         }
       } catch (_) {}
+
       throw new Error(detail);
     }
 
-    if (!data || !data.access_token || !data.refresh_token) {
+    if (!data?.access_token || !data?.refresh_token) {
       throw new Error(data?.error || "Login function did not return a valid session.");
     }
 
@@ -209,10 +238,16 @@ $("loginForm").addEventListener("submit", async event => {
       access_token: data.access_token,
       refresh_token: data.refresh_token
     });
+
     if (sessionError) throw sessionError;
-    window.location.href = "student.html";
+
+    window.location.href = "./student.html";
+
   } catch (error) {
-    showMessage("loginMessage", error.message || "Login failed.");
+    showMessage(
+      "loginMessage",
+      error.message || "Login failed. Please try again."
+    );
     console.error("Student login error:", error);
   } finally {
     button.disabled = false;
@@ -304,11 +339,34 @@ $("registerForm").addEventListener("submit", async event => {
       guardian_phone: $("guardian_phone").value.trim()
     };
 
-    const photo = $("photo").files[0];
-    if (photo && !photo.type.startsWith("image/")) throw new Error("Please choose a valid image file.");
-    if (photo && photo.size > 5 * 1024 * 1024) throw new Error("Photo must be 5 MB or smaller.");
+   const photo = $("photo").files[0];
 
-    const { data, error } = await db.functions.invoke("register-student", { body: request });
+if (photo && !photo.type.startsWith("image/")) {
+  throw new Error("Please choose a valid image file.");
+}
+
+if (photo && photo.size > 5 * 1024 * 1024) {
+  throw new Error("Photo must be 5 MB or smaller.");
+}
+
+if (photo) {
+  const base64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read the photo."));
+
+    reader.readAsDataURL(photo);
+  });
+
+  request.photo_base64 = base64;
+  request.photo_type = photo.type;
+}
+
+    const { data, error } = await db.functions.invoke(
+  "register-student-ts",
+  { body: request }
+);
     if (error) {
       let detail = error.message || "Registration function failed.";
       try {
@@ -356,8 +414,29 @@ $("registerForm").addEventListener("submit", async event => {
     });
     box.append(copyButton);
     box.classList.remove("hidden");
-    showMessage("registerMessage", "Your student account was created successfully. You can now log in using the username and password above.", "success");
-    $("registerForm").reset();
+showMessage(
+  "registerMessage",
+  "Registration successful! Your Student Login is opening...",
+  "success"
+);
+
+// Username galmeeffame login irratti guuti
+$("loginUsername").value = data.username;
+
+// Login panel bani
+$("loginPanel").classList.remove("hidden");
+
+// Registration panel dhoksi
+$("registerPanel").classList.add("hidden");
+
+// Password field qulqulleessi
+$("loginPassword").value = "";
+
+// Registration form reset godhi
+$("registerForm").reset();
+
+// Gara login panelitti ol deemi
+window.scrollTo({ top: 0, behavior: "smooth" });
   } catch (error) {
     showMessage("registerMessage", "Registration failed: " + (error.message || "Unknown error"));
     console.error("Student registration error:", error);
