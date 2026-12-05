@@ -765,7 +765,9 @@ textarea::placeholder {
     <a href="#overview" data-section="overview">
       🏠 Dashboard Home
     </a>
-
+<a href="#registrations" data-section="registrations">
+  📝 Student Registration Requests
+</a>
     <a href="#students" data-section="students">
       👨‍🎓 Student Management
     </a>
@@ -844,6 +846,32 @@ textarea::placeholder {
 
   <div id="studentList" class="students"></div>
   <div id="dashboardMessage" class="message"></div>
+
+</section>
+  <!-- STUDENT REGISTRATION APPROVAL -->
+
+<section id="registrations" class="dashboard-section">
+
+  <h2>Student Registration Requests</h2>
+  <p>Review and approve new student registrations.</p>
+
+  <button type="button" class="refresh"
+    id="refreshRegistrations">
+    Refresh Requests
+  </button>
+
+  <div id="registrationMessage" class="message"></div>
+  <div id="registrationRequestsBody" class="students"></div>
+
+  <div id="generatedCredentials"
+    class="section-panel hidden">
+    <h3>Student Account Created</h3>
+    <p id="credentialDetails"></p>
+    <button type="button" id="copyCredentials"
+      class="primary">
+      Copy Username & Password
+    </button>
+  </div>
 
 </section>
 
@@ -1104,11 +1132,9 @@ textarea::placeholder {
    SUPABASE CONFIGURATION
 ================================= */
 
-const SUPABASE_URL =
-  "https://udebmbzafavpdimoayuw.supabase.co";
+const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 
 const db = supabase.createClient(
   SUPABASE_URL,
@@ -1302,6 +1328,148 @@ console.log("ADMIN ERROR:", adminError);
   }
 }
 
+  /* =================================
+   STUDENT REGISTRATION APPROVAL
+================================= */
+
+let latestCredentials = "";
+
+async function loadRegistrationRequests() {
+  const box = document.getElementById("registrationRequestsBody");
+  const message = document.getElementById("registrationMessage");
+
+  box.replaceChildren();
+  showMessage(message, "Loading registration requests...");
+
+  const { data, error } = await db
+    .from("student_registration_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    showMessage(message, "Unable to load: " + error.message, true);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = "No registration requests found.";
+    showMessage(message, "No requests available.");
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement("article");
+    card.className = "student-card";
+
+    const title = document.createElement("h3");
+    title.textContent = safeText(request.full_name);
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Email: " + safeText(request.email) +
+      " | Phone: " + safeText(request.phone_number) +
+      " | Department: " + safeText(request.department) +
+      " | Year: " + safeText(request.year_level) +
+      " | Class: " + safeText(request.class_name) +
+      " | Guardian: " + safeText(request.guardian_name) +
+      " | Status: " + safeText(request.status);
+
+    card.append(title, details);
+
+    if (request.status === "Pending") {
+      const approve = document.createElement("button");
+      approve.className = "approve";
+      approve.textContent = "Approve & Create Account";
+
+      approve.addEventListener("click", () => {
+        approveRegistration(request.id, approve);
+      });
+
+      card.appendChild(approve);
+    }
+
+    box.appendChild(card);
+  });
+
+  showMessage(message, data.length + " registration request(s) loaded.");
+}
+
+async function approveRegistration(requestId, button) {
+  if (!confirm(
+    "Approve this student and create a login account?"
+  )) return;
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  const message = document.getElementById("registrationMessage");
+
+  try {
+    const { data, error } = await db.functions.invoke(
+      "create-student-account",
+      {
+        body: { request_id: requestId }
+      }
+    );
+
+    if (error) {
+      let detail = error.message;
+
+      try {
+        const response = await error.context.json();
+        detail = response.error || detail;
+      } catch (_) {}
+
+      throw new Error(detail);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Account creation failed.");
+    }
+
+    latestCredentials =
+      "Student Name: " + data.full_name +
+      "\nStudent ID: " + data.student_id +
+      "\nUsername: " + data.username +
+      "\nPassword: " + data.password;
+
+    document.getElementById("credentialDetails").textContent =
+      latestCredentials;
+
+    document.getElementById("generatedCredentials")
+      .classList.remove("hidden");
+
+    showMessage(
+      message,
+      "Account created successfully for " + data.full_name
+    );
+
+    await loadRegistrationRequests();
+    await loadStudents();
+
+  } catch (error) {
+    showMessage(
+      message,
+      "Approval failed: " + error.message,
+      true
+    );
+
+    button.disabled = false;
+    button.textContent = "Approve & Create Account";
+  }
+}
+
+document.getElementById("refreshRegistrations")
+  .addEventListener("click", loadRegistrationRequests);
+
+document.getElementById("copyCredentials")
+  .addEventListener("click", () => {
+    if (latestCredentials) {
+      navigator.clipboard.writeText(latestCredentials);
+      alert("Student credentials copied.");
+    }
+  });
+
 /* =================================
    LOGIN FORM
 ================================= */
@@ -1332,6 +1500,7 @@ document.getElementById("loginForm")
     showMessage(loginMessage, "Login successful. Verifying admin...");
 
     await checkAdmin();
+    await loadRegistrationRequests();
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
