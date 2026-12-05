@@ -681,6 +681,24 @@
 
       </div>
 
+      <div id="profilePhotoUpload">
+        <p>Upload your profile picture (one time only).</p>
+
+        <input
+          type="file"
+          id="profilePhotoFile"
+          accept="image/jpeg,image/png,image/webp">
+
+        <button
+          type="button"
+          class="main-btn"
+          id="uploadProfilePhotoButton">
+          Upload Profile Picture
+        </button>
+
+        <div id="profilePhotoMessage" class="message"></div>
+      </div>
+
       <div class="info-grid">
 
         <div class="info-card">
@@ -936,22 +954,20 @@
 
 
 <script>
-  // SUPABASE CONNECTION
+// SUPABASE CONNECTION
+const SUPABASE_URL =
+  "https://lolsexqgqeimijvcctpy.supabase.co";
 
-  const SUPABASE_URL =
-    "https://udebmbzafavpdimoayuw.supabase.co";
+const SUPABASE_KEY =
+  "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 
-  const SUPABASE_KEY =
-    "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  let currentStudent = null;
-  let currentSession = null;
-
+let currentStudent = null;
+let currentSession = null;
 
   // HELPER FUNCTIONS
 
@@ -1070,6 +1086,73 @@ if (target === "academic") {
     '.menu-dropdown button[data-section="profile"]'
   ).classList.add("active");
 
+  document.getElementById("uploadProfilePhotoButton")
+.addEventListener("click", uploadStudentPhoto);
+
+async function uploadStudentPhoto() {
+  const fileInput = document.getElementById("profilePhotoFile");
+  const message = document.getElementById("profilePhotoMessage");
+  const button = document.getElementById("uploadProfilePhotoButton");
+
+  if (!currentSession || !currentStudent) {
+  throw new Error("Please login and wait for your profile to load.");
+  }
+  try {
+    const file = fileInput.files[0];
+
+    if (!file) {
+      throw new Error("Please select your photo.");
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      throw new Error("Choose JPG, PNG or WEBP image.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Photo must be 5 MB or smaller.");
+    }
+
+    if (currentStudent.photo_url) {
+      throw new Error("You have already uploaded your profile photo.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+
+    const photoPath = currentSession.user.id + "/profile-photo";
+
+    const { error: uploadError } = await db.storage
+      .from("student-photos")
+      .upload(photoPath, file, {
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { error: saveError } = await db.rpc(
+      "save_student_photo",
+      { photo_path: photoPath }
+    );
+
+    if (saveError) throw saveError;
+
+    currentStudent.photo_url = photoPath;
+
+    await displayStudent(currentStudent);
+
+    message.textContent = "Profile picture uploaded successfully!";
+    message.className = "message success";
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "message error";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Upload Profile Picture";
+  }
+}
 
   // LOAD STUDENT SESSION AND PROFILE
 
@@ -1097,29 +1180,46 @@ if (target === "academic") {
 
       currentSession = sessionData.session;
 
-      const { data, error } = await db
-        .from("students")
-        .select("*")
+      // The auth_user_id belongs to student_login_accounts, not students.
+      const { data: loginRow, error: loginError } = await db
+        .from("student_login_accounts")
+        .select("student_id, username")
         .eq("auth_user_id", currentSession.user.id)
         .maybeSingle();
 
-      if (error) {
-        throw error;
+      if (loginError) throw loginError;
+
+      if (!loginRow) {
+        throw new Error("Student login mapping was not found. Please contact the administrator.");
       }
+
+const { data, error } = await db
+  .from("students")
+  .select(`
+    student_id,
+    full_name,
+    department,
+    year_level,
+    level,
+    stream,
+    phone,
+    email,
+    guardian_name,
+    guardian_phone,
+    photo_url
+  `)
+  .eq("student_id", loginRow.student_id)
+  .maybeSingle();
+
+      if (error) throw error;
 
       if (!data) {
-
-        showMessage(
-          "pageMessage",
-          "Student profile was not found. Please contact the administrator.",
-          "error"
-        );
-
-        return;
+        throw new Error("Student profile was not found. Please contact the administrator.");
       }
 
+      // Accounts are created by the administrator only after approval.
+      data.status = "Active";
       currentStudent = data;
-
       await displayStudent(data);
 
       document.getElementById("pageMessage").classList.add("hidden");
@@ -1148,7 +1248,7 @@ if (target === "academic") {
 
     setText("summaryStudentId", "ID: " + (studentId || "-"));
     setText("summaryDepartment", student.department);
-    setText("summaryStatus", student.status);
+    setText("summaryStatus", student.status || "Active");
 
     // HOME
     setText("homeName", name);
@@ -1157,7 +1257,7 @@ if (target === "academic") {
     setText("homeLevel", student.level);
     setText("homeYear", student.year_level);
     setText("homeStream", student.stream);
-    setText("homeStatus", student.status);
+    setText("homeStatus", student.status || "Active");
 
     // PROFILE
     setText("profileName", name);
@@ -1166,7 +1266,7 @@ if (target === "academic") {
     setText("profileLevel", student.level);
     setText("profileYear", student.year_level);
     setText("profileStream", student.stream);
-    setText("profileStatus", student.status);
+    setText("profileStatus", student.status || "Active");
 
     // PROFILE HEADING
     setText("profileDisplayName", name);
@@ -1191,6 +1291,13 @@ if (target === "academic") {
 
     const initialsBox = document.getElementById("profileInitials");
     const photo = document.getElementById("profilePhoto");
+    const uploadArea = document.getElementById("profilePhotoUpload");
+
+if (student.photo_url) {
+  uploadArea.classList.add("hidden");
+} else {
+  uploadArea.classList.remove("hidden");
+}
 
     initialsBox.textContent = initials || "ST";
 
@@ -1231,7 +1338,7 @@ if (target === "academic") {
       student.email || currentSession.user.email
     );
 
-    setText("contactPhone", student.phone_number);
+    setText("contactPhone", student.phone);
     setText("contactGuardian", student.guardian_name);
     setText("contactGuardianPhone", student.guardian_phone);
 
@@ -1242,7 +1349,7 @@ if (target === "academic") {
 
     // ACCOUNT STATUS
     if (
-      String(student.status || "").toLowerCase() === "active"
+      String(student.status || "active").toLowerCase() === "active"
     ) {
       showMessage(
         "accountNotice",
@@ -1287,7 +1394,7 @@ if (target === "academic") {
       }
 
       if (
-        String(currentStudent.status || "").toLowerCase() !== "active"
+        String(currentStudent.status || "active").toLowerCase() !== "active"
       ) {
 
         showMessage(
@@ -1356,7 +1463,7 @@ if (target === "academic") {
       } finally {
 
         submitButton.disabled =
-          String(currentStudent.status || "").toLowerCase() !== "active";
+          String(currentStudent.status || "active").toLowerCase() !== "active";
 
         submitButton.textContent = "Submit Withdrawal Request";
 
