@@ -894,11 +894,9 @@ input, select {
 <body>
 <script>
 
-const SUPABASE_URL =
-  "https://udebmbzafavpdimoayuw.supabase.co";
+const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 
-const SUPABASE_ANON_KEY =
-  "sb_publishable_yYMRI9s4j0s3Ck6r2Ri_OA_YqK50Efk";
+const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -969,11 +967,15 @@ document.querySelectorAll(".sidebar button").forEach(btn => {
 document.querySelector('.sidebar button[onclick*="overview"]')
   .classList.add("active");
 
+
 await loadStudents();
+await loadMealStudents();
+await loadMeals();
 await loadOverviewStats();
 await loadRecentActivities();
 await loadAttendanceChart();
 startOverviewRealtime();
+
   } catch (err) {
 
     console.error("LOGIN CONNECTION ERROR:", err);
@@ -1018,74 +1020,6 @@ startOverviewRealtime();
 
 
 async function loadStudents() {
-  const { data, error } = await supabaseClient
-    .from("students")
-    .select("id, student_id, full_name, department, year_level")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Student loading error:", error.message);
-
-    const tbody = document.getElementById("studentTableBody");
-    if (tbody) {
-      tbody.innerHTML = `
-        <tr><td colspan="5">Error loading students.</td></tr>
-      `;
-    }
-    return;
-  }
-
-  attendanceStudents = data || [];
-  allStudents = attendanceStudents;
-
-  const total = document.getElementById("totalStudents");
-  if (total) {
-    total.textContent = attendanceStudents.length;
-  }
-
-  const count = document.getElementById("studentCount");
-  if (count) {
-    count.textContent = "Total Students: " + attendanceStudents.length;
-  }
-
-  renderStudents(allStudents);
-
-  if (typeof populateAttendanceSelect === "function") {
-    populateAttendanceSelect();
-  }
-}
-
-  function populateAttendanceSelect() {
-
-  const select = document.getElementById("attendanceStudent");
-  const search = document.getElementById("attendanceSearch");
-
-  if (!select || !search) return;
-
-  const term = search.value.trim().toLowerCase();
-
-  const filtered = attendanceStudents.filter(student =>
-    String(student.full_name || "").toLowerCase().includes(term) ||
-    String(student.student_id || "").toLowerCase().includes(term)
-  );
-
-  select.innerHTML = '<option value="">Select Student</option>';
-
-  filtered.forEach(student => {
-
-    const option = document.createElement("option");
-
-    option.value = student.student_id;
-    option.textContent =
-      student.full_name + " - " + student.student_id;
-
-    select.appendChild(option);
-  });
-}
-  
-let allStudents = [];
-
-async function loadStudents() {
   const tbody = document.getElementById("studentTableBody");
   const count = document.getElementById("studentCount");
 
@@ -1119,42 +1053,63 @@ async function loadStudents() {
   if (total) total.textContent = allStudents.length;
 }
 
+
+  
 function renderStudents(students) {
   const tbody = document.getElementById("studentTableBody");
   if (!tbody) return;
 
-  if (!students.length) {
-    tbody.innerHTML = `
-      <tr><td colspan="5">No students found.</td></tr>
-    `;
+  if (!students || students.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="5">No students found.</td></tr>';
     return;
   }
 
   tbody.innerHTML = students.map(student => `
     <tr>
-      <td>${escapeHTML(student.student_id)}</td>
-      <td>${escapeHTML(student.full_name)}</td>
-      <td>${escapeHTML(student.department)}</td>
-      <td>${escapeHTML(student.year_level)}</td>
+      <td>${escapeHTML(student.id)}</td>
+      <td>${escapeHTML(student["Full name"] || student.fullname || "N/A")}</td>
+      <td>${escapeHTML(student.course || "N/A")}</td>
+      <td>${escapeHTML(student.student_user_id || "Not linked")}</td>
       <td>
-        <button type="button"
-          onclick="viewStudent('${student.id}')">
+        <button type="button" onclick="viewStudent('${student.id}')">
           View
-          <button type="button" onclick="viewStudent('${student.id}')">
-  View
-</button>
-<button type="button" onclick="editStudent('${student.id}')">
-  Edit
-</button>
-<button type="button" onclick="deleteStudent('${student.id}')">
-  Delete
-</button>
         </button>
       </td>
     </tr>
   `).join("");
 }
 
+  function populateAttendanceSelect() {
+
+  const select = document.getElementById("attendanceStudent");
+  const search = document.getElementById("attendanceSearch");
+
+  if (!select || !search) return;
+
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = attendanceStudents.filter(student =>
+    String(student.full_name || "").toLowerCase().includes(term) ||
+    String(student.student_id || "").toLowerCase().includes(term)
+  );
+
+  select.innerHTML = '<option value="">Select Student</option>';
+
+  filtered.forEach(student => {
+
+    const option = document.createElement("option");
+
+    option.value = student.student_id;
+    option.textContent =
+      student.full_name + " - " + student.student_id;
+
+    select.appendChild(option);
+  });
+}
+  
+let allStudents = [];
+  
 function searchStudents() {
   const query = document
     .getElementById("studentSearch")
@@ -1229,8 +1184,7 @@ async function viewStudent(id) {
     behavior: "smooth"
   });
 }
-
-
+  
 function editStudent(id) {
   const student = allStudents.find(
     item => String(item.id) === String(id)
@@ -1377,7 +1331,7 @@ async function loadOverviewStats() {
           .eq("attendance_date", today),
 
         supabaseClient
-          .from("meals")
+          .from("meals_recorded")
           .select("*", { count: "exact", head: true })
           .eq("meal_date", today),
 
@@ -1605,11 +1559,12 @@ async function loadMealStudents() {
   const select = document.getElementById("mealStudent");
 
   if (!select) return;
+  
 
   select.innerHTML = '<option value="">Loading students...</option>';
 
   const { data, error } = await supabaseClient
-    .from("Students")
+    .from("students")
     .select('*')
     .order("id", { ascending: true });
 
@@ -1668,7 +1623,7 @@ document.getElementById("mealForm")
 
     // Check whether this student already has this meal today.
     const { data: existing, error: checkError } = await supabaseClient
-      .from("meals")
+      .from("meals_recorded")
       .select("id")
       .eq("student_id", studentId)
       .eq("meal_type", mealType)
@@ -1683,7 +1638,7 @@ document.getElementById("mealForm")
     }
 
     const { error } = await supabaseClient
-      .from("meals")
+      .from("meals_recorded")
       .insert({
         student_id: studentId,
         meal_type: mealType,
@@ -1704,38 +1659,45 @@ document.getElementById("mealForm")
   }
 });
 
+
 async function loadMeals() {
   const tbody = document.getElementById("mealTableBody");
+  if (!tbody) return;
 
   const { data, error } = await supabaseClient
-    .from("meals")
+    .from("meals_recorded")
     .select("id, student_id, meal_type, meal_date")
-    .order("created_at", { ascending: false })
+    .order("recorded_at", { ascending: false })
     .limit(50);
 
   if (error) {
     console.error("Meals loading error:", error.message);
-    tbody.innerHTML = '<tr><td colspan="3">Could not load meals.</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="3">Error: ' +
+      escapeHTML(error.message) +
+      '</td></tr>';
     return;
   }
 
   const names = {};
+
   mealStudents.forEach(student => {
-    names[student.student_user_id] =
-      student["Full name"] || student.fullname || "Unknown Student";
+    names[student.student_id] = student.full_name || "Unnamed Student";
   });
 
   if (!data || data.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="3">No meal records found.</td></tr>';
-  } else {
-    tbody.innerHTML = data.map(meal => `
-      <tr>
-        <td>${escapeHTML(names[meal.student_id] || "Unknown Student")}</td>
-        <td>${escapeHTML(meal.meal_type)}</td>
-        <td>${escapeHTML(meal.meal_date)}</td>
-      </tr>
-    `).join("");
+    tbody.innerHTML =
+      '<tr><td colspan="3">No meal records found.</td></tr>';
+    return;
   }
+
+  tbody.innerHTML = data.map(meal => `
+    <tr>
+      <td>${escapeHTML(names[meal.student_id] || meal.student_id)}</td>
+      <td>${escapeHTML(meal.meal_type)}</td>
+      <td>${escapeHTML(meal.meal_date)}</td>
+    </tr>
+  `).join("");
 
   const today = new Date().toLocaleDateString("en-CA");
   const todaysMeals = (data || []).filter(m => m.meal_date === today);
