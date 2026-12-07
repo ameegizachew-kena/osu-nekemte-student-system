@@ -1,0 +1,760 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+
+<title>OSU Nekemte | Meal Scanner</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #102a43;
+}
+
+header {
+  background: #102a43;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+header p {
+  margin: 7px 0 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.container {
+  width: 94%;
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.06);
+  margin-bottom: 18px;
+}
+
+h3 {
+  margin-top: 0;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  margin: 8px 0 14px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 14px;
+  background: #087f5b;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: #102a43;
+}
+
+button.danger {
+  background: #b42318;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.message {
+  padding: 13px;
+  border-radius: 9px;
+  margin-top: 12px;
+  background: #e2e8f0;
+  color: #102a43;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.student-card {
+  text-align: center;
+}
+
+.student-card img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #e2e8f0;
+  margin-bottom: 10px;
+}
+
+.student-card h2 {
+  margin: 5px 0;
+}
+
+.student-info {
+  text-align: left;
+  background: #f8fafc;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+.status-label {
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.small {
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>OSU NEKEMTE</h2>
+  <p>University Cafeteria QR Meal Scanner</p>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN -->
+  <section id="loginPanel" class="panel">
+    <h3>Admin Scanner Login</h3>
+
+    <label>Admin Email</label>
+    <input
+      type="email"
+      id="adminEmail"
+      placeholder="Enter admin email"
+      autocomplete="username"
+    >
+
+    <label>Password</label>
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Enter password"
+      autocomplete="current-password"
+    >
+
+    <button id="loginButton" onclick="adminLogin()">
+      Sign In
+    </button>
+
+    <div id="loginMessage" class="message hidden"></div>
+  </section>
+
+  <!-- SCANNER -->
+  <section id="scannerPanel" class="hidden">
+
+    <div class="panel">
+      <h3>QR Meal Scanner</h3>
+
+      <div id="adminStatus" class="message success">
+        Admin authenticated
+      </div>
+
+      <div id="mealWindow" class="message">
+        Checking meal time...
+      </div>
+
+      <div id="reader"></div>
+
+      <button id="startButton" onclick="startScanner()">
+        Start Camera Scanner
+      </button>
+
+      <button
+        class="secondary"
+        onclick="stopScanner()"
+      >
+        Stop Camera
+      </button>
+
+      <p class="small">
+        Allow camera permission when your browser asks.
+        Scan the student's official QR Student ID.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>Manual Student ID Entry</h3>
+
+      <input
+        type="text"
+        id="manualStudentId"
+        placeholder="Example: OSU10001"
+      >
+
+      <button onclick="manualScan()">
+        Verify Student
+      </button>
+    </div>
+
+    <div id="resultPanel" class="panel hidden">
+      <h3>Scan Result</h3>
+      <div id="resultContent"></div>
+
+      <button
+        id="nextButton"
+        class="secondary"
+        onclick="startScanner()"
+      >
+        Scan Next Student
+      </button>
+    </div>
+
+    <button class="danger" onclick="adminLogout()">
+      Logout
+    </button>
+
+  </section>
+
+</div>
+
+<script>
+/* ==================================
+   SUPABASE CONFIGURATION
+================================== */
+
+const SUPABASE_URL =
+  "https://lolsexqgqeimijvcctpy.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "YOUR_SUPABASE_ANON_KEY";
+
+if (!window.supabase) {
+  alert("Supabase library did not load.");
+}
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const FUNCTION_URL =
+  SUPABASE_URL + "/functions/v1/scan-meal";
+
+/* ==================================
+   ELEMENTS
+================================== */
+
+const loginPanel =
+  document.getElementById("loginPanel");
+
+const scannerPanel =
+  document.getElementById("scannerPanel");
+
+const loginMessage =
+  document.getElementById("loginMessage");
+
+const resultPanel =
+  document.getElementById("resultPanel");
+
+let scanner = null;
+let scanning = false;
+let processing = false;
+
+/* ==================================
+   SAFE TEXT
+================================== */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]
+  );
+}
+
+function showMessage(element, message, type) {
+  element.textContent = message;
+  element.className = "message " + (type || "");
+  element.classList.remove("hidden");
+}
+
+/* ==================================
+   LOGIN
+================================== */
+
+async function adminLogin() {
+  const email =
+    document.getElementById("adminEmail").value.trim();
+
+  const password =
+    document.getElementById("adminPassword").value;
+
+  if (!email || !password) {
+    showMessage(
+      loginMessage,
+      "Enter your email and password.",
+      "error"
+    );
+    return;
+  }
+
+  const button =
+    document.getElementById("loginButton");
+
+  button.disabled = true;
+  button.textContent = "Signing in...";
+
+  try {
+    const { data, error } =
+      await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    if (!data.session) {
+      throw new Error("Login session not created.");
+    }
+
+    await showScannerPage();
+
+  } catch (error) {
+    showMessage(
+      loginMessage,
+      error.message || "Login failed.",
+      "error"
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
+  }
+}
+
+/* ==================================
+   CHECK SESSION
+================================== */
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    await showScannerPage();
+  }
+}
+
+async function showScannerPage() {
+  loginPanel.classList.add("hidden");
+  scannerPanel.classList.remove("hidden");
+
+  document.getElementById("adminStatus").textContent =
+    "Signed in. Admin permission will be checked by the server.";
+
+  await updateMealWindow();
+}
+
+/* ==================================
+   LOGOUT
+================================== */
+
+async function adminLogout() {
+  await stopScanner();
+
+  await db.auth.signOut();
+
+  scannerPanel.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
+
+  resultPanel.classList.add("hidden");
+}
+
+/* ==================================
+   MEAL TIME DISPLAY
+================================== */
+
+function getAddisParts() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Addis_Ababa",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  const get = key =>
+    Number(parts.find(p => p.type === key)?.value);
+
+  return {
+    hour: get("hour"),
+    minute: get("minute")
+  };
+}
+
+async function updateMealWindow() {
+  const t = getAddisParts();
+  const minutes = t.hour * 60 + t.minute;
+
+  let meal = "Meal service closed";
+
+  if (minutes >= 60 && minutes < 150) {
+    meal = "Breakfast: 1:00 AM – 2:30 AM";
+  } else if (minutes >= 1080 && minutes < 1200) {
+    meal = "Lunch: 6:00 PM – 8:00 PM";
+  } else if (minutes >= 1365 || minutes < 60) {
+    meal = "Dinner: 10:45 PM – 1:00 AM";
+  }
+
+  document.getElementById("mealWindow").textContent =
+    "Addis Ababa time: " +
+    String(t.hour).padStart(2, "0") + ":" +
+    String(t.minute).padStart(2, "0") +
+    " | " + meal;
+}
+
+/* ==================================
+   CAMERA SCANNER
+================================== */
+
+async function startScanner() {
+  if (processing) return;
+
+  resultPanel.classList.add("hidden");
+
+  try {
+    await stopScanner();
+
+    scanner = new Html5Qrcode("reader");
+
+    document.getElementById("startButton").disabled = true;
+
+    await scanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: {
+          width: 250,
+          height: 250
+        }
+      },
+      async decodedText => {
+        if (processing) return;
+
+        processing = true;
+
+        await stopScanner();
+
+        const studentId =
+          extractStudentId(decodedText);
+
+        if (!studentId) {
+          displayError(
+            "Invalid QR code. Please use the official Student ID QR."
+          );
+          processing = false;
+          return;
+        }
+
+        await recordMeal(studentId);
+      },
+      () => {}
+    );
+
+    scanning = true;
+
+  } catch (error) {
+    displayError(
+      "Camera could not start: " + error.message
+    );
+  } finally {
+    document.getElementById("startButton").disabled =
+      false;
+  }
+}
+
+async function stopScanner() {
+  if (scanner && scanning) {
+    try {
+      await scanner.stop();
+    } catch (error) {
+      console.log("Scanner stop:", error);
+    }
+  }
+
+  if (scanner) {
+    try {
+      await scanner.clear();
+    } catch (error) {
+      console.log("Scanner clear:", error);
+    }
+  }
+
+  scanner = null;
+  scanning = false;
+}
+
+/* ==================================
+   READ STUDENT ID FROM QR
+================================== */
+
+function extractStudentId(raw) {
+  let value = String(raw || "").trim();
+
+  // Support plain text Student ID
+  // or a JSON QR containing student_id.
+  if (value.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(value);
+      value =
+        parsed.student_id ||
+        parsed.studentId ||
+        "";
+    } catch {
+      return null;
+    }
+  }
+
+  value = String(value).trim();
+
+  if (!/^[A-Za-z0-9_-]{3,40}$/.test(value)) {
+    return null;
+  }
+
+  return value;
+}
+
+/* ==================================
+   MANUAL ENTRY
+================================== */
+
+async function manualScan() {
+  if (processing) return;
+
+  const id =
+    document.getElementById("manualStudentId")
+      .value.trim();
+
+  const studentId = extractStudentId(id);
+
+  if (!studentId) {
+    displayError("Enter a valid Student ID.");
+    return;
+  }
+
+  processing = true;
+  await stopScanner();
+
+  await recordMeal(studentId);
+}
+
+/* ==================================
+   CALL SECURE EDGE FUNCTION
+================================== */
+
+async function recordMeal(studentId) {
+  try {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Please sign in again.");
+    }
+
+    const token =
+      sessionData.session.access_token;
+
+    const response = await fetch(FUNCTION_URL, {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + token
+      },
+
+      body: JSON.stringify({
+        student_id: studentId
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.student) {
+      displayStudent(result);
+    } else {
+      displayError(
+        result.message ||
+        result.error ||
+        "Unable to verify student."
+      );
+    }
+
+  } catch (error) {
+    displayError(
+      error.message || "Could not connect to server."
+    );
+  } finally {
+    processing = false;
+    await updateMealWindow();
+  }
+}
+
+/* ==================================
+   DISPLAY STUDENT RESULT
+================================== */
+
+function displayStudent(result) {
+  const student = result.student || {};
+
+  const status = result.status;
+
+  let message = "";
+  let type = "";
+
+  if (status === "success") {
+    message = "SUCCESS — Meal recorded successfully.";
+    type = "success";
+  } else if (status === "already_recorded") {
+    message = "ALREADY RECORDED — This meal was previously recorded.";
+    type = "warning";
+  } else if (status === "outside_meal_time") {
+    message = "MEAL SERVICE CLOSED — This is not an allowed meal time.";
+    type = "error";
+  } else {
+    message = result.message || "Check result.";
+    type = "warning";
+  }
+
+  const photo = student.photo_url
+    ? `<img src="${escapeHTML(student.photo_url)}"
+         alt="Student photo"
+         onerror="this.style.display='none'">`
+    : "";
+
+  document.getElementById("resultContent").innerHTML = `
+    <div class="student-card">
+
+      ${photo}
+
+      <h2>${escapeHTML(student.full_name)}</h2>
+
+      <p>
+        <strong>${escapeHTML(student.student_id)}</strong>
+      </p>
+
+      <div class="student-info">
+        <div><strong>Department:</strong>
+          ${escapeHTML(student.department || "Not available")}
+        </div>
+
+        <div><strong>Year:</strong>
+          ${escapeHTML(student.year_level || "Not available")}
+        </div>
+
+        <div><strong>Meal:</strong>
+          ${escapeHTML(result.record?.meal_type ||
+             result.meal_type || "Not recorded")}
+        </div>
+
+        <div><strong>Date:</strong>
+          ${escapeHTML(result.record?.meal_date ||
+             result.meal_date || "Not available")}
+        </div>
+      </div>
+
+      <div class="message ${type}">
+        <span class="status-label">
+          ${escapeHTML(message)}
+        </span>
+      </div>
+
+    </div>
+  `;
+
+  resultPanel.classList.remove("hidden");
+
+  document.getElementById("manualStudentId").value = "";
+  resultPanel.scrollIntoView({ behavior: "smooth" });
+}
+
+function displayError(message) {
+  document.getElementById("resultContent").innerHTML = `
+    <div class="message error">
+      ${escapeHTML(message)}
+    </div>
+  `;
+
+  resultPanel.classList.remove("hidden");
+  resultPanel.scrollIntoView({ behavior: "smooth" });
+}
+
+/* ==================================
+   START APPLICATION
+================================== */
+
+checkSession();
+
+</script>
+
+</body>
+</html>
