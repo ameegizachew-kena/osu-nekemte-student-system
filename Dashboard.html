@@ -4,1075 +4,966 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#102a43">
-
 <title>OSU Nekemte | Admin Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f8fafc;color:#243447}
+.top-header{background:#fff;color:#102a43;border-bottom:1px solid #e5e7eb;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:1000}
+.top-header h2{font-size:19px}
+.top-header span{font-size:12px;color:#64748b}
+.menu-dots{width:45px;height:45px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#102a43;font-size:30px;cursor:pointer}
+.container{display:none;min-height:calc(100vh - 65px)}
+.sidebar{display:none;position:fixed;top:76px;right:12px;width:270px;max-height:80vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 30px #0002;z-index:999;padding:14px}
+.sidebar.open{display:block}
+.sidebar h3{color:#94a3b8;font-size:11px;letter-spacing:1px;margin:15px 10px 10px}
+.sidebar button{display:block;width:100%;border:0;border-radius:9px;background:transparent;color:#334155;text-align:left;padding:13px 12px;margin-bottom:5px;font-size:14px;font-weight:600;cursor:pointer}
+.sidebar button:hover,.sidebar button.active{background:#087f67;color:#fff}
+main{width:100%;padding:25px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.page h1{font-size:24px;margin-bottom:8px;color:#102a43}
+.subtitle{color:#718096;margin-bottom:22px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.card,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 3px 12px #0000000d}
+.card h3{color:#64748b;font-size:13px;margin-bottom:14px}
+.card strong{color:#087f67;font-size:30px}
+.panel{margin-top:20px}
+.panel h2{font-size:17px;margin-bottom:12px}
+button.primary{background:#087f67;color:#fff;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
+button.secondary{background:#eef2f7;color:#243447;border:1px solid #d8e0e8;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #d8e0e8;border-radius:8px;background:#fff}
+label{font-size:13px;font-weight:600;color:#475569}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #e5e7eb;font-size:13px}
+th{color:#64748b;background:#f8fafc}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.quick-actions button{background:#f0fdf9;color:#087f67;border:1px solid #cceee3;border-radius:10px;padding:16px 10px;font-size:13px;font-weight:600;cursor:pointer;min-height:60px}
+.quick-actions button:hover{background:#087f67;color:#fff}
+#loginPanel{max-width:420px;margin:50px auto;background:#fff;padding:25px;border-radius:14px;box-shadow:0 4px 20px #00000014}
+#loginPanel h2{margin-bottom:10px;color:#102a43}
+#loginPanel p{color:#718096;margin-bottom:20px}
+#attendanceReader{max-width:500px;margin-top:15px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ main{padding:15px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card{padding:14px}
+ .card strong{font-size:25px}
+ .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar{width:min(300px,calc(100vw - 24px))}
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #ffffff;
-  color: #243447;
+/* HORIZONTAL STUDENT ID CARD */
+
+.id-card-area{
+  display:none;
+  margin-top:22px;
+  gap:18px;
+  flex-wrap:wrap;
 }
 
-main {
-  background: #ffffff;
+.id-card{
+  width:430px;
+  height:271px;
+  background:#fff;
+  border:2px solid #102a43;
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+  color:#102a43;
+  box-shadow:0 4px 15px #00000018;
+  font-family:Arial,sans-serif;
 }
 
-.page {
-  background: #ffffff;
+.id-card-header{
+  height:48px;
+  background:#102a43;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:7px 13px;
 }
 
+.id-card-header h2{font-size:17px;letter-spacing:1px}
+.id-card-header small{font-size:9px;color:#dbeafe}
 
-header {
-  background: #102a43;
-  color: white;
-  padding: 18px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.id-card-front-content{
+  display:flex;
+  gap:12px;
+  padding:13px;
+  align-items:center;
 }
 
-header h2 {
-  font-size: 19px;
+.id-card-photo{
+  width:92px;
+  height:112px;
+  border:1px solid #cbd5e1;
+  border-radius:6px;
+  object-fit:cover;
+  background:#f1f5f9;
+  flex-shrink:0;
 }
 
-header span {
-  font-size: 12px;
-  color: #b9d5e8;
+.id-card-info{flex:1;min-width:0}
+.id-card-info .student-name{
+  font-size:16px;
+  font-weight:bold;
+  margin-bottom:10px;
+  overflow-wrap:anywhere;
 }
 
-.container {
-  display: flex;
-  min-height: calc(100vh - 65px);
+.id-card-info p{
+  font-size:10px;
+  margin:6px 0;
+  color:#334155;
 }
 
+.id-card-info b{color:#102a43}
 
-.sidebar {
-  width: 245px;
-  background: #ffffff;
-  padding: 20px 12px;
-  flex-shrink: 0;
-  border-right: 1px solid #e5e7eb;
+.id-card-qr{
+  width:100px;
+  text-align:center;
+  flex-shrink:0;
 }
 
-.sidebar h3 {
-  color: #64748b;
+.id-card-qr > div{
+  width:96px;
+  height:96px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
 
-.sidebar button {
-  display: block;
-  width: 100%;
-  border: none;
-  background: transparent;
-  color: #243447;
-  text-align: left;
-  padding: 13px 12px;
-  border-radius: 8px;
-  margin-bottom: 5px;
-  font-size: 14px;
-  cursor: pointer;
+.id-card-qr small{
+  display:block;
+  font-size:9px;
+  margin-top:5px;
+  font-weight:bold;
 }
 
-.sidebar button:hover,
-.sidebar button.active {
-  background: #087f67;
-  color: #ffffff;
+.id-card-footer{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:25px;
+  background:#087f67;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  letter-spacing:.5px;
 }
 
+/* BACK SIDE */
 
-.sidebar h3 {
-  color: #9fc5dc;
-  font-size: 12px;
-  padding: 10px;
-  text-transform: uppercase;
+.id-card-back{
+  padding:14px;
+  background:linear-gradient(135deg,#fff,#f1f5f9);
 }
 
-.sidebar button {
-  display: block;
-  width: 100%;
-  border: none;
-  background: transparent;
-  color: white;
-  text-align: left;
-  padding: 13px 12px;
-  border-radius: 8px;
-  margin-bottom: 5px;
-  font-size: 14px;
-  cursor: pointer;
+.id-card-back h2{
+  text-align:center;
+  font-size:14px;
+  color:#102a43;
+  margin-bottom:4px;
 }
 
-.sidebar button:hover,
-.sidebar button.active {
-  background: #087f67;
+.id-card-back .campus-name{
+  text-align:center;
+  font-size:10px;
+  font-weight:bold;
+  color:#087f67;
+  margin-bottom:12px;
 }
 
-main {
-  flex: 1;
-  padding: 25px;
-  min-width: 0;
+.id-card-back .card-rule{
+  height:2px;
+  background:#087f67;
+  margin:8px 0 12px;
 }
 
-.page {
-  display: none;
+.id-card-back .back-text{
+  font-size:10px;
+  line-height:1.5;
+  color:#334155;
+  text-align:center;
+  margin-bottom:12px;
 }
 
-.page.active {
-  display: block;
+.back-fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px 15px;
+  margin-top:10px;
 }
 
-.page h1 {
-  font-size: 24px;
-  margin-bottom: 8px;
-  color: #102a43;
+.back-field{
+  font-size:9px;
+  color:#334155;
 }
 
-.subtitle {
-  color: #718096;
-  margin-bottom: 22px;
-  font-size: 14px;
+.back-line{
+  display:block;
+  border-bottom:1px solid #475569;
+  height:19px;
+  margin-top:3px;
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
+.back-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  margin-top:15px;
 }
 
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 3px 14px rgba(0,0,0,.05);
-  border: 1px solid #e8edf2;
+.seal-area{
+  width:85px;
+  height:48px;
+  border:1px dashed #64748b;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:#64748b;
+  font-size:8px;
 }
 
-.card h3 {
-  color: #718096;
-  font-size: 13px;
-  margin-bottom: 12px;
+.signature-area{
+  width:150px;
+  text-align:center;
+  font-size:9px;
+  color:#334155;
 }
 
-.card strong {
-  font-size: 26px;
-  color: #087f67;
+.signature-area span{
+  display:block;
+  border-bottom:1px solid #475569;
+  height:25px;
+  margin-bottom:4px;
 }
 
-.panel {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 20px;
-  border: 1px solid #e8edf2;
+.id-card-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:15px;
 }
 
-.panel h2 {
-  font-size: 17px;
-  margin-bottom: 12px;
+/* PRINT AND SAVE PDF */
+
+@page{
+  size:100mm 70mm;
+  margin:7mm;
 }
 
-button.primary {
-  background: #087f67;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 16px;
-  cursor: pointer;
-}
+@media print{
+  body *{visibility:hidden!important}
 
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0 15px;
-  border: 1px solid #d8e0e8;
-  border-radius: 8px;
-  background: white;
-}
-
-@media(max-width: 750px) {
-  .container {
-    display: block;
+  #studentIdCard,
+  #studentIdCard *{
+    visibility:visible!important;
   }
 
-  .sidebar {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+  #studentIdCard{
+    display:block!important;
+    position:absolute!important;
+    left:0!important;
+    top:0!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    background:white!important;
   }
 
-  .sidebar h3 {
-    width: 100%;
+  .id-card-area{
+    display:block!important;
+    margin:0!important;
   }
 
-  .sidebar button {
-    width: auto;
-    flex: 1 1 135px;
+  .id-card{
+    display:block!important;
+    width:85.6mm!important;
+    height:54mm!important;
+    border:0.4mm solid #102a43!important;
+    border-radius:2mm!important;
+    box-shadow:none!important;
+    margin:0 auto!important;
+    page-break-after:always;
+    break-after:page;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
   }
 
-  main {
-    padding: 16px;
-  }
-}
-  
-/* FIX SIDEBAR MENU TEXT VISIBILITY */
-
-.sidebar {
-  background: #ffffff !important;
-  border-right: 1px solid #e5e7eb;
-}
-
-.sidebar h3 {
-  color: #64748b !important;
-}
-
-.sidebar button {
-  color: #243447 !important;
-  font-size: 14px !important;
-  font-weight: 600;
-  opacity: 1 !important;
-  visibility: visible !important;
-  background: transparent;
-  text-align: left;
-  min-height: 48px;
-  width: 100%;
-  display: block;
-  padding: 13px 12px;
-}
-
-.sidebar button.active,
-.sidebar button:hover {
-  background: #087f67 !important;
-  color: #ffffff !important;
-}
-
-@media(max-width: 750px) {
-  .sidebar {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px;
+  .id-card:last-child{
+    page-break-after:auto;
+    break-after:auto;
   }
 
-  .sidebar button {
-    min-height: 55px;
-    width: 100%;
-    font-size: 13px !important;
-  }
+  .id-card-actions{display:none!important}
 }
-
-/* PROFESSIONAL SIDEBAR */
-
-.sidebar {
-  background: #ffffff !important;
-  border-right: 1px solid #e5e7eb;
-  padding: 20px 14px;
-}
-
-.sidebar h3 {
-  color: #94a3b8 !important;
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  margin: 22px 10px 12px;
-}
-
-.sidebar button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 13px 14px;
-  margin-bottom: 6px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: #334155 !important;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sidebar button:first-child {
-  margin-bottom: 18px;
-}
-
-.sidebar button:hover,
-.sidebar button.active {
-  background: #087f67 !important;
-  color: #ffffff !important;
-}
-
-@media(max-width:750px) {
-  .sidebar {
-    width: 100%;
-    display: flex !important;
-    flex-direction: column;
-    padding: 16px;
-    border-right: none;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .sidebar button {
-    width: 100%;
-    min-height: 48px;
-  }
-
-  .sidebar h3 {
-    margin-top: 18px;
-  }
-}
-  
-/* TOP THREE DOTS MENU */
-
-.top-header {
-  background: #ffffff;
-  color: #102a43;
-  border-bottom: 1px solid #e5e7eb;
-  position: relative;
-  z-index: 1000;
-}
-
-.top-header span {
-  color: #64748b;
-}
-
-.menu-dots {
-  width: 45px;
-  height: 45px;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #f8fafc;
-  color: #102a43;
-  font-size: 30px;
-  cursor: pointer;
-}
-
-.sidebar {
-  display: none !important;
-  position: fixed;
-  top: 78px;
-  right: 12px;
-  left: auto;
-  width: 270px;
-  max-height: 80vh;
-  overflow-y: auto;
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.14);
-  z-index: 999;
-}
-
-.sidebar.open {
-  display: block !important;
-}
-
-.sidebar button {
-  color: #243447 !important;
-}
-
-.sidebar button.active {
-  background: #087f67 !important;
-  color: white !important;
-}
-  /* HOME QUICK ACTIONS */
-
-#overview .card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-#overview .card p {
-  color: #718096;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-#overview .card button {
-  margin-top: auto;
-  width: 100%;
-}
-
-#overview .panel {
-  margin-bottom: 20px;
-}
-
-#overview .subtitle {
-  margin-bottom: 12px;
-}
-
-  
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 20px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-}
-
-.card h3 {
-  color: #64748b;
-  font-size: 13px;
-  margin-bottom: 14px;
-}
-
-.card strong {
-  color: #087f67;
-  font-size: 30px;
-}
-
-@media(max-width: 500px) {
-  .cards {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .card {
-    padding: 14px;
-  }
-}
-
-  
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.quick-actions button {
-  background: #f0fdf9;
-  color: #087f67;
-  border: 1px solid #cceee3;
-  border-radius: 10px;
-  padding: 16px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  min-height: 65px;
-}
-
-.quick-actions button:hover {
-  background: #087f67;
-  color: white;
-}
-
-@media(max-width: 600px) {
-  .quick-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 </style>
+</head>
+
+<body>
 
 <header class="top-header">
   <div>
     <h2>OSU NEKEMTE</h2>
     <span>University Administration System</span>
   </div>
-
- <button
-  class="menu-dots"
-  id="dashboardMenuButton"
-  onclick="toggleAdminMenu()"
-  style="display:none;"
->
-  ⋮
-</button>
+  <button class="menu-dots" id="dashboardMenuButton"
+    onclick="toggleAdminMenu()" style="display:none"
+    aria-label="Open menu">⋮</button>
 </header>
-  
-<section id="loginPanel" style="
-  max-width:420px;
-  margin:50px auto;
-  background:white;
-  padding:25px;
-  border-radius:14px;
-  box-shadow:0 4px 20px rgba(0,0,0,.08);
-">
-  <h2 style="margin-bottom:10px;color:#102a43">
-    OSU Admin Login
-  </h2>
 
-  <p style="color:#718096;margin-bottom:20px">
-    Sign in with your administrator account.
-  </p>
+<!-- ADMIN LOGIN -->
+<section id="loginPanel">
+  <h2>OSU Admin Login</h2>
+  <p>Sign in with your administrator account.</p>
 
   <form id="adminLoginForm">
-    <label>Email Address</label>
-    <input
-      type="email"
-      id="adminEmail"
-      placeholder="Admin email"
-      required
-    >
+    <label for="adminEmail">Email Address</label>
+    <input type="email" id="adminEmail"
+      placeholder="Admin email" required autocomplete="username">
 
-    <label>Password</label>
-    <input
-      type="password"
-      id="adminPassword"
-      placeholder="Enter password"
-      required
-    >
+    <label for="adminPassword">Password</label>
+    <input type="password" id="adminPassword"
+      placeholder="Enter password" required autocomplete="current-password">
 
-    <button class="primary" type="submit" style="width:100%">
-      Login
-    </button>
+    <button class="primary" type="submit" style="width:100%">Login</button>
   </form>
 
-  <p id="loginMessage" style="margin-top:15px"></p>
+  <p id="loginMessage" role="status" style="margin-top:15px"></p>
 </section>
 
-<div class="container">
+<!-- ADMIN DASHBOARD -->
+<div class="container" id="dashboardContainer">
 
-  
-<aside class="sidebar">
+  <aside class="sidebar" id="adminSidebar">
+    <button class="active" onclick="showPage('overview',this)">🏠 Overview / Home</button>
 
-  <button class="active" onclick="showPage('overview', this)">
-    🏠 Overview / Home
-  </button>
+    <h3>MANAGEMENT MENU</h3>
 
-  <h3>MANAGEMENT MENU</h3>
-
-  <button onclick="showPage('students', this)">
-    👨‍🎓 Students
-  </button>
-
-  <button onclick="showPage('attendance', this)">
-    📋 Attendance & QR
-  </button>
-
-  <button onclick="showPage('meals', this)">
-    🍽️ Meal Tracking
-  </button>
-
-  <button onclick="showPage('notices', this)">
-    📢 Announcements
-  </button>
-
-  <button onclick="showPage('idcards', this)">
-    🪪 Student ID Cards
-  </button>
-
-  <button onclick="showPage('courses', this)">
-    📚 Course Registration
-  </button>
-
-  <button onclick="showPage('payments', this)">
-    💳 Payments
-  </button>
-
-  <button onclick="showPage('transcripts', this)">
-    📄 Transcripts
-  </button>
-
-  <button onclick="showPage('settings', this)">
-    ⚙️ Settings
-  </button>
-
-</aside>
+    <button onclick="showPage('students',this)">👨‍🎓 Students</button>
+    <button onclick="showPage('registrations',this)">📝 Pending Registrations</button>
+    <button onclick="showPage('attendance',this)">📋 Attendance & QR</button>
+    <button onclick="showPage('meals',this)">🍽️ Meal Tracking</button>
+    <button onclick="showPage('notices',this)">📢 Announcements</button>
+    <button onclick="showPage('idcards',this)">🪪 Student ID Cards</button>
+    <button onclick="showPage('courses',this)">📚 Course Registration</button>
+    <button onclick="showPage('payments',this)">💳 Payments</button>
+    <button onclick="showPage('transcripts',this)">📄 Transcripts</button>
+    <button onclick="showPage('settings',this)">⚙️ Settings</button>
+    <button onclick="adminLogout()">↪ Sign Out</button>
+  </aside>
 
   <main>
-    
-<section id="students" class="page">
-  <h1>Student Management</h1>
-  <p class="subtitle">Manage registered students.</p>
 
-  <div class="panel">
-    <h2>Student Records</h2>
+    <!-- OVERVIEW -->
+    <section id="overview" class="page active">
+      <h1>Dashboard Overview</h1>
+      <p class="subtitle">Welcome to OSU Nekemte Administration System.</p>
 
-    <input
-      type="search"
-      id="studentSearch"
-      placeholder="Search by name or Student ID..."
-      oninput="searchStudents()"
-      style="width:100%; padding:13px; margin:15px 0; border:1px solid #ddd; border-radius:9px;"
-    >
+      <div style="display:flex;justify-content:flex-end;margin-bottom:15px">
+        <button class="primary" onclick="refreshOverview()">🔄 Refresh Overview</button>
+      </div>
 
-    <p id="studentCount">Loading students...</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Total Students</h3>
+          <strong id="totalStudents">0</strong>
+        </div>
+        <div class="card">
+          <h3>Today's Attendance</h3>
+          <strong id="todayAttendance">0</strong>
+        </div>
+        <div class="card">
+          <h3>Meals Recorded Today</h3>
+          <strong id="todayMeals">0</strong>
+        </div>
+        <div class="card">
+          <h3>Announcements</h3>
+          <strong id="totalNotices">0</strong>
+        </div>
+      </div>
 
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; min-width:600px;">
-        <thead>
-          <tr>
-            <th>Student ID</th>
-            <th>Full Name</th>
-            <th>Department</th>
-            <th>Year</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="studentTableBody">
-          <tr>
-            <td colspan="5">Loading...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+      <div class="panel">
+        <h2>System Status</h2>
+        <p>OSU Nekemte Administration System is ready.</p>
+      </div>
 
-  
-<div class="panel" id="studentDetailsPanel" style="display:none;">
-  <h2>Student Profile</h2>
+      <div class="panel">
+        <h2>📊 Attendance Statistics (Last 7 Days)</h2>
+        <div id="attendanceChart"
+          style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px">
+          Loading...
+        </div>
+      </div>
 
-  <div id="studentDetails"></div>
+      <div class="panel">
+        <h2>🕒 Recent Attendance</h2>
+        <div id="recentActivities">Loading...</div>
+      </div>
 
-  <hr>
+      <div class="panel">
+        <h2>⚡ Quick Actions</h2>
+        <div class="quick-actions">
+          <button onclick="showPage('students')">👨‍🎓 Manage Students</button>
+          <button onclick="showPage('registrations')">📝 Pending Registrations</button>
+          <button onclick="showPage('attendance')">📋 QR Attendance</button>
+          <button onclick="showPage('meals')">🍽️ Record Meals</button>
+          <button onclick="showPage('notices')">📢 Announcements</button>
+          <button onclick="showPage('payments')">💳 Payments</button>
+          <button onclick="showPage('transcripts')">📄 Transcripts</button>
+        </div>
+      </div>
+    </section>
 
-  <h3>Attendance History</h3>
+    <!-- STUDENTS -->
+    <section id="students" class="page">
+      <h1>Student Management</h1>
+      <p class="subtitle">View registered student records.</p>
 
-  <div style="overflow-x:auto;">
-    <table style="width:100%; min-width:400px;">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody id="studentAttendanceHistory">
-        <tr>
-          <td colspan="2">Select a student to view history.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+      <div class="panel">
+        <h2>Student Records</h2>
+        <input type="search" id="studentSearch"
+          placeholder="Search by name, department or Student ID..."
+          oninput="searchStudents()">
 
-  <button type="button" onclick="closeStudentDetails()">
-    Close
-  </button>
-</div>
+        <p id="studentCount">Loading students...</p>
 
-  
-<div class="panel" id="editStudentPanel" style="display:none;">
-  <h2>Edit Student</h2>
+        <div style="overflow-x:auto;margin-top:12px">
+          <table>
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Full Name</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <tr><td colspan="5">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-  <form id="editStudentForm">
-    <input type="hidden" id="editStudentId">
+      <div class="panel" id="studentDetailsPanel" style="display:none">
+        <h2>Student Profile</h2>
+        <div id="studentDetails"></div>
 
-    <label>Student ID</label>
-    <input type="text" id="editStudentCode" required>
+        <h3 style="margin-top:18px">Attendance History</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody id="studentAttendanceHistory"></tbody>
+          </table>
+        </div>
 
-    <label>Full Name</label>
-    <input type="text" id="editStudentName" required>
+        <button class="secondary" onclick="closeStudentDetails()">Close</button>
+      </div>
+    </section>
 
-    <label>Department</label>
-    <input type="text" id="editStudentDepartment" required>
+    <!-- PENDING REGISTRATIONS -->
+    <section id="registrations" class="page">
+      <h1>Pending Registrations</h1>
+      <p class="subtitle">Review and approve new student registration requests.</p>
 
-    <label>Year Level</label>
-    <input type="text" id="editStudentYear" required>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>New Student Requests</h2>
+          <button class="primary" onclick="loadPendingRegistrations()">
+            Refresh Requests
+          </button>
+        </div>
 
-    <button type="submit">Save Changes</button>
-    <button type="button" onclick="closeEditStudent()">Cancel</button>
-  </form>
+        <p id="registrationMessage" role="status" style="margin:12px 0"></p>
 
-  <p id="editStudentMessage"></p>
-</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="registrationTableBody">
+              <tr><td colspan="7">Loading requests...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-</section>
-
+    <!-- ATTENDANCE -->
     <section id="attendance" class="page">
       <h1>Student Attendance</h1>
-      <p class="subtitle">Attendance registration and QR scanning.</p>
+      <p class="subtitle">Scan a student's ID card QR code to record attendance.</p>
+
       <div class="panel">
-        <h2>QR Attendance</h2>
-        <p>QR scanning feature will be added in the next section.</p>
+        <h2>QR Attendance Scanner</h2>
+        <p>Ask the student to show their OSU Student ID QR code.</p>
+        <div id="attendanceReader"></div>
+
+        <button class="primary" id="startScannerButton"
+          onclick="startQrScanner()">Start QR Scanner</button>
+        <button class="secondary" onclick="stopQrScanner()">Stop Scanner</button>
+        <p id="attendanceMessage" role="status" style="margin-top:14px"></p>
       </div>
     </section>
 
-<section id="meals" class="page">
-  <h1>Meals Management</h1>
-  <p class="subtitle">Register and manage student meals.</p>
+    <!-- MEALS -->
+    <section id="meals" class="page">
+      <h1>Meals Management</h1>
+      <p class="subtitle">Register and manage student meals.</p>
 
-  <div class="panel">
-    <h2>🍽️ Record Student Meal</h2>
-
-    <form id="mealForm">
-      <label>Select Student</label>
-      <select id="mealStudent" required>
-        <option value="">Loading students...</option>
-      </select>
-
-      <label>Meal Type</label>
-      <select id="mealType" required>
-        <option value="">Choose meal</option>
-        <option value="Breakfast">Breakfast - Ciree</option>
-        <option value="Lunch">Lunch - Laaqana</option>
-        <option value="Dinner">Dinner - Irbaata</option>
-      </select>
-
-      <button type="submit" class="primary">
-        Save Meal Record
-      </button>
-    </form>
-
-    <p id="mealMessage"></p>
-  </div>
-
-  <div class="panel">
-    <h2>Today's Meals</h2>
-
-    <div class="quick-actions">
       <div class="panel">
-        <h3>Breakfast</h3>
-        <h2 id="breakfastCount">0</h2>
+        <h2>🍽️ Record Student Meal</h2>
+        <form id="mealForm">
+          <label for="mealStudent">Select Student</label>
+          <select id="mealStudent" required>
+            <option value="">Loading students...</option>
+          </select>
+
+          <label for="mealType">Meal Type</label>
+          <select id="mealType" required>
+            <option value="">Choose meal</option>
+            <option value="Breakfast">Breakfast - Ciree</option>
+            <option value="Lunch">Lunch - Laaqana</option>
+            <option value="Dinner">Dinner - Irbaata</option>
+          </select>
+
+          <button type="submit" class="primary">Save Meal Record</button>
+        </form>
+        <p id="mealMessage" role="status"></p>
       </div>
 
       <div class="panel">
-        <h3>Lunch</h3>
-        <h2 id="lunchCount">0</h2>
+        <h2>Today's Meals</h2>
+        <div class="quick-actions">
+          <div class="card"><h3>Breakfast</h3><strong id="breakfastCount">0</strong></div>
+          <div class="card"><h3>Lunch</h3><strong id="lunchCount">0</strong></div>
+          <div class="card"><h3>Dinner</h3><strong id="dinnerCount">0</strong></div>
+        </div>
       </div>
 
       <div class="panel">
-        <h3>Dinner</h3>
-        <h2 id="dinnerCount">0</h2>
+        <h2>Recent Meal Records</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Student Name</th><th>Meal Type</th><th>Date</th></tr>
+            </thead>
+            <tbody id="mealTableBody">
+              <tr><td colspan="3">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="panel">
-    <h2>Recent Meal Records</h2>
-
-    <div style="overflow-x:auto;">
-      <table style="width:100%; min-width:550px;">
-        <thead>
-          <tr>
-            <th>Student Name</th>
-            <th>Meal Type</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody id="mealTableBody">
-          <tr><td colspan="3">Loading...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
+    <!-- ANNOUNCEMENTS -->
     <section id="notices" class="page">
       <h1>Announcements</h1>
-      <p class="subtitle">Publish university announcements.</p>
+      <p class="subtitle">Announcement management.</p>
+
       <div class="panel">
-        <h2>Notice Management</h2>
-        <p>Announcement feature will be added.</p>
+        <h2>Create Announcement</h2>
+        <form id="announcementForm">
+          <label for="announcementTitle">Title</label>
+          <input id="announcementTitle" required placeholder="Announcement title">
+
+          <label for="announcementMessage">Message</label>
+          <input id="announcementMessage" required placeholder="Write announcement">
+
+          <label for="announcementAudience">Target Audience</label>
+          <select id="announcementAudience">
+            <option value="All Students">All Students</option>
+          </select>
+
+          <button class="primary" type="submit">Publish Announcement</button>
+        </form>
+        <p id="announcementStatus" role="status"></p>
+      </div>
+
+      <div class="panel">
+        <h2>Published Announcements</h2>
+        <div id="announcementList">Loading announcements...</div>
       </div>
     </section>
 
+    <!-- STUDENT ID CARDS -->
     <section id="idcards" class="page">
       <h1>Student ID Cards</h1>
-      <p class="subtitle">Create and manage student identity cards.</p>
+      <p class="subtitle">
+        Generate horizontal university student ID cards - Front and Back.
+      </p>
+
+      <div class="panel">
+        <label for="idCardStudent">Select Student</label>
+        <select id="idCardStudent">
+          <option value="">Choose student</option>
+        </select>
+
+        <button class="primary" onclick="generateStudentCard()">
+          Generate Student ID Card
+        </button>
+
+        <div id="studentIdCard" style="display:none">
+
+          <div class="id-card-area" id="idCardPrintArea">
+
+            <!-- FRONT SIDE -->
+            <div class="id-card">
+              <div class="id-card-header">
+                <div>
+                  <h2>OSU NEKEMTE</h2>
+                  <small>OROMIA STATE UNIVERSITY</small>
+                </div>
+                <strong style="font-size:11px">STUDENT ID</strong>
+              </div>
+
+              <div class="id-card-front-content">
+                <img
+                  id="cardStudentPhoto"
+                  class="id-card-photo"
+                  alt="Student photo"
+                  src=""
+                >
+
+                <div class="id-card-info">
+                  <div class="student-name" id="cardStudentName"></div>
+
+                  <p><b>Student ID:</b></p>
+                  <p id="cardStudentCode"></p>
+
+                  <p><b>Department:</b></p>
+                  <p id="cardStudentDepartment"></p>
+
+                  <p><b>Year Level:</b></p>
+                  <p id="cardStudentYear"></p>
+                </div>
+
+                <div class="id-card-qr">
+                  <div id="studentQRCode"></div>
+                  <small>SCAN FOR ID</small>
+                </div>
+              </div>
+
+              <div class="id-card-footer">
+                OFFICIAL STUDENT IDENTIFICATION CARD
+              </div>
+            </div>
+
+            <!-- BACK SIDE -->
+            <div class="id-card id-card-back">
+              <h2>OROMIA STATE UNIVERSITY</h2>
+              <p class="campus-name">NEKEMTE CAMPUS</p>
+
+              <div class="card-rule"></div>
+
+              <p class="back-text">
+                This card is the property of Oromia State University,
+                Nekemte Campus. It is issued for official student
+                identification. If found, please return it to the
+                University Administration.
+              </p>
+
+              <div class="back-fields">
+                <div class="back-field">
+                  Date of Issue
+                  <span class="back-line" id="cardIssueDate"></span>
+                </div>
+
+                <div class="back-field">
+                  Date of Expiry
+                  <span class="back-line"></span>
+                </div>
+              </div>
+
+              <div class="back-bottom">
+                <div class="seal-area">
+                  UNIVERSITY<br>SEAL
+                </div>
+
+                <div class="signature-area">
+                  <span></span>
+                  Authorized Signature
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="id-card-actions">
+            <button class="primary print-button" onclick="printStudentCard()">
+              🖨️ Print / Save as PDF
+            </button>
+          </div>
+
+          <p style="font-size:12px;color:#64748b;margin-top:10px">
+            To save PDF, choose "Save as PDF" in the print window.
+            Front and back are arranged on separate pages.
+          </p>
+        </div>
+      </div>
     </section>
 
+    <!-- OTHER PAGES -->
     <section id="courses" class="page">
       <h1>Course Registration</h1>
-      <p class="subtitle">Manage student course registrations.</p>
+      <p class="subtitle">Course registration management.</p>
+      <div class="panel">This section is not connected yet.</div>
     </section>
 
     <section id="payments" class="page">
       <h1>Payment Management</h1>
-      <p class="subtitle">Manage student payment records.</p>
+      <p class="subtitle">Student payment management.</p>
+      <div class="panel">This section is not connected yet.</div>
     </section>
 
     <section id="transcripts" class="page">
       <h1>Student Transcripts</h1>
-      <p class="subtitle">Manage and generate academic transcripts.</p>
+      <p class="subtitle">Academic transcript management.</p>
+      <div class="panel">This section is not connected yet.</div>
     </section>
 
     <section id="settings" class="page">
       <h1>System Settings</h1>
       <p class="subtitle">Administration settings.</p>
+      <div class="panel">
+        <button class="secondary" onclick="adminLogout()">Sign Out</button>
+      </div>
     </section>
-<section id="overview" class="page">
 
-  <h1>Dashboard Overview</h1>
-
-  <p class="subtitle">
-    Welcome to OSU Nekemte Administration System.
-  </p>
-  
-<div style="display:flex;justify-content:flex-end;margin-bottom:15px;">
-  <button class="primary" onclick="refreshOverview()">
-    🔄 Refresh Overview
-  </button>
-</div>
-
-  <div class="cards">
-
-    <div class="card">
-      <h3>Total Students</h3>
-      <strong id="totalStudents">0</strong>
-    </div>
-
-    <div class="card">
-      <h3>Today's Attendance</h3>
-      <strong id="todayAttendance">0</strong>
-    </div>
-
-    <div class="card">
-      <h3>Meals Recorded</h3>
-      <strong id="todayMeals">0</strong>
-    </div>
-
-    <div class="card">
-      <h3>Announcements</h3>
-      <strong id="totalNotices">0</strong>
-    </div>
-
-  </div>
-
-  <div class="panel">
-    <h2>System Status</h2>
-    <p>OSU Nekemte Administration System is ready.</p>
-  </div>
-
-<div class="panel">
-  <h2>📊 Attendance Statistics</h2>
-  <div id="attendanceChart"
-       style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px;">
-    <p>Loading attendance statistics...</p>
-  </div>
-</div>
-
-<div class="panel">
-  <h2>🕒 Recent Activities</h2>
-  <div id="recentActivities">
-    <p>Loading recent activities...</p>
-  </div>
-</div>
-  
-<div class="panel">
-  <h2>⚡ Quick Actions</h2>
-
-  <div class="quick-actions">
-
-    <button onclick="showPage('students', null)">
-      👨‍🎓 Manage Students
-    </button>
-
-    <button onclick="showPage('attendance', null)">
-      📋 Register Attendance
-    </button>
-
-    <button onclick="showPage('meals', null)">
-      🍽️ Record Meals
-    </button>
-
-    <button onclick="showPage('notices', null)">
-      📢 Create Announcement
-    </button>
-
-    <button onclick="showPage('payments', null)">
-      💳 Manage Payments
-    </button>
-
-    <button onclick="showPage('transcripts', null)">
-      📄 Student Transcripts
-    </button>
-
-  </div>
-</div>
-
-</section>
   </main>
 </div>
-<body>
+
 <script>
 
-const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
+/* SUPABASE CONFIGURATION */
 
-const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
+const SUPABASE_URL =
+  "https://lolsexqgqeimijvcctpy.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY
 );
 
+let allStudents = [];
+let mealStudents = [];
+let qrScanner = null;
+let overviewRealtime = null;
+
+
+/* HELPER FUNCTIONS */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function localDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
 
 /* ADMIN LOGIN */
 
-document.getElementById("adminLoginForm")
-.addEventListener("submit", async function(e) {
-
+document.getElementById("adminLoginForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  const message = document.getElementById("loginMessage");
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
-  const message = document.getElementById("loginMessage");
 
   message.style.color = "#087f67";
   message.textContent = "Connecting to Supabase...";
 
   try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
 
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+    if (error) throw error;
 
-    if (error) {
-      message.style.color = "red";
-      message.textContent = "Login error: " + error.message;
-      return;
-    }
+    message.textContent = "Checking administrator permission...";
 
-    message.textContent = "Checking admin permission...";
-
-    const { data: isAdmin, error: adminError } =
+    const { data:isAdmin, error:adminError } =
       await supabaseClient.rpc("is_admin");
 
-    if (adminError || isAdmin !== true) {
+    if (adminError) throw adminError;
 
+    if (isAdmin !== true) {
       await supabaseClient.auth.signOut();
-
-      message.style.color = "red";
-      message.textContent = adminError
-        ? adminError.message
-        : "Access denied. Admin account only.";
-
-      return;
+      throw new Error("Access denied. Admin account only.");
     }
-document.getElementById("loginPanel").style.display = "none";
 
-document.querySelector(".container").style.display = "block";
-
-document.getElementById("dashboardMenuButton").style.display = "block";
-
-document.querySelectorAll(".page").forEach(page => {
-  page.classList.remove("active");
-});
-
-document.getElementById("overview").classList.add("active");
-
-document.querySelectorAll(".sidebar button").forEach(btn => {
-  btn.classList.remove("active");
-});
-
-document.querySelector('.sidebar button[onclick*="overview"]')
-  .classList.add("active");
-
-
-await loadStudents();
-await loadMealStudents();
-await loadMeals();
-await loadOverviewStats();
-await loadRecentActivities();
-await loadAttendanceChart();
-startOverviewRealtime();
+    await showDashboard();
 
   } catch (err) {
-
-    console.error("LOGIN CONNECTION ERROR:", err);
-
+    console.error("Admin login:",err);
     message.style.color = "red";
-    message.textContent =
-      "Connection failed: " + err.message;
-
+    message.textContent = "Login failed: " + err.message;
   }
-
 });
+
 
 /* CHECK EXISTING SESSION */
 
 async function checkAdminSession() {
+  try {
+    const {data,error} = await supabaseClient.auth.getSession();
 
-  const { data } =
-    await supabaseClient.auth.getSession();
+    if (error) throw error;
+    if (!data.session) return;
 
-  if (!data.session) return;
+    const {data:isAdmin,error:adminError} =
+      await supabaseClient.rpc("is_admin");
 
-  const { data: isAdmin, error } =
-    await supabaseClient.rpc("is_admin");
+    if (adminError || isAdmin !== true) {
+      await supabaseClient.auth.signOut();
+      return;
+    }
 
-  if (!error && isAdmin === true) {
+    await showDashboard();
 
-    document.getElementById("loginPanel").style.display = "none";
-    document.querySelector(".container").style.display = "flex";
-
-    loadStudents();
-loadOverviewStats();
-startOverviewRealtime();
-  } else {
-
-    await supabaseClient.auth.signOut();
-
+  } catch(err) {
+    console.error("Session check:",err);
   }
 }
 
 
-/* LOAD STUDENTS */
+/* SHOW DASHBOARD */
 
+async function showDashboard() {
+  document.getElementById("loginPanel").style.display = "none";
+  document.getElementById("dashboardContainer").style.display = "block";
+  document.getElementById("dashboardMenuButton").style.display = "block";
+
+  showPage("overview");
+
+  await Promise.allSettled([
+    loadStudents(),
+    loadMealStudents(),
+    loadPendingRegistrations(),
+    loadOverviewStats(),
+    loadRecentActivities(),
+    loadAttendanceChart(),
+    loadAnnouncements()
+  ]);
+
+  await loadMeals();
+  startOverviewRealtime();
+}
+
+
+/* LOGOUT */
+
+async function adminLogout() {
+  await stopQrScanner();
+
+  if (overviewRealtime) {
+    await supabaseClient.removeChannel(overviewRealtime);
+    overviewRealtime = null;
+  }
+
+  await supabaseClient.auth.signOut();
+
+  document.getElementById("dashboardContainer").style.display = "none";
+  document.getElementById("dashboardMenuButton").style.display = "none";
+  document.getElementById("loginPanel").style.display = "block";
+  document.getElementById("loginMessage").textContent = "You have signed out.";
+}
+
+
+/* STUDENT MANAGEMENT */
 
 async function loadStudents() {
   const tbody = document.getElementById("studentTableBody");
-  const count = document.getElementById("studentCount");
 
-  if (!tbody) return;
+  if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="5">Loading students...</td></tr>';
+  }
 
-  tbody.innerHTML = `
-    <tr><td colspan="5">Loading students...</td></tr>
-  `;
-
-  const { data, error } = await supabaseClient
+  const {data,error} = await supabaseClient
     .from("students")
-    .select("id, student_id, full_name, department, year_level")
-    .order("created_at", { ascending: false });
+    .select("id,student_id,full_name,department,year_level,photo_url,created_at")
+    .order("created_at",{ascending:false});
 
   if (error) {
-    console.error(error);
-    tbody.innerHTML = `
-      <tr><td colspan="5">Error: ${escapeHTML(error.message)}</td></tr>
-    `;
+    console.error("Students:",error);
+
+    if (tbody) {
+      tbody.innerHTML =
+        `<tr><td colspan="5">Error: ${escapeHTML(error.message)}</td></tr>`;
+    }
+
     return;
   }
 
   allStudents = data || [];
+
   renderStudents(allStudents);
 
-  if (count) {
-    count.textContent = "Total Students: " + allStudents.length;
-  }
+  document.getElementById("totalStudents").textContent = allStudents.length;
+  document.getElementById("studentCount").textContent =
+    "Total Students: " + allStudents.length;
 
-  const total = document.getElementById("totalStudents");
-  if (total) total.textContent = allStudents.length;
+  populateIdCardSelect();
 }
 
 
-  
-function renderStudents(students) {
+function renderStudents(list) {
   const tbody = document.getElementById("studentTableBody");
   if (!tbody) return;
 
-  if (!students || students.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="5">No students found.</td></tr>';
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5">No students found.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = students.map(student => `
+  tbody.innerHTML = list.map(s => `
     <tr>
-      <td>${escapeHTML(student.id)}</td>
-      <td>${escapeHTML(student["Full name"] || student.fullname || "N/A")}</td>
-      <td>${escapeHTML(student.course || "N/A")}</td>
-      <td>${escapeHTML(student.student_user_id || "Not linked")}</td>
+      <td>${escapeHTML(s.student_id)}</td>
+      <td>${escapeHTML(s.full_name)}</td>
+      <td>${escapeHTML(s.department)}</td>
+      <td>${escapeHTML(s.year_level)}</td>
       <td>
-        <button type="button" onclick="viewStudent('${student.id}')">
+        <button class="secondary" onclick="viewStudent(${Number(s.id)})">
           View
         </button>
       </td>
@@ -1080,534 +971,226 @@ function renderStudents(students) {
   `).join("");
 }
 
-  function populateAttendanceSelect() {
 
-  const select = document.getElementById("attendanceStudent");
-  const search = document.getElementById("attendanceSearch");
-
-  if (!select || !search) return;
-
-  const term = search.value.trim().toLowerCase();
-
-  const filtered = attendanceStudents.filter(student =>
-    String(student.full_name || "").toLowerCase().includes(term) ||
-    String(student.student_id || "").toLowerCase().includes(term)
-  );
-
-  select.innerHTML = '<option value="">Select Student</option>';
-
-  filtered.forEach(student => {
-
-    const option = document.createElement("option");
-
-    option.value = student.student_id;
-    option.textContent =
-      student.full_name + " - " + student.student_id;
-
-    select.appendChild(option);
-  });
-}
-  
-let allStudents = [];
-  
 function searchStudents() {
-  const query = document
-    .getElementById("studentSearch")
-    .value.toLowerCase()
-    .trim();
+  const q = document.getElementById("studentSearch")
+    .value.trim().toLowerCase();
 
-  const filtered = allStudents.filter(student =>
-    String(student.student_id || "").toLowerCase().includes(query) ||
-    String(student.full_name || "").toLowerCase().includes(query) ||
-    String(student.department || "").toLowerCase().includes(query)
+  const filtered = allStudents.filter(s =>
+    [
+      s.student_id,
+      s.full_name,
+      s.department,
+      s.year_level
+    ].some(v => String(v||"").toLowerCase().includes(q))
   );
 
   renderStudents(filtered);
 
   document.getElementById("studentCount").textContent =
-    "Search Results: " + filtered.length;
+    `Search Results: ${filtered.length}`;
 }
 
 
-async function viewStudent(id) {
-  const student = allStudents.find(
-    item => String(item.id) === String(id)
-  );
+/* VIEW STUDENT */
 
-  if (!student) return;
+async function viewStudent(id) {
+  const s = allStudents.find(x => Number(x.id) === Number(id));
+  if (!s) return;
 
   document.getElementById("studentDetails").innerHTML = `
-    <p><strong>Student ID:</strong> ${escapeHTML(student.student_id)}</p>
-    <p><strong>Full Name:</strong> ${escapeHTML(student.full_name)}</p>
-    <p><strong>Department:</strong> ${escapeHTML(student.department)}</p>
-    <p><strong>Year Level:</strong> ${escapeHTML(student.year_level)}</p>
+    <p><b>Student ID:</b> ${escapeHTML(s.student_id)}</p>
+    <p><b>Full Name:</b> ${escapeHTML(s.full_name)}</p>
+    <p><b>Department:</b> ${escapeHTML(s.department)}</p>
+    <p><b>Year Level:</b> ${escapeHTML(s.year_level)}</p>
   `;
 
-  const history = document.getElementById(
-    "studentAttendanceHistory"
-  );
-
-  history.innerHTML = `
-    <tr><td colspan="2">Loading attendance...</td></tr>
-  `;
+  const body = document.getElementById("studentAttendanceHistory");
+  body.innerHTML = '<tr><td colspan="2">Loading attendance...</td></tr>';
 
   document.getElementById("studentDetailsPanel").style.display = "block";
 
-  const { data, error } = await supabaseClient
-    .from("attendance")
-  .select("created_at, status")
-    .eq("student_id", student.id)
-   .order("created_at", { ascending: false });
+  const {data,error} = await supabaseClient
+    .from("student_attendance")
+    .select("attendance_date,status")
+    .eq("student_id",s.student_id)
+    .order("attendance_date",{ascending:false})
+    .limit(100);
 
   if (error) {
-    history.innerHTML = `
-      <tr><td colspan="2">${escapeHTML(error.message)}</td></tr>
-    `;
-  } else if (!data || data.length === 0) {
-    history.innerHTML = `
-      <tr><td colspan="2">No attendance records found.</td></tr>
-    `;
+    body.innerHTML =
+      `<tr><td colspan="2">${escapeHTML(error.message)}</td></tr>`;
+  } else if (!data?.length) {
+    body.innerHTML =
+      '<tr><td colspan="2">No attendance records found.</td></tr>';
   } else {
-    history.innerHTML = data.map(record => `
+    body.innerHTML = data.map(r => `
       <tr>
-        <td>${escapeHTML(
-  record.created_at
-    ? new Date(record.created_at).toLocaleDateString()
-    : "N/A"
-)}</td>
-        <td>${escapeHTML(record.status)}</td>
+        <td>${escapeHTML(r.attendance_date)}</td>
+        <td>${escapeHTML(r.status)}</td>
       </tr>
     `).join("");
   }
 
-  document.getElementById("studentDetailsPanel").scrollIntoView({
-    behavior: "smooth"
-  });
-}
-  
-function editStudent(id) {
-  const student = allStudents.find(
-    item => String(item.id) === String(id)
-  );
-
-  if (!student) return;
-
-  document.getElementById("editStudentId").value = student.id;
-  document.getElementById("editStudentCode").value = student.student_id || "";
-  document.getElementById("editStudentName").value = student.full_name || "";
-  document.getElementById("editStudentDepartment").value = student.department || "";
-  document.getElementById("editStudentYear").value = student.year_level || "";
-
-  document.getElementById("editStudentMessage").textContent = "";
-  document.getElementById("editStudentPanel").style.display = "block";
-
-  document.getElementById("editStudentPanel").scrollIntoView({
-    behavior: "smooth"
-  });
+  document.getElementById("studentDetailsPanel")
+    .scrollIntoView({behavior:"smooth"});
 }
 
-function closeEditStudent() {
-  document.getElementById("editStudentPanel").style.display = "none";
-}
 
-document.getElementById("editStudentForm")
-.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const id = document.getElementById("editStudentId").value;
-  const message = document.getElementById("editStudentMessage");
-
-  const updates = {
-    student_id: document.getElementById("editStudentCode").value.trim(),
-    full_name: document.getElementById("editStudentName").value.trim(),
-    department: document.getElementById("editStudentDepartment").value.trim(),
-    year_level: document.getElementById("editStudentYear").value.trim()
-  };
-
-  message.textContent = "Saving changes...";
-
-  const { error } = await supabaseClient
-    .from("students")
-    .update(updates)
-    .eq("id", id);
-
-  if (error) {
-    message.textContent = "Error: " + error.message;
-    return;
-  }
-
-  message.textContent = "Student updated successfully!";
-  await loadStudents();
-  closeEditStudent();
-});
-
-async function deleteStudent(id) {
-  const confirmed = confirm(
-    "Are you sure you want to delete this student?"
-  );
-
-  if (!confirmed) return;
-
-  const { error } = await supabaseClient
-    .from("students")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    alert("Delete failed: " + error.message);
-    return;
-  }
-
-  alert("Student deleted successfully.");
-  closeStudentDetails();
-  await loadStudents();
-}
-  
 function closeStudentDetails() {
   document.getElementById("studentDetailsPanel").style.display = "none";
 }
 
-  
-async function loadAttendanceChart() {
-  const chart = document.getElementById("attendanceChart");
 
-  if (!chart) return;
+/* PENDING REGISTRATIONS */
 
-  const { data, error } = await supabaseClient
-    .from("attendance")
-    .select("status, attendance_date")
-    .order("attendance_date", { ascending: false })
-    .limit(100);
+async function loadPendingRegistrations() {
+  const tbody = document.getElementById("registrationTableBody");
+  const message = document.getElementById("registrationMessage");
 
-  if (error) {
-    chart.textContent = "Chart loading failed.";
-    console.error(error.message);
-    return;
-  }
+  if (!tbody) return;
 
-  const days = [];
+  tbody.innerHTML =
+    '<tr><td colspan="7">Loading registration requests...</td></tr>';
 
-  for (let i = 6; i >= 0; i--) {
-    const date = new Date();
-    date.setDate(date.getDate() - i);
-    const key = date.toISOString().slice(0, 10);
-
-    days.push({
-      date: key,
-      label: date.toLocaleDateString("en", { weekday: "short" }),
-      count: (data || []).filter(
-        item => item.attendance_date === key
-      ).length
-    });
-  }
-
-  const max = Math.max(1, ...days.map(day => day.count));
-
-  chart.innerHTML = days.map(day => `
-    <div style="flex:1;text-align:center;min-width:0;">
-      <strong style="font-size:12px;">${day.count}</strong>
-      <div style="height:120px;display:flex;align-items:flex-end;">
-        <div style="
-          width:100%;
-          height:${Math.max(5, day.count / max * 100)}%;
-          background:#087f67;
-          border-radius:6px 6px 0 0;
-        "></div>
-      </div>
-      <small style="color:#64748b;">${day.label}</small>
-    </div>
-  `).join("");
-}
-
-async function loadOverviewStats() {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-
-    const [attendanceResult, mealsResult, noticesResult] =
-      await Promise.all([
-        supabaseClient
-          .from("attendance")
-          .select("*", { count: "exact", head: true })
-          .eq("attendance_date", today),
-
-        supabaseClient
-          .from("meals_recorded")
-          .select("*", { count: "exact", head: true })
-          .eq("meal_date", today),
-
-        supabaseClient
-          .from("announcements")
-          .select("*", { count: "exact", head: true })
-      ]);
-
-    if (attendanceResult.error) throw attendanceResult.error;
-    if (mealsResult.error) throw mealsResult.error;
-    if (noticesResult.error) throw noticesResult.error;
-
-    document.getElementById("todayAttendance").textContent =
-      attendanceResult.count ?? 0;
-
-    document.getElementById("todayMeals").textContent =
-      mealsResult.count ?? 0;
-
-    document.getElementById("totalNotices").textContent =
-      noticesResult.count ?? 0;
-
-  } catch (error) {
-    console.error("Overview loading error:", error.message);
-  }
-}
-
-async function loadRecentActivities() {
-  const container = document.getElementById("recentActivities");
-
-  if (!container) return;
-
-  const { data, error } = await supabaseClient
-    .from("attendance")
-    .select("status, attendance_date, created_at")
-    .order("created_at", { ascending: false })
-    .limit(5);
+  const {data,error} = await supabaseClient
+    .from("student_registration_requests")
+    .select(`
+      id,
+      full_name,
+      email,
+      phone_number,
+      department,
+      year_level,
+      class_name,
+      guardian_name,
+      guardian_phone,
+      status,
+      created_at
+    `)
+    .eq("status","Pending")
+    .order("created_at",{ascending:false});
 
   if (error) {
-    container.textContent = "Could not load recent activities.";
-    console.error(error.message);
+    console.error("Registration requests:",error);
+    tbody.innerHTML =
+      `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+    message.textContent = "Could not load registration requests.";
     return;
   }
 
   if (!data || data.length === 0) {
-    container.textContent = "No recent activities yet.";
+    tbody.innerHTML =
+      '<tr><td colspan="7">No pending registrations found.</td></tr>';
+    message.textContent = "There are no pending requests.";
     return;
   }
 
-  container.innerHTML = data.map(item => `
-    <div style="padding:12px 0;border-bottom:1px solid #e5e7eb;">
-      <strong>${escapeHTML(item.status)}</strong>
-      <p style="color:#64748b;font-size:12px;">
-        ${escapeHTML(item.attendance_date)}
-      </p>
-    </div>
+  message.textContent = "Pending requests: " + data.length;
+
+  tbody.innerHTML = data.map(r => `
+    <tr>
+      <td>${escapeHTML(r.full_name)}</td>
+      <td>${escapeHTML(r.email)}</td>
+      <td>${escapeHTML(r.department)}</td>
+      <td>${escapeHTML(r.year_level)}</td>
+      <td>${escapeHTML(r.phone_number)}</td>
+      <td>${escapeHTML(r.status)}</td>
+      <td>
+        <button class="primary"
+          onclick="approveRegistration(${Number(r.id)},this)">
+          Approve
+        </button>
+      </td>
+    </tr>
   `).join("");
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
 
-let overviewRealtime = null;
+/* APPROVE REGISTRATION */
 
-function startOverviewRealtime() {
+async function approveRegistration(requestId,button) {
+  const message = document.getElementById("registrationMessage");
 
-  if (overviewRealtime) {
-    supabaseClient.removeChannel(overviewRealtime);
+  if (!confirm("Are you sure you want to approve this student?")) {
+    return;
   }
 
-  overviewRealtime = supabaseClient
-    .channel("overview-live-updates")
-
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "students"
-      },
-      () => {
-        loadStudents();
-      }
-    )
-
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "attendance"
-      },
-      () => {
-        loadOverviewStats();
-      }
-    )
-
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "meals"
-      },
-      () => {
-        loadOverviewStats();
-      }
-    )
-
-    .on(
-      "postgres_changes",
-      {
-        event: "*",
-        schema: "public",
-        table: "announcements"
-      },
-      () => {
-        loadOverviewStats();
-      }
-    )
-
-    .subscribe();
-}
-
-  
-async function refreshOverview() {
-  const button = document.querySelector(
-    '#overview button[onclick="refreshOverview()"]'
-  );
-
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Refreshing...";
-  }
+  button.disabled = true;
+  button.textContent = "Approving...";
+  message.style.color = "#087f67";
+  message.textContent = "Creating student record...";
 
   try {
-    await loadStudents();
-    await loadOverviewStats();
-    await loadMealStudents();
-await loadMeals();
-  } catch (error) {
-    console.error("Refresh error:", error);
-    alert("Overview refresh failed: " + error.message);
-  } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "🔄 Refresh Overview";
-    }
-  }
-}
-
-/* PAGE NAVIGATION */
-
-function toggleAdminMenu() {
-  document.querySelector(".sidebar")
-    .classList.toggle("open");
-}
-
-/* CLOSE MENU WHEN CLICKING OUTSIDE */
-
-document.addEventListener("click", function(event) {
-
-  const sidebar = document.querySelector(".sidebar");
-  const menuButton = document.querySelector(".menu-dots");
-
-  if (
-    !sidebar.contains(event.target) &&
-    !menuButton.contains(event.target)
-  ) {
-    sidebar.classList.remove("open");
-  }
-
-});
-
-/* CLOSE MENU WITH ESCAPE KEY */
-
-document.addEventListener("keydown", function(event) {
-
-  if (event.key === "Escape") {
-    document.querySelector(".sidebar")
-      .classList.remove("open");
-  }
-
-});
-
-
-function showPage(pageId, button) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
-
-  document.querySelectorAll(".sidebar button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  const selectedPage = document.getElementById(pageId);
-
-  if (selectedPage) {
-    selectedPage.classList.add("active");
-  }
-
-  const menuButton = button ||
-    document.querySelector(
-      '.sidebar button[onclick*="' + pageId + '"]'
+    const {data,error} = await supabaseClient.rpc(
+      "approve_student_registration",
+      {p_request_id:requestId}
     );
 
-  if (menuButton) {
-    menuButton.classList.add("active");
-  }
+    if (error) throw error;
 
-  document.querySelector(".sidebar").classList.remove("open");
+    if (!data || data.success !== true) {
+      throw new Error(data?.message || "Approval failed.");
+    }
+
+    message.textContent =
+      "Approved successfully! Student ID: " + data.student_id;
+
+    await loadStudents();
+    await loadMealStudents();
+    await loadPendingRegistrations();
+    await loadOverviewStats();
+    await loadMeals();
+
+    alert(
+      "Registration approved successfully!\n\n" +
+      "Student Name: " + (data.full_name || "") + "\n" +
+      "Student ID: " + data.student_id +
+      "\n\nYou can now generate the student's QR card from Student ID Cards."
+    );
+
+  } catch(error) {
+    console.error("Registration approval error:",error);
+    message.style.color = "red";
+    message.textContent = "Approval failed: " + error.message;
+    button.disabled = false;
+    button.textContent = "Approve";
+  }
 }
 
-  
-let mealStudents = [];
 
+/* MEAL STUDENT DROPDOWN */
 
 async function loadMealStudents() {
   const select = document.getElementById("mealStudent");
 
-  if (!select) return;
-  
-
-  select.innerHTML = '<option value="">Loading students...</option>';
-
-  const { data, error } = await supabaseClient
+  const {data,error} = await supabaseClient
     .from("students")
-    .select('*')
-    .order("id", { ascending: true });
+    .select("student_id,full_name")
+    .order("full_name");
 
   if (error) {
-    console.error("Meal student loading error:", error.message);
-
+    console.error("Meal student list:",error);
     select.innerHTML =
-      '<option value="">Error: ' + error.message + '</option>';
-
+      `<option value="">${escapeHTML(error.message)}</option>`;
     return;
   }
 
   mealStudents = data || [];
 
-  select.innerHTML = '<option value="">Choose student</option>';
-
-  mealStudents.forEach(student => {
-    const option = document.createElement("option");
-
-    option.value = student.student_user_id || "";
-
-    option.textContent =
-      (student["Full name"] ||
-       student.fullname ||
-       "Unnamed Student") +
-      " - Record #" + student.id;
-
-    if (!student.student_user_id) {
-      option.disabled = true;
-    }
-
-    select.appendChild(option);
-  });
-
-  if (mealStudents.length === 0) {
-    select.innerHTML =
-      '<option value="">No students found</option>';
-  }
+  select.innerHTML =
+    '<option value="">Choose student</option>' +
+    mealStudents.map(s => `
+      <option value="${escapeHTML(s.student_id)}">
+        ${escapeHTML(s.full_name)} - ${escapeHTML(s.student_id)}
+      </option>
+    `).join("");
 }
 
 
-document.getElementById("mealForm")
-.addEventListener("submit", async function(e) {
+/* SAVE MEAL */
+
+document.getElementById("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
   const studentId = document.getElementById("mealStudent").value;
@@ -1619,99 +1202,624 @@ document.getElementById("mealForm")
   message.textContent = "Saving meal record...";
 
   try {
-    const today = new Date().toLocaleDateString("en-CA");
+    const today = localDateKey();
 
-    // Check whether this student already has this meal today.
-    const { data: existing, error: checkError } = await supabaseClient
+    const {data:existing,error:checkError} = await supabaseClient
       .from("meals_recorded")
       .select("id")
-      .eq("student_id", studentId)
-      .eq("meal_type", mealType)
-      .eq("meal_date", today)
+      .eq("student_id",studentId)
+      .eq("meal_type",mealType)
+      .eq("meal_date",today)
       .limit(1);
 
     if (checkError) throw checkError;
 
-    if (existing && existing.length > 0) {
+    if (existing?.length) {
       message.textContent = "This meal is already recorded today.";
       return;
     }
 
-    const { error } = await supabaseClient
+    const {error} = await supabaseClient
       .from("meals_recorded")
       .insert({
-        student_id: studentId,
-        meal_type: mealType,
-        meal_date: today
+        student_id:studentId,
+        meal_type:mealType,
+        meal_date:today
       });
 
     if (error) throw error;
 
-    message.textContent = "Meal recorded successfully!";
-    document.getElementById("mealForm").reset();
+    message.textContent = "Meal recorded successfully.";
+    e.target.reset();
 
     await loadMeals();
     await loadOverviewStats();
 
-  } catch (error) {
-    console.error("Meal error:", error);
-    message.textContent = "Error: " + error.message;
+  } catch(err) {
+    console.error("Meal save:",err);
+    message.textContent = "Error: " + err.message;
   }
 });
 
 
+/* LOAD MEALS */
+
 async function loadMeals() {
   const tbody = document.getElementById("mealTableBody");
-  if (!tbody) return;
 
-  const { data, error } = await supabaseClient
+  const {data,error} = await supabaseClient
     .from("meals_recorded")
-    .select("id, student_id, meal_type, meal_date")
-    .order("recorded_at", { ascending: false })
+    .select("id,student_id,meal_type,meal_date")
+    .order("meal_date",{ascending:false})
+    .limit(100);
+
+  if (error) {
+    tbody.innerHTML =
+      `<tr><td colspan="3">Error: ${escapeHTML(error.message)}</td></tr>`;
+    console.error("Meals:",error);
+    return;
+  }
+
+  const nameMap = Object.fromEntries(
+    mealStudents.map(s=>[s.student_id,s.full_name])
+  );
+
+  if (!data?.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="3">No meal records found.</td></tr>';
+  } else {
+    tbody.innerHTML = data.map(m=>`
+      <tr>
+        <td>${escapeHTML(nameMap[m.student_id]||m.student_id)}</td>
+        <td>${escapeHTML(m.meal_type)}</td>
+        <td>${escapeHTML(m.meal_date)}</td>
+      </tr>
+    `).join("");
+  }
+
+  const today = localDateKey();
+  const todays = (data||[]).filter(m=>m.meal_date===today);
+
+  document.getElementById("breakfastCount").textContent =
+    todays.filter(m=>m.meal_type==="Breakfast").length;
+
+  document.getElementById("lunchCount").textContent =
+    todays.filter(m=>m.meal_type==="Lunch").length;
+
+  document.getElementById("dinnerCount").textContent =
+    todays.filter(m=>m.meal_type==="Dinner").length;
+}
+
+
+/* OVERVIEW STATISTICS */
+
+async function loadOverviewStats() {
+  const today = localDateKey();
+
+  const results = await Promise.all([
+    supabaseClient.from("student_attendance")
+      .select("id",{count:"exact",head:true})
+      .eq("attendance_date",today),
+
+    supabaseClient.from("meals_recorded")
+      .select("id",{count:"exact",head:true})
+      .eq("meal_date",today),
+
+    supabaseClient.from("announcements")
+      .select("id",{count:"exact",head:true})
+  ]);
+
+  const [a,m,n] = results;
+
+  if (a.error) console.error("Attendance count:",a.error.message);
+  if (m.error) console.error("Meal count:",m.error.message);
+  if (n.error) console.error("Announcement count:",n.error.message);
+
+  document.getElementById("todayAttendance").textContent =
+    a.error ? "—" : (a.count??0);
+
+  document.getElementById("todayMeals").textContent =
+    m.error ? "—" : (m.count??0);
+
+  document.getElementById("totalNotices").textContent =
+    n.error ? "—" : (n.count??0);
+}
+
+
+/* ATTENDANCE CHART */
+
+async function loadAttendanceChart() {
+  const chart = document.getElementById("attendanceChart");
+
+  const {data,error} = await supabaseClient
+    .from("student_attendance")
+    .select("attendance_date")
+    .order("attendance_date",{ascending:false})
+    .limit(500);
+
+  if (error) {
+    chart.textContent = "Chart loading failed: " + error.message;
+    return;
+  }
+
+  const days = [];
+
+  for(let i=6;i>=0;i--) {
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+
+    const key = localDateKey(d);
+
+    days.push({
+      key,
+      label:d.toLocaleDateString("en",{weekday:"short"}),
+      count:(data||[]).filter(x=>x.attendance_date===key).length
+    });
+  }
+
+  const max = Math.max(1,...days.map(x=>x.count));
+
+  chart.innerHTML = days.map(d=>`
+    <div style="flex:1;text-align:center;min-width:0">
+      <strong style="font-size:12px">${d.count}</strong>
+      <div style="height:120px;display:flex;align-items:flex-end">
+        <div style="width:100%;height:${Math.max(5,d.count/max*100)}%;background:#087f67;border-radius:6px 6px 0 0"></div>
+      </div>
+      <small style="color:#64748b">${d.label}</small>
+    </div>
+  `).join("");
+}
+
+
+/* RECENT ATTENDANCE */
+
+async function loadRecentActivities() {
+  const box = document.getElementById("recentActivities");
+
+  const {data,error} = await supabaseClient
+    .from("student_attendance")
+    .select("student_id,status,attendance_date")
+    .order("attendance_date",{ascending:false})
+    .limit(6);
+
+  if (error) {
+    box.textContent = "Could not load attendance: " + error.message;
+    return;
+  }
+
+  if (!data?.length) {
+    box.textContent = "No recent attendance records.";
+    return;
+  }
+
+  const names = Object.fromEntries(
+    allStudents.map(s=>[s.student_id,s.full_name])
+  );
+
+  box.innerHTML = data.map(r=>`
+    <div style="padding:10px 0;border-bottom:1px solid #e5e7eb">
+      <strong>
+        ${escapeHTML(names[r.student_id]||r.student_id)}
+        — ${escapeHTML(r.status)}
+      </strong>
+      <p style="color:#64748b;font-size:12px">
+        ${escapeHTML(r.attendance_date)}
+      </p>
+    </div>
+  `).join("");
+}
+
+
+/* REFRESH OVERVIEW */
+
+async function refreshOverview() {
+  await loadStudents();
+  await loadMealStudents();
+  await loadMeals();
+  await loadOverviewStats();
+  await loadRecentActivities();
+  await loadAttendanceChart();
+  await loadPendingRegistrations();
+}
+
+
+/* STUDENT ID CARD DROPDOWN */
+
+function populateIdCardSelect() {
+  const select = document.getElementById("idCardStudent");
+  if (!select) return;
+
+  const previousValue = select.value;
+
+  select.innerHTML =
+    '<option value="">Choose student</option>' +
+    allStudents.map(s=>`
+      <option value="${escapeHTML(s.student_id)}">
+        ${escapeHTML(s.full_name)} - ${escapeHTML(s.student_id)}
+      </option>
+    `).join("");
+
+  if (allStudents.some(s=>s.student_id===previousValue)) {
+    select.value = previousValue;
+  }
+}
+
+
+/* GENERATE HORIZONTAL STUDENT ID CARD */
+
+function generateStudentCard() {
+  const selectedId =
+    document.getElementById("idCardStudent").value;
+
+  const student = allStudents.find(
+    s => s.student_id === selectedId
+  );
+
+  if (!student) {
+    alert("Please select a student.");
+    return;
+  }
+
+  if (typeof QRCode === "undefined") {
+    alert("QR library did not load. Check your internet connection.");
+    return;
+  }
+
+  document.getElementById("cardStudentName").textContent =
+    student.full_name || "Student Name";
+
+  document.getElementById("cardStudentCode").textContent =
+    student.student_id || "";
+
+  document.getElementById("cardStudentDepartment").textContent =
+    student.department || "Not specified";
+
+  document.getElementById("cardStudentYear").textContent =
+    student.year_level || "Not specified";
+
+  // Student photo
+  const photo = document.getElementById("cardStudentPhoto");
+
+  if (student.photo_url &&
+      /^https?:\/\//i.test(student.photo_url)) {
+    photo.src = student.photo_url;
+    photo.style.display = "block";
+  } else {
+    photo.removeAttribute("src");
+    photo.style.display = "none";
+  }
+
+  // Issue date
+  document.getElementById("cardIssueDate").textContent =
+    new Date().toLocaleDateString();
+
+  // Generate QR
+  const qrBox = document.getElementById("studentQRCode");
+  qrBox.innerHTML = "";
+
+  new QRCode(qrBox, {
+    text: student.student_id,
+    width: 90,
+    height: 90,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  // Show card and both sides
+  document.getElementById("studentIdCard").style.display = "block";
+  document.getElementById("idCardPrintArea").style.display = "flex";
+
+  document.getElementById("studentIdCard")
+    .scrollIntoView({behavior:"smooth"});
+}
+
+
+/* PRINT OR SAVE AS PDF */
+
+function printStudentCard() {
+  const card = document.getElementById("studentIdCard");
+
+  if (card.style.display === "none" ||
+      !document.getElementById("studentQRCode").children.length) {
+    alert("Please generate a student card first.");
+    return;
+  }
+
+  window.print();
+}
+
+
+/* QR ATTENDANCE SCANNER */
+
+async function startQrScanner() {
+  const message = document.getElementById("attendanceMessage");
+
+  if (typeof Html5Qrcode === "undefined") {
+    message.textContent =
+      "QR scanner library did not load. Check your internet connection.";
+    return;
+  }
+
+  if (qrScanner) {
+    message.textContent = "Scanner is already running.";
+    return;
+  }
+
+  qrScanner = new Html5Qrcode("attendanceReader");
+
+  try {
+    await qrScanner.start(
+      {facingMode:"environment"},
+      {fps:10,qrbox:{width:230,height:230}},
+
+      async decodedText => {
+        await stopQrScanner();
+        await recordScannedAttendance(decodedText.trim());
+      },
+
+      ()=>{}
+    );
+
+    message.textContent =
+      "Camera started. Point it at a student QR code.";
+
+  } catch(err) {
+    console.error("QR scanner:",err);
+    message.textContent = "Could not start camera: " + err;
+    qrScanner = null;
+  }
+}
+
+
+async function stopQrScanner() {
+  if (!qrScanner) return;
+
+  try {
+    if (qrScanner.isScanning) {
+      await qrScanner.stop();
+    }
+    await qrScanner.clear();
+  } catch(err) {
+    console.warn("Scanner stop:",err);
+  }
+
+  qrScanner = null;
+}
+
+
+/* RECORD SCANNED ATTENDANCE */
+
+async function recordScannedAttendance(studentId) {
+  const message = document.getElementById("attendanceMessage");
+
+  if (!studentId) {
+    message.textContent = "QR code is empty.";
+    return;
+  }
+
+  message.textContent =
+    "Checking student and recording attendance...";
+
+  try {
+    const {data,error} = await supabaseClient.rpc(
+      "record_qr_attendance",
+      {p_student_id:studentId}
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      throw new Error(
+        data?.message || "Attendance could not be recorded."
+      );
+    }
+
+    message.textContent =
+      "Attendance processed for " + studentId + ".";
+
+    await loadOverviewStats();
+    await loadAttendanceChart();
+    await loadRecentActivities();
+
+  } catch(err) {
+    console.error("QR attendance:",err);
+    message.textContent = "QR attendance error: " + err.message;
+  }
+}
+
+
+/* ANNOUNCEMENTS */
+
+async function loadAnnouncements() {
+  const box = document.getElementById("announcementList");
+
+  const {data,error} = await supabaseClient
+    .from("announcements")
+    .select("id,title,message,target_audience,published,created_at")
+    .order("created_at",{ascending:false})
     .limit(50);
 
   if (error) {
-    console.error("Meals loading error:", error.message);
-    tbody.innerHTML =
-      '<tr><td colspan="3">Error: ' +
-      escapeHTML(error.message) +
-      '</td></tr>';
+    box.textContent = "Could not load announcements: " + error.message;
     return;
   }
 
-  const names = {};
-
-  mealStudents.forEach(student => {
-    names[student.student_id] = student.full_name || "Unnamed Student";
-  });
-
-  if (!data || data.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="3">No meal records found.</td></tr>';
+  if (!data?.length) {
+    box.textContent = "No announcements found.";
     return;
   }
 
-  tbody.innerHTML = data.map(meal => `
-    <tr>
-      <td>${escapeHTML(names[meal.student_id] || meal.student_id)}</td>
-      <td>${escapeHTML(meal.meal_type)}</td>
-      <td>${escapeHTML(meal.meal_date)}</td>
-    </tr>
+  box.innerHTML = data.map(a=>`
+    <div style="padding:14px 0;border-bottom:1px solid #e5e7eb">
+      <h3>${escapeHTML(a.title)}</h3>
+      <p>${escapeHTML(a.message)}</p>
+      <small style="color:#64748b">
+        ${escapeHTML(a.target_audience || "All Students")}
+        · ${a.published ? "Published" : "Not published"}
+      </small>
+    </div>
   `).join("");
-
-  const today = new Date().toLocaleDateString("en-CA");
-  const todaysMeals = (data || []).filter(m => m.meal_date === today);
-
-  document.getElementById("breakfastCount").textContent =
-    todaysMeals.filter(m => m.meal_type === "Breakfast").length;
-
-  document.getElementById("lunchCount").textContent =
-    todaysMeals.filter(m => m.meal_type === "Lunch").length;
-
-  document.getElementById("dinnerCount").textContent =
-    todaysMeals.filter(m => m.meal_type === "Dinner").length;
 }
 
+
+document.getElementById("announcementForm")
+.addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const status = document.getElementById("announcementStatus");
+  const title = document.getElementById("announcementTitle").value.trim();
+  const message = document.getElementById("announcementMessage").value.trim();
+  const audience = document.getElementById("announcementAudience").value;
+
+  if (!title || !message) return;
+
+  status.textContent = "Publishing announcement...";
+
+  try {
+    const {error} = await supabaseClient
+      .from("announcements")
+      .insert({
+        title,
+        message,
+        target_audience:audience,
+        published:true
+      });
+
+    if (error) throw error;
+
+    status.textContent = "Announcement published successfully.";
+    e.target.reset();
+
+    await loadAnnouncements();
+    await loadOverviewStats();
+
+  } catch(err) {
+    console.error("Announcement:",err);
+    status.textContent = "Error: " + err.message;
+  }
+});
+
+
+/* MENU AND NAVIGATION */
+
+function toggleAdminMenu() {
+  document.getElementById("adminSidebar").classList.toggle("open");
+}
+
+
+function showPage(id,button) {
+  document.querySelectorAll(".page").forEach(p=>{
+    p.classList.remove("active");
+  });
+
+  const page = document.getElementById(id);
+  if (page) page.classList.add("active");
+
+  document.querySelectorAll(".sidebar button").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  const selected = button ||
+    document.querySelector(`#adminSidebar button[onclick*="'${id}'"]`);
+
+  if (selected) selected.classList.add("active");
+
+  document.getElementById("adminSidebar").classList.remove("open");
+
+  if (id === "students") loadStudents();
+
+  if (id === "registrations") {
+    loadPendingRegistrations();
+  }
+
+  if (id === "meals") {
+    loadMealStudents();
+    loadMeals();
+  }
+
+  if (id === "idcards") loadStudents();
+  if (id === "notices") loadAnnouncements();
+}
+
+
+document.addEventListener("click",e=>{
+  const side = document.getElementById("adminSidebar");
+  const btn = document.getElementById("dashboardMenuButton");
+
+  if (!side.contains(e.target) && !btn.contains(e.target)) {
+    side.classList.remove("open");
+  }
+});
+
+
+document.addEventListener("keydown",e=>{
+  if (e.key === "Escape") {
+    document.getElementById("adminSidebar").classList.remove("open");
+  }
+});
+
+
+/* LIVE DATABASE UPDATES */
+
+function startOverviewRealtime() {
+  if (overviewRealtime) {
+    supabaseClient.removeChannel(overviewRealtime);
+  }
+
+  overviewRealtime = supabaseClient
+    .channel("osu-admin-live")
+
+    .on(
+      "postgres_changes",
+      {event:"*",schema:"public",table:"students"},
+      async()=>{
+        await loadStudents();
+        await loadMealStudents();
+      }
+    )
+
+    .on(
+      "postgres_changes",
+      {event:"*",schema:"public",table:"student_registration_requests"},
+      async()=>{
+        await loadPendingRegistrations();
+      }
+    )
+
+    .on(
+      "postgres_changes",
+      {event:"*",schema:"public",table:"student_attendance"},
+      async()=>{
+        await loadOverviewStats();
+        await loadAttendanceChart();
+        await loadRecentActivities();
+      }
+    )
+
+    .on(
+      "postgres_changes",
+      {event:"*",schema:"public",table:"meals_recorded"},
+      async()=>{
+        await loadMeals();
+        await loadOverviewStats();
+      }
+    )
+
+    .on(
+      "postgres_changes",
+      {event:"*",schema:"public",table:"announcements"},
+      async()=>{
+        await loadAnnouncements();
+        await loadOverviewStats();
+      }
+    )
+
+    .subscribe();
+}
+
+
+/* START APPLICATION */
+
+checkAdminSession();
 
 </script>
 </body>
