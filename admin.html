@@ -712,6 +712,74 @@ textarea::placeholder {
     grid-template-columns: 1fr;
   }
 }
+
+/* REGISTRATION REQUEST DESIGN */
+
+.registration-photo {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #eef4fa;
+  border: 1px solid #dce4ed;
+  margin-bottom: 14px;
+}
+
+.registration-details {
+  margin-top: 12px;
+  padding: 13px;
+  background: #f5f7fb;
+  border-radius: 10px;
+}
+
+.registration-details p {
+  color: #334155;
+  margin: 7px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.registration-view {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background: #0284c7;
+  color: white;
+}
+
+.registration-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 8px 0;
+}
+
+.registration-extra {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #dce4ed;
+  border-radius: 10px;
+}
+
+.registration-extra summary {
+  cursor: pointer;
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.registration-extra[open] summary {
+  margin-bottom: 12px;
+}
+
+.registration-card-actions {
+  margin-top: 14px;
+}
+  
 </style>
 </head>
 
@@ -848,12 +916,23 @@ textarea::placeholder {
   <div id="dashboardMessage" class="message"></div>
 
 </section>
-  <!-- STUDENT REGISTRATION APPROVAL -->
+
+<!-- STUDENT REGISTRATION REQUESTS -->
 
 <section id="registrations" class="dashboard-section">
 
   <h2>Student Registration Requests</h2>
-  <p>Review and approve new student registrations.</p>
+  <p>Search, review and approve student registrations.</p>
+
+  <input
+    type="search"
+    id="registrationSearch"
+    class="search"
+    placeholder="Search by name, email, phone, request ID, department..."
+    autocomplete="off"
+  >
+
+  <div id="registrationCount" class="message"></div>
 
   <button type="button" class="refresh"
     id="refreshRegistrations">
@@ -861,16 +940,20 @@ textarea::placeholder {
   </button>
 
   <div id="registrationMessage" class="message"></div>
+
   <div id="registrationRequestsBody" class="students"></div>
 
   <div id="generatedCredentials"
     class="section-panel hidden">
+
     <h3>Student Account Created</h3>
     <p id="credentialDetails"></p>
+
     <button type="button" id="copyCredentials"
       class="primary">
       Copy Username & Password
     </button>
+
   </div>
 
 </section>
@@ -1333,8 +1416,28 @@ async function checkAdmin() {
   /* =================================
    STUDENT REGISTRATION APPROVAL
 ================================= */
+  
 
-let latestCredentials = "";
+let allRegistrationRequests = [];
+
+async function getRegistrationPhoto(photoPath) {
+  if (!photoPath) return null;
+
+  const path = String(photoPath).trim()
+    .replace(/^\/+/, "")
+    .replace(/^student-photos\//, "");
+
+  const { data, error } = await db.storage
+    .from("student-photos")
+    .createSignedUrl(path, 3600);
+
+  if (error) {
+    console.error("PHOTO ERROR:", error.message);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
 
 async function loadRegistrationRequests() {
   const box = document.getElementById("registrationRequestsBody");
@@ -1349,36 +1452,125 @@ async function loadRegistrationRequests() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    showMessage(message, "Unable to load: " + error.message, true);
+    console.error(error);
+    showMessage(message, "Loading failed: " + error.message, true);
     return;
   }
 
-  if (!data || data.length === 0) {
-    box.textContent = "No registration requests found.";
-    showMessage(message, "No requests available.");
+  allRegistrationRequests = data || [];
+
+  console.log("Registration data:", allRegistrationRequests);
+
+  await renderRegistrationRequests();
+
+  showMessage(
+    message,
+    allRegistrationRequests.length + " request(s) loaded."
+  );
+}
+
+async function renderRegistrationRequests() {
+  const box = document.getElementById("registrationRequestsBody");
+  const count = document.getElementById("registrationCount");
+  const searchInput = document.getElementById("registrationSearch");
+
+  if (!box || !count || !searchInput) {
+    console.error("Registration HTML elements missing.");
     return;
   }
 
-  data.forEach(request => {
+  const search = searchInput.value.trim().toLocaleLowerCase();
+
+  const filtered = allRegistrationRequests.filter(request => {
+    const searchable = [
+      request.full_name,
+      request.email,
+      request.phone_number,
+      request.id,
+      request.department,
+      request.year_level,
+      request.class_name,
+      request.guardian_name,
+      request.guardian_phone,
+      request.status
+    ].map(value => String(value ?? "").toLocaleLowerCase()).join(" ");
+
+    return searchable.includes(search);
+  });
+
+  count.textContent =
+    "Showing " + filtered.length +
+    " of " + allRegistrationRequests.length + " requests.";
+
+  box.replaceChildren();
+
+  if (!filtered.length) {
+    box.textContent = "No matching student found.";
+    return;
+  }
+
+  for (const request of filtered) {
     const card = document.createElement("article");
     card.className = "student-card";
 
+    // Student photo
+    const photo = document.createElement("img");
+    photo.className = "registration-photo";
+    photo.alt = "Student photo";
+    photo.style.display = "none";
+
+    const photoUrl = await getRegistrationPhoto(request.photo_url);
+
+    if (photoUrl) {
+      photo.src = photoUrl;
+      photo.style.display = "block";
+    }
+
+    photo.onerror = () => {
+      photo.style.display = "none";
+      console.error("Unable to display photo:", request.photo_url);
+    };
+
     const title = document.createElement("h3");
-    title.textContent = safeText(request.full_name);
+    title.textContent = request.full_name || "Unknown Student";
 
-    const details = document.createElement("p");
-    details.textContent =
-      "Email: " + safeText(request.email) +
-      " | Phone: " + safeText(request.phone_number) +
-      " | Department: " + safeText(request.department) +
-      " | Year: " + safeText(request.year_level) +
-      " | Class: " + safeText(request.class_name) +
-      " | Guardian: " + safeText(request.guardian_name) +
-      " | Status: " + safeText(request.status);
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (request.status || "-");
 
-    card.append(title, details);
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "View Full Registration Details";
 
-    if (request.status === "Pending") {
+    const full = document.createElement("div");
+    full.className = "registration-details";
+
+    const fields = [
+      ["Request ID", request.id],
+      ["Full Name", request.full_name],
+      ["Email", request.email],
+      ["Phone", request.phone_number],
+      ["Department", request.department],
+      ["Year Level", request.year_level],
+      ["Class Name", request.class_name],
+      ["Guardian Name", request.guardian_name],
+      ["Guardian Phone", request.guardian_phone],
+      ["Photo Path", request.photo_url],
+      ["Status", request.status],
+      ["Submitted", request.created_at],
+      ["Reviewed", request.reviewed_at]
+    ];
+
+    fields.forEach(([label, value]) => {
+      const p = document.createElement("p");
+      p.textContent = label + ": " + (value || "-");
+      full.appendChild(p);
+    });
+
+    details.append(summary, full);
+
+    card.append(photo, title, status, details);
+
+    if (String(request.status || "").toLowerCase() === "pending") {
       const approve = document.createElement("button");
       approve.className = "approve";
       approve.textContent = "Approve & Create Account";
@@ -1391,85 +1583,13 @@ async function loadRegistrationRequests() {
     }
 
     box.appendChild(card);
-  });
-
-  showMessage(message, data.length + " registration request(s) loaded.");
-}
-
-async function approveRegistration(requestId, button) {
-  if (!confirm(
-    "Approve this student and create a login account?"
-  )) return;
-
-  button.disabled = true;
-  button.textContent = "Creating account...";
-
-  const message = document.getElementById("registrationMessage");
-
-  try {
-    const { data, error } = await db.functions.invoke(
-      "create-student-account",
-      {
-        body: { request_id: requestId }
-      }
-    );
-
-    if (error) {
-      let detail = error.message;
-
-      try {
-        const response = await error.context.json();
-        detail = response.error || detail;
-      } catch (_) {}
-
-      throw new Error(detail);
-    }
-
-    if (!data || !data.success) {
-      throw new Error(data?.error || "Account creation failed.");
-    }
-
-    latestCredentials =
-      "Student Name: " + data.full_name +
-      "\nStudent ID: " + data.student_id +
-      "\nUsername: " + data.username +
-      "\nPassword: " + data.password;
-
-    document.getElementById("credentialDetails").textContent =
-      latestCredentials;
-
-    document.getElementById("generatedCredentials")
-      .classList.remove("hidden");
-
-    showMessage(
-      message,
-      "Account created successfully for " + data.full_name
-    );
-
-    await loadRegistrationRequests();
-    await loadStudents();
-
-  } catch (error) {
-    showMessage(
-      message,
-      "Approval failed: " + error.message,
-      true
-    );
-
-    button.disabled = false;
-    button.textContent = "Approve & Create Account";
   }
 }
 
-document.getElementById("refreshRegistrations")
-  .addEventListener("click", loadRegistrationRequests);
-
-document.getElementById("copyCredentials")
-  .addEventListener("click", () => {
-    if (latestCredentials) {
-      navigator.clipboard.writeText(latestCredentials);
-      alert("Student credentials copied.");
-    }
+// Search event — keep this listener only once
+document.getElementById("registrationSearch")
+  .addEventListener("input", () => {
+    renderRegistrationRequests();
   });
 
 /* =================================
