@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -169,7 +168,10 @@
 const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 
 const SUPABASE_ANON_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
 
 const form = document.getElementById("registerForm");
 const message = document.getElementById("message");
