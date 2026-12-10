@@ -49,6 +49,7 @@ th{color:#64748b;background:#f8fafc}
 #loginPanel h2{margin-bottom:10px;color:#102a43}
 #loginPanel p{color:#718096;margin-bottom:20px}
 #attendanceReader{max-width:500px;margin-top:15px}
+
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
  main{padding:15px}
@@ -60,14 +61,12 @@ th{color:#64748b;background:#f8fafc}
 }
 
 /* HORIZONTAL STUDENT ID CARD */
-
 .id-card-area{
   display:none;
   margin-top:22px;
   gap:18px;
   flex-wrap:wrap;
 }
-
 .id-card{
   width:430px;
   height:271px;
@@ -80,7 +79,6 @@ th{color:#64748b;background:#f8fafc}
   box-shadow:0 4px 15px #00000018;
   font-family:Arial,sans-serif;
 }
-
 .id-card-header{
   height:48px;
   background:#102a43;
@@ -90,17 +88,27 @@ th{color:#64748b;background:#f8fafc}
   justify-content:space-between;
   padding:7px 13px;
 }
-
+.id-card-brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.id-card-brand img{
+  width:35px;
+  height:35px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:5px;
+  padding:2px;
+}
 .id-card-header h2{font-size:17px;letter-spacing:1px}
 .id-card-header small{font-size:9px;color:#dbeafe}
-
 .id-card-front-content{
   display:flex;
   gap:12px;
   padding:13px;
   align-items:center;
 }
-
 .id-card-photo{
   width:92px;
   height:112px;
@@ -110,7 +118,6 @@ th{color:#64748b;background:#f8fafc}
   background:#f1f5f9;
   flex-shrink:0;
 }
-
 .id-card-info{flex:1;min-width:0}
 .id-card-info .student-name{
   font-size:16px;
@@ -118,21 +125,17 @@ th{color:#64748b;background:#f8fafc}
   margin-bottom:10px;
   overflow-wrap:anywhere;
 }
-
 .id-card-info p{
   font-size:10px;
   margin:6px 0;
   color:#334155;
 }
-
 .id-card-info b{color:#102a43}
-
 .id-card-qr{
   width:100px;
   text-align:center;
   flex-shrink:0;
 }
-
 .id-card-qr > div{
   width:96px;
   height:96px;
@@ -141,14 +144,12 @@ th{color:#64748b;background:#f8fafc}
   align-items:center;
   justify-content:center;
 }
-
 .id-card-qr small{
   display:block;
   font-size:9px;
   margin-top:5px;
   font-weight:bold;
 }
-
 .id-card-footer{
   position:absolute;
   bottom:0;
@@ -165,70 +166,74 @@ th{color:#64748b;background:#f8fafc}
 }
 
 /* BACK SIDE */
-
 .id-card-back{
-  padding:14px;
+  padding:12px 14px;
   background:linear-gradient(135deg,#fff,#f1f5f9);
 }
-
+.back-brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+}
+.back-brand img{
+  width:35px;
+  height:35px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:5px;
+  padding:2px;
+}
 .id-card-back h2{
   text-align:center;
   font-size:14px;
   color:#102a43;
   margin-bottom:4px;
 }
-
 .id-card-back .campus-name{
   text-align:center;
   font-size:10px;
   font-weight:bold;
   color:#087f67;
-  margin-bottom:12px;
+  margin-bottom:8px;
 }
-
 .id-card-back .card-rule{
   height:2px;
   background:#087f67;
-  margin:8px 0 12px;
+  margin:7px 0 10px;
 }
-
 .id-card-back .back-text{
   font-size:10px;
   line-height:1.5;
   color:#334155;
   text-align:center;
-  margin-bottom:12px;
+  margin-bottom:8px;
 }
-
 .back-fields{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:13px 15px;
-  margin-top:10px;
+  gap:10px 15px;
+  margin-top:8px;
 }
-
 .back-field{
   font-size:9px;
   color:#334155;
 }
-
 .back-line{
   display:block;
   border-bottom:1px solid #475569;
-  height:19px;
+  height:17px;
   margin-top:3px;
 }
-
 .back-bottom{
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
-  margin-top:15px;
+  margin-top:10px;
 }
-
 .seal-area{
   width:85px;
-  height:48px;
+  height:42px;
   border:1px dashed #64748b;
   display:flex;
   justify-content:center;
@@ -237,21 +242,18 @@ th{color:#64748b;background:#f8fafc}
   color:#64748b;
   font-size:8px;
 }
-
 .signature-area{
   width:150px;
   text-align:center;
   font-size:9px;
   color:#334155;
 }
-
 .signature-area span{
   display:block;
   border-bottom:1px solid #475569;
-  height:25px;
+  height:22px;
   margin-bottom:4px;
 }
-
 .id-card-actions{
   display:flex;
   gap:10px;
@@ -259,21 +261,11 @@ th{color:#64748b;background:#f8fafc}
   margin-top:15px;
 }
 
-/* PRINT AND SAVE PDF */
-
-@page{
-  size:100mm 70mm;
-  margin:7mm;
-}
-
+/* PRINT */
+@page{size:100mm 70mm;margin:7mm}
 @media print{
   body *{visibility:hidden!important}
-
-  #studentIdCard,
-  #studentIdCard *{
-    visibility:visible!important;
-  }
-
+  #studentIdCard,#studentIdCard *{visibility:visible!important}
   #studentIdCard{
     display:block!important;
     position:absolute!important;
@@ -285,12 +277,7 @@ th{color:#64748b;background:#f8fafc}
     border:0!important;
     background:white!important;
   }
-
-  .id-card-area{
-    display:block!important;
-    margin:0!important;
-  }
-
+  .id-card-area{display:block!important;margin:0!important}
   .id-card{
     display:block!important;
     width:85.6mm!important;
@@ -304,12 +291,10 @@ th{color:#64748b;background:#f8fafc}
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
-
   .id-card:last-child{
     page-break-after:auto;
     break-after:auto;
   }
-
   .id-card-actions{display:none!important}
 }
 </style>
@@ -343,7 +328,6 @@ th{color:#64748b;background:#f8fafc}
 
     <button class="primary" type="submit" style="width:100%">Login</button>
   </form>
-
   <p id="loginMessage" role="status" style="margin-top:15px"></p>
 </section>
 
@@ -352,9 +336,7 @@ th{color:#64748b;background:#f8fafc}
 
   <aside class="sidebar" id="adminSidebar">
     <button class="active" onclick="showPage('overview',this)">🏠 Overview / Home</button>
-
     <h3>MANAGEMENT MENU</h3>
-
     <button onclick="showPage('students',this)">👨‍🎓 Students</button>
     <button onclick="showPage('registrations',this)">📝 Pending Registrations</button>
     <button onclick="showPage('attendance',this)">📋 Attendance & QR</button>
@@ -380,22 +362,10 @@ th{color:#64748b;background:#f8fafc}
       </div>
 
       <div class="cards">
-        <div class="card">
-          <h3>Total Students</h3>
-          <strong id="totalStudents">0</strong>
-        </div>
-        <div class="card">
-          <h3>Today's Attendance</h3>
-          <strong id="todayAttendance">0</strong>
-        </div>
-        <div class="card">
-          <h3>Meals Recorded Today</h3>
-          <strong id="todayMeals">0</strong>
-        </div>
-        <div class="card">
-          <h3>Announcements</h3>
-          <strong id="totalNotices">0</strong>
-        </div>
+        <div class="card"><h3>Total Students</h3><strong id="totalStudents">0</strong></div>
+        <div class="card"><h3>Today's Attendance</h3><strong id="todayAttendance">0</strong></div>
+        <div class="card"><h3>Meals Recorded Today</h3><strong id="todayMeals">0</strong></div>
+        <div class="card"><h3>Announcements</h3><strong id="totalNotices">0</strong></div>
       </div>
 
       <div class="panel">
@@ -405,10 +375,7 @@ th{color:#64748b;background:#f8fafc}
 
       <div class="panel">
         <h2>📊 Attendance Statistics (Last 7 Days)</h2>
-        <div id="attendanceChart"
-          style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px">
-          Loading...
-        </div>
+        <div id="attendanceChart" style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px">Loading...</div>
       </div>
 
       <div class="panel">
@@ -434,29 +401,16 @@ th{color:#64748b;background:#f8fafc}
     <section id="students" class="page">
       <h1>Student Management</h1>
       <p class="subtitle">View registered student records.</p>
-
       <div class="panel">
         <h2>Student Records</h2>
         <input type="search" id="studentSearch"
           placeholder="Search by name, department or Student ID..."
           oninput="searchStudents()">
-
         <p id="studentCount">Loading students...</p>
-
         <div style="overflow-x:auto;margin-top:12px">
           <table>
-            <thead>
-              <tr>
-                <th>Student ID</th>
-                <th>Full Name</th>
-                <th>Department</th>
-                <th>Year</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="studentTableBody">
-              <tr><td colspan="5">Loading...</td></tr>
-            </tbody>
+            <thead><tr><th>Student ID</th><th>Full Name</th><th>Department</th><th>Year</th><th>Action</th></tr></thead>
+            <tbody id="studentTableBody"><tr><td colspan="5">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -464,17 +418,13 @@ th{color:#64748b;background:#f8fafc}
       <div class="panel" id="studentDetailsPanel" style="display:none">
         <h2>Student Profile</h2>
         <div id="studentDetails"></div>
-
         <h3 style="margin-top:18px">Attendance History</h3>
         <div style="overflow-x:auto">
           <table>
-            <thead>
-              <tr><th>Date</th><th>Status</th></tr>
-            </thead>
+            <thead><tr><th>Date</th><th>Status</th></tr></thead>
             <tbody id="studentAttendanceHistory"></tbody>
           </table>
         </div>
-
         <button class="secondary" onclick="closeStudentDetails()">Close</button>
       </div>
     </section>
@@ -483,33 +433,16 @@ th{color:#64748b;background:#f8fafc}
     <section id="registrations" class="page">
       <h1>Pending Registrations</h1>
       <p class="subtitle">Review and approve new student registration requests.</p>
-
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <h2>New Student Requests</h2>
-          <button class="primary" onclick="loadPendingRegistrations()">
-            Refresh Requests
-          </button>
+          <button class="primary" onclick="loadPendingRegistrations()">Refresh Requests</button>
         </div>
-
         <p id="registrationMessage" role="status" style="margin:12px 0"></p>
-
         <div style="overflow-x:auto">
           <table>
-            <thead>
-              <tr>
-                <th>Full Name</th>
-                <th>Email</th>
-                <th>Department</th>
-                <th>Year</th>
-                <th>Phone</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="registrationTableBody">
-              <tr><td colspan="7">Loading requests...</td></tr>
-            </tbody>
+            <thead><tr><th>Full Name</th><th>Email</th><th>Department</th><th>Year</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="registrationTableBody"><tr><td colspan="7">Loading requests...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -519,14 +452,11 @@ th{color:#64748b;background:#f8fafc}
     <section id="attendance" class="page">
       <h1>Student Attendance</h1>
       <p class="subtitle">Scan a student's ID card QR code to record attendance.</p>
-
       <div class="panel">
         <h2>QR Attendance Scanner</h2>
         <p>Ask the student to show their OSU Student ID QR code.</p>
         <div id="attendanceReader"></div>
-
-        <button class="primary" id="startScannerButton"
-          onclick="startQrScanner()">Start QR Scanner</button>
+        <button class="primary" id="startScannerButton" onclick="startQrScanner()">Start QR Scanner</button>
         <button class="secondary" onclick="stopQrScanner()">Stop Scanner</button>
         <p id="attendanceMessage" role="status" style="margin-top:14px"></p>
       </div>
@@ -536,15 +466,11 @@ th{color:#64748b;background:#f8fafc}
     <section id="meals" class="page">
       <h1>Meals Management</h1>
       <p class="subtitle">Register and manage student meals.</p>
-
       <div class="panel">
         <h2>🍽️ Record Student Meal</h2>
         <form id="mealForm">
           <label for="mealStudent">Select Student</label>
-          <select id="mealStudent" required>
-            <option value="">Loading students...</option>
-          </select>
-
+          <select id="mealStudent" required><option value="">Loading students...</option></select>
           <label for="mealType">Meal Type</label>
           <select id="mealType" required>
             <option value="">Choose meal</option>
@@ -552,7 +478,6 @@ th{color:#64748b;background:#f8fafc}
             <option value="Lunch">Lunch - Laaqana</option>
             <option value="Dinner">Dinner - Irbaata</option>
           </select>
-
           <button type="submit" class="primary">Save Meal Record</button>
         </form>
         <p id="mealMessage" role="status"></p>
@@ -571,12 +496,8 @@ th{color:#64748b;background:#f8fafc}
         <h2>Recent Meal Records</h2>
         <div style="overflow-x:auto">
           <table>
-            <thead>
-              <tr><th>Student Name</th><th>Meal Type</th><th>Date</th></tr>
-            </thead>
-            <tbody id="mealTableBody">
-              <tr><td colspan="3">Loading...</td></tr>
-            </tbody>
+            <thead><tr><th>Student Name</th><th>Meal Type</th><th>Date</th></tr></thead>
+            <tbody id="mealTableBody"><tr><td colspan="3">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -586,26 +507,19 @@ th{color:#64748b;background:#f8fafc}
     <section id="notices" class="page">
       <h1>Announcements</h1>
       <p class="subtitle">Announcement management.</p>
-
       <div class="panel">
         <h2>Create Announcement</h2>
         <form id="announcementForm">
           <label for="announcementTitle">Title</label>
           <input id="announcementTitle" required placeholder="Announcement title">
-
           <label for="announcementMessage">Message</label>
           <input id="announcementMessage" required placeholder="Write announcement">
-
           <label for="announcementAudience">Target Audience</label>
-          <select id="announcementAudience">
-            <option value="All Students">All Students</option>
-          </select>
-
+          <select id="announcementAudience"><option value="All Students">All Students</option></select>
           <button class="primary" type="submit">Publish Announcement</button>
         </form>
         <p id="announcementStatus" role="status"></p>
       </div>
-
       <div class="panel">
         <h2>Published Announcements</h2>
         <div id="announcementList">Loading announcements...</div>
@@ -615,115 +529,82 @@ th{color:#64748b;background:#f8fafc}
     <!-- STUDENT ID CARDS -->
     <section id="idcards" class="page">
       <h1>Student ID Cards</h1>
-      <p class="subtitle">
-        Generate horizontal university student ID cards - Front and Back.
-      </p>
+      <p class="subtitle">Generate horizontal student ID cards - Front and Back.</p>
 
       <div class="panel">
         <label for="idCardStudent">Select Student</label>
-        <select id="idCardStudent">
-          <option value="">Choose student</option>
-        </select>
-
-        <button class="primary" onclick="generateStudentCard()">
-          Generate Student ID Card
-        </button>
+        <select id="idCardStudent"><option value="">Choose student</option></select>
+        <button class="primary" onclick="generateStudentCard()">Generate Student ID Card</button>
 
         <div id="studentIdCard" style="display:none">
-
           <div class="id-card-area" id="idCardPrintArea">
 
             <!-- FRONT SIDE -->
             <div class="id-card">
               <div class="id-card-header">
-                <div>
-                  <h2>OSU NEKEMTE</h2>
-                  <small>OROMIA STATE UNIVERSITY</small>
+                <div class="id-card-brand">
+                  <img src="assets/osu-campus-logo.jpg" alt="OSU Campus Logo">
+                  <div>
+                    <h2>OSU NEKEMTE</h2>
+                    <small>OROMIA STATE UNIVERSITY</small>
+                  </div>
                 </div>
                 <strong style="font-size:11px">STUDENT ID</strong>
               </div>
 
               <div class="id-card-front-content">
-                <img
-                  id="cardStudentPhoto"
-                  class="id-card-photo"
-                  alt="Student photo"
-                  src=""
-                >
-
+                <img id="cardStudentPhoto" class="id-card-photo" alt="Student photo" src="">
                 <div class="id-card-info">
                   <div class="student-name" id="cardStudentName"></div>
-
                   <p><b>Student ID:</b></p>
                   <p id="cardStudentCode"></p>
-
                   <p><b>Department:</b></p>
                   <p id="cardStudentDepartment"></p>
-
                   <p><b>Year Level:</b></p>
                   <p id="cardStudentYear"></p>
                 </div>
-
                 <div class="id-card-qr">
                   <div id="studentQRCode"></div>
                   <small>SCAN FOR ID</small>
                 </div>
               </div>
 
-              <div class="id-card-footer">
-                OFFICIAL STUDENT IDENTIFICATION CARD
-              </div>
+              <div class="id-card-footer">STUDENT IDENTIFICATION CARD</div>
             </div>
 
             <!-- BACK SIDE -->
             <div class="id-card id-card-back">
-              <h2>OROMIA STATE UNIVERSITY</h2>
-              <p class="campus-name">NEKEMTE CAMPUS</p>
+              <div class="back-brand">
+                <img src="assets/osu-campus-logo.jpg" alt="OSU Campus Logo">
+                <div>
+                  <h2>OROMIA STATE UNIVERSITY</h2>
+                  <p class="campus-name">NEKEMTE CAMPUS</p>
+                </div>
+              </div>
 
               <div class="card-rule"></div>
-
               <p class="back-text">
-                This card is the property of Oromia State University,
-                Nekemte Campus. It is issued for official student
-                identification. If found, please return it to the
-                University Administration.
+                This card is intended to identify the student named on the front.
+                If found, please return it to the University Administration.
               </p>
 
               <div class="back-fields">
-                <div class="back-field">
-                  Date of Issue
-                  <span class="back-line" id="cardIssueDate"></span>
-                </div>
-
-                <div class="back-field">
-                  Date of Expiry
-                  <span class="back-line"></span>
-                </div>
+                <div class="back-field">Date of Issue<span class="back-line" id="cardIssueDate"></span></div>
+                <div class="back-field">Date of Expiry<span class="back-line"></span></div>
               </div>
 
               <div class="back-bottom">
-                <div class="seal-area">
-                  UNIVERSITY<br>SEAL
-                </div>
-
-                <div class="signature-area">
-                  <span></span>
-                  Authorized Signature
-                </div>
+                <div class="seal-area">OFFICIAL SEAL</div>
+                <div class="signature-area"><span></span>Authorized Signature</div>
               </div>
             </div>
-
           </div>
 
           <div class="id-card-actions">
-            <button class="primary print-button" onclick="printStudentCard()">
-              🖨️ Print / Save as PDF
-            </button>
+            <button class="primary print-button" onclick="printStudentCard()">🖨️ Print / Save as PDF</button>
           </div>
-
           <p style="font-size:12px;color:#64748b;margin-top:10px">
-            To save PDF, choose "Save as PDF" in the print window.
-            Front and back are arranged on separate pages.
+            To save PDF, choose "Save as PDF" in the print window. Front and back are arranged on separate pages.
           </p>
         </div>
       </div>
@@ -751,9 +632,7 @@ th{color:#64748b;background:#f8fafc}
     <section id="settings" class="page">
       <h1>System Settings</h1>
       <p class="subtitle">Administration settings.</p>
-      <div class="panel">
-        <button class="secondary" onclick="adminLogout()">Sign Out</button>
-      </div>
+      <div class="panel"><button class="secondary" onclick="adminLogout()">Sign Out</button></div>
     </section>
 
   </main>
@@ -761,7 +640,7 @@ th{color:#64748b;background:#f8fafc}
 
 <script>
 
-/* SUPABASE CONFIGURATION */
+  /* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL =
   "https://lolsexqgqeimijvcctpy.supabase.co";
@@ -881,12 +760,15 @@ async function showDashboard() {
     loadMealStudents(),
     loadPendingRegistrations(),
     loadOverviewStats(),
-    loadRecentActivities(),
     loadAttendanceChart(),
     loadAnnouncements()
   ]);
 
-  await loadMeals();
+  await Promise.allSettled([
+    loadMeals(),
+    loadRecentActivities()
+  ]);
+
   startOverviewRealtime();
 }
 
@@ -1493,7 +1375,7 @@ function generateStudentCard() {
   document.getElementById("cardIssueDate").textContent =
     new Date().toLocaleDateString();
 
-  // Generate QR
+  // Generate QR using Student ID only
   const qrBox = document.getElementById("studentQRCode");
   qrBox.innerHTML = "";
 
@@ -1741,6 +1623,8 @@ function showPage(id,button) {
 }
 
 
+/* CLOSE MENU WHEN CLICKING OUTSIDE */
+
 document.addEventListener("click",e=>{
   const side = document.getElementById("adminSidebar");
   const btn = document.getElementById("dashboardMenuButton");
@@ -1774,6 +1658,7 @@ function startOverviewRealtime() {
       async()=>{
         await loadStudents();
         await loadMealStudents();
+        await loadRecentActivities();
       }
     )
 
