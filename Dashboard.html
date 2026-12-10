@@ -12,61 +12,255 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f8fafc;color:#243447}
-.top-header{background:#fff;color:#102a43;border-bottom:1px solid #e5e7eb;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:1000}
+
+body{
+  font-family:Arial,sans-serif;
+  background:#f8fafc;
+  color:#243447;
+}
+
+.top-header{
+  background:#fff;
+  color:#102a43;
+  border-bottom:1px solid #e5e7eb;
+  padding:16px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:1000;
+}
+
 .top-header h2{font-size:19px}
 .top-header span{font-size:12px;color:#64748b}
-.menu-dots{width:45px;height:45px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;color:#102a43;font-size:30px;cursor:pointer}
-.container{display:none;min-height:calc(100vh - 65px)}
-.sidebar{display:none;position:fixed;top:76px;right:12px;width:270px;max-height:80vh;overflow-y:auto;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 30px #0002;z-index:999;padding:14px}
+
+.menu-dots{
+  width:45px;
+  height:45px;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  background:#f8fafc;
+  color:#102a43;
+  font-size:30px;
+  cursor:pointer;
+}
+
+.container{
+  display:none;
+  min-height:calc(100vh - 65px);
+}
+
+.sidebar{
+  display:none;
+  position:fixed;
+  top:76px;
+  right:12px;
+  width:270px;
+  max-height:80vh;
+  overflow-y:auto;
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  box-shadow:0 8px 30px #0002;
+  z-index:999;
+  padding:14px;
+}
+
 .sidebar.open{display:block}
-.sidebar h3{color:#94a3b8;font-size:11px;letter-spacing:1px;margin:15px 10px 10px}
-.sidebar button{display:block;width:100%;border:0;border-radius:9px;background:transparent;color:#334155;text-align:left;padding:13px 12px;margin-bottom:5px;font-size:14px;font-weight:600;cursor:pointer}
-.sidebar button:hover,.sidebar button.active{background:#087f67;color:#fff}
-main{width:100%;padding:25px;min-width:0}
+
+.sidebar h3{
+  color:#94a3b8;
+  font-size:11px;
+  letter-spacing:1px;
+  margin:15px 10px 10px;
+}
+
+.sidebar button{
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#334155;
+  text-align:left;
+  padding:13px 12px;
+  margin-bottom:5px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.sidebar button:hover,
+.sidebar button.active{
+  background:#087f67;
+  color:#fff;
+}
+
+main{
+  width:100%;
+  padding:25px;
+  min-width:0;
+}
+
 .page{display:none}
 .page.active{display:block}
-.page h1{font-size:24px;margin-bottom:8px;color:#102a43}
-.subtitle{color:#718096;margin-bottom:22px;font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
-.card,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 3px 12px #0000000d}
-.card h3{color:#64748b;font-size:13px;margin-bottom:14px}
-.card strong{color:#087f67;font-size:30px}
+
+.page h1{
+  font-size:24px;
+  margin-bottom:8px;
+  color:#102a43;
+}
+
+.subtitle{
+  color:#718096;
+  margin-bottom:22px;
+  font-size:14px;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;
+  margin-top:20px;
+}
+
+.card,.panel{
+  background:#fff;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 3px 12px #0000000d;
+}
+
+.card h3{
+  color:#64748b;
+  font-size:13px;
+  margin-bottom:14px;
+}
+
+.card strong{
+  color:#087f67;
+  font-size:30px;
+}
+
 .panel{margin-top:20px}
 .panel h2{font-size:17px;margin-bottom:12px}
-button.primary{background:#087f67;color:#fff;border:0;border-radius:8px;padding:11px 16px;cursor:pointer}
-button.secondary{background:#eef2f7;color:#243447;border:1px solid #d8e0e8;border-radius:8px;padding:10px 14px;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}
-input,select{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #d8e0e8;border-radius:8px;background:#fff}
-label{font-size:13px;font-weight:600;color:#475569}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{padding:11px;text-align:left;border-bottom:1px solid #e5e7eb;font-size:13px}
-th{color:#64748b;background:#f8fafc}
-.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.quick-actions button{background:#f0fdf9;color:#087f67;border:1px solid #cceee3;border-radius:10px;padding:16px 10px;font-size:13px;font-weight:600;cursor:pointer;min-height:60px}
-.quick-actions button:hover{background:#087f67;color:#fff}
-#loginPanel{max-width:420px;margin:50px auto;background:#fff;padding:25px;border-radius:14px;box-shadow:0 4px 20px #00000014}
-#loginPanel h2{margin-bottom:10px;color:#102a43}
-#loginPanel p{color:#718096;margin-bottom:20px}
-#attendanceReader{max-width:500px;margin-top:15px}
 
-@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){
- main{padding:15px}
- .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .card{padding:14px}
- .card strong{font-size:25px}
- .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sidebar{width:min(300px,calc(100vw - 24px))}
+button.primary{
+  background:#087f67;
+  color:#fff;
+  border:0;
+  border-radius:8px;
+  padding:11px 16px;
+  cursor:pointer;
+}
+
+button.secondary{
+  background:#eef2f7;
+  color:#243447;
+  border:1px solid #d8e0e8;
+  border-radius:8px;
+  padding:10px 14px;
+  cursor:pointer;
+}
+
+button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin:8px 0 15px;
+  border:1px solid #d8e0e8;
+  border-radius:8px;
+  background:#fff;
+}
+
+label{
+  font-size:13px;
+  font-weight:600;
+  color:#475569;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:550px;
+}
+
+th,td{
+  padding:11px;
+  text-align:left;
+  border-bottom:1px solid #e5e7eb;
+  font-size:13px;
+}
+
+th{
+  color:#64748b;
+  background:#f8fafc;
+}
+
+.quick-actions{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:16px;
+}
+
+.quick-actions button{
+  background:#f0fdf9;
+  color:#087f67;
+  border:1px solid #cceee3;
+  border-radius:10px;
+  padding:16px 10px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  min-height:60px;
+}
+
+.quick-actions button:hover{
+  background:#087f67;
+  color:#fff;
+}
+
+#loginPanel{
+  max-width:420px;
+  margin:50px auto;
+  background:#fff;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 4px 20px #00000014;
+}
+
+#loginPanel h2{
+  margin-bottom:10px;
+  color:#102a43;
+}
+
+#loginPanel p{
+  color:#718096;
+  margin-bottom:20px;
+}
+
+#attendanceReader{
+  max-width:500px;
+  margin-top:15px;
 }
 
 /* HORIZONTAL STUDENT ID CARD */
+
 .id-card-area{
   display:none;
   margin-top:22px;
   gap:18px;
   flex-wrap:wrap;
 }
+
 .id-card{
   width:430px;
   height:271px;
@@ -79,6 +273,7 @@ th{color:#64748b;background:#f8fafc}
   box-shadow:0 4px 15px #00000018;
   font-family:Arial,sans-serif;
 }
+
 .id-card-header{
   height:48px;
   background:#102a43;
@@ -88,11 +283,13 @@ th{color:#64748b;background:#f8fafc}
   justify-content:space-between;
   padding:7px 13px;
 }
+
 .id-card-brand{
   display:flex;
   align-items:center;
   gap:9px;
 }
+
 .id-card-brand img{
   width:35px;
   height:35px;
@@ -101,14 +298,24 @@ th{color:#64748b;background:#f8fafc}
   border-radius:5px;
   padding:2px;
 }
-.id-card-header h2{font-size:17px;letter-spacing:1px}
-.id-card-header small{font-size:9px;color:#dbeafe}
+
+.id-card-header h2{
+  font-size:17px;
+  letter-spacing:1px;
+}
+
+.id-card-header small{
+  font-size:9px;
+  color:#dbeafe;
+}
+
 .id-card-front-content{
   display:flex;
   gap:12px;
   padding:13px;
   align-items:center;
 }
+
 .id-card-photo{
   width:92px;
   height:112px;
@@ -118,24 +325,33 @@ th{color:#64748b;background:#f8fafc}
   background:#f1f5f9;
   flex-shrink:0;
 }
-.id-card-info{flex:1;min-width:0}
+
+.id-card-info{
+  flex:1;
+  min-width:0;
+}
+
 .id-card-info .student-name{
   font-size:16px;
   font-weight:bold;
   margin-bottom:10px;
   overflow-wrap:anywhere;
 }
+
 .id-card-info p{
   font-size:10px;
   margin:6px 0;
   color:#334155;
 }
+
 .id-card-info b{color:#102a43}
+
 .id-card-qr{
   width:100px;
   text-align:center;
   flex-shrink:0;
 }
+
 .id-card-qr > div{
   width:96px;
   height:96px;
@@ -144,12 +360,14 @@ th{color:#64748b;background:#f8fafc}
   align-items:center;
   justify-content:center;
 }
+
 .id-card-qr small{
   display:block;
   font-size:9px;
   margin-top:5px;
   font-weight:bold;
 }
+
 .id-card-footer{
   position:absolute;
   bottom:0;
@@ -166,17 +384,20 @@ th{color:#64748b;background:#f8fafc}
 }
 
 /* BACK SIDE */
+
 .id-card-back{
   padding:12px 14px;
   background:linear-gradient(135deg,#fff,#f1f5f9);
 }
-.back-brand{
+
+.id-card-back-brand{
   display:flex;
   align-items:center;
   justify-content:center;
   gap:9px;
 }
-.back-brand img{
+
+.id-card-back-brand img{
   width:35px;
   height:35px;
   object-fit:contain;
@@ -184,12 +405,14 @@ th{color:#64748b;background:#f8fafc}
   border-radius:5px;
   padding:2px;
 }
+
 .id-card-back h2{
   text-align:center;
   font-size:14px;
   color:#102a43;
   margin-bottom:4px;
 }
+
 .id-card-back .campus-name{
   text-align:center;
   font-size:10px;
@@ -197,11 +420,13 @@ th{color:#64748b;background:#f8fafc}
   color:#087f67;
   margin-bottom:8px;
 }
+
 .id-card-back .card-rule{
   height:2px;
   background:#087f67;
   margin:7px 0 10px;
 }
+
 .id-card-back .back-text{
   font-size:10px;
   line-height:1.5;
@@ -209,28 +434,33 @@ th{color:#64748b;background:#f8fafc}
   text-align:center;
   margin-bottom:8px;
 }
+
 .back-fields{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px 15px;
   margin-top:8px;
 }
+
 .back-field{
   font-size:9px;
   color:#334155;
 }
+
 .back-line{
   display:block;
   border-bottom:1px solid #475569;
   height:17px;
   margin-top:3px;
 }
+
 .back-bottom{
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
   margin-top:10px;
 }
+
 .seal-area{
   width:85px;
   height:42px;
@@ -242,18 +472,21 @@ th{color:#64748b;background:#f8fafc}
   color:#64748b;
   font-size:8px;
 }
+
 .signature-area{
   width:150px;
   text-align:center;
   font-size:9px;
   color:#334155;
 }
+
 .signature-area span{
   display:block;
   border-bottom:1px solid #475569;
   height:22px;
   margin-bottom:4px;
 }
+
 .id-card-actions{
   display:flex;
   gap:10px;
@@ -262,10 +495,20 @@ th{color:#64748b;background:#f8fafc}
 }
 
 /* PRINT */
-@page{size:100mm 70mm;margin:7mm}
+
+@page{
+  size:100mm 70mm;
+  margin:7mm;
+}
+
 @media print{
   body *{visibility:hidden!important}
-  #studentIdCard,#studentIdCard *{visibility:visible!important}
+
+  #studentIdCard,
+  #studentIdCard *{
+    visibility:visible!important;
+  }
+
   #studentIdCard{
     display:block!important;
     position:absolute!important;
@@ -277,7 +520,12 @@ th{color:#64748b;background:#f8fafc}
     border:0!important;
     background:white!important;
   }
-  .id-card-area{display:block!important;margin:0!important}
+
+  .id-card-area{
+    display:block!important;
+    margin:0!important;
+  }
+
   .id-card{
     display:block!important;
     width:85.6mm!important;
@@ -291,11 +539,45 @@ th{color:#64748b;background:#f8fafc}
     -webkit-print-color-adjust:exact!important;
     print-color-adjust:exact!important;
   }
+
   .id-card:last-child{
     page-break-after:auto;
     break-after:auto;
   }
-  .id-card-actions{display:none!important}
+
+  .id-card-actions{
+    display:none!important;
+  }
+}
+
+@media(max-width:850px){
+  .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  main{padding:15px}
+
+  .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .card{padding:14px}
+  .card strong{font-size:25px}
+
+  .quick-actions{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .sidebar{
+    width:min(300px,calc(100vw - 24px));
+  }
+
+  .id-card{
+    max-width:100%;
+  }
 }
 </style>
 </head>
@@ -307,36 +589,56 @@ th{color:#64748b;background:#f8fafc}
     <h2>OSU NEKEMTE</h2>
     <span>University Administration System</span>
   </div>
-  <button class="menu-dots" id="dashboardMenuButton"
-    onclick="toggleAdminMenu()" style="display:none"
+
+  <button class="menu-dots"
+    id="dashboardMenuButton"
+    onclick="toggleAdminMenu()"
+    style="display:none"
     aria-label="Open menu">⋮</button>
 </header>
 
 <!-- ADMIN LOGIN -->
+
 <section id="loginPanel">
   <h2>OSU Admin Login</h2>
   <p>Sign in with your administrator account.</p>
 
   <form id="adminLoginForm">
     <label for="adminEmail">Email Address</label>
-    <input type="email" id="adminEmail"
-      placeholder="Admin email" required autocomplete="username">
+    <input type="email"
+      id="adminEmail"
+      placeholder="Admin email"
+      required
+      autocomplete="username">
 
     <label for="adminPassword">Password</label>
-    <input type="password" id="adminPassword"
-      placeholder="Enter password" required autocomplete="current-password">
+    <input type="password"
+      id="adminPassword"
+      placeholder="Enter password"
+      required
+      autocomplete="current-password">
 
-    <button class="primary" type="submit" style="width:100%">Login</button>
+    <button class="primary"
+      type="submit"
+      style="width:100%">Login</button>
   </form>
-  <p id="loginMessage" role="status" style="margin-top:15px"></p>
+
+  <p id="loginMessage"
+    role="status"
+    style="margin-top:15px"></p>
 </section>
 
 <!-- ADMIN DASHBOARD -->
+
 <div class="container" id="dashboardContainer">
 
   <aside class="sidebar" id="adminSidebar">
-    <button class="active" onclick="showPage('overview',this)">🏠 Overview / Home</button>
+
+    <button class="active"
+      onclick="showPage('overview',this)">🏠 Overview / Home</button>
+
     <h3>MANAGEMENT MENU</h3>
+
     <button onclick="showPage('students',this)">👨‍🎓 Students</button>
     <button onclick="showPage('registrations',this)">📝 Pending Registrations</button>
     <button onclick="showPage('attendance',this)">📋 Attendance & QR</button>
@@ -348,24 +650,48 @@ th{color:#64748b;background:#f8fafc}
     <button onclick="showPage('transcripts',this)">📄 Transcripts</button>
     <button onclick="showPage('settings',this)">⚙️ Settings</button>
     <button onclick="adminLogout()">↪ Sign Out</button>
+
   </aside>
 
   <main>
 
     <!-- OVERVIEW -->
+
     <section id="overview" class="page active">
+
       <h1>Dashboard Overview</h1>
-      <p class="subtitle">Welcome to OSU Nekemte Administration System.</p>
+      <p class="subtitle">
+        Welcome to OSU Nekemte Administration System.
+      </p>
 
       <div style="display:flex;justify-content:flex-end;margin-bottom:15px">
-        <button class="primary" onclick="refreshOverview()">🔄 Refresh Overview</button>
+        <button class="primary" onclick="refreshOverview()">
+          🔄 Refresh Overview
+        </button>
       </div>
 
       <div class="cards">
-        <div class="card"><h3>Total Students</h3><strong id="totalStudents">0</strong></div>
-        <div class="card"><h3>Today's Attendance</h3><strong id="todayAttendance">0</strong></div>
-        <div class="card"><h3>Meals Recorded Today</h3><strong id="todayMeals">0</strong></div>
-        <div class="card"><h3>Announcements</h3><strong id="totalNotices">0</strong></div>
+
+        <div class="card">
+          <h3>Total Students</h3>
+          <strong id="totalStudents">0</strong>
+        </div>
+
+        <div class="card">
+          <h3>Today's Attendance</h3>
+          <strong id="todayAttendance">0</strong>
+        </div>
+
+        <div class="card">
+          <h3>Meals Recorded Today</h3>
+          <strong id="todayMeals">0</strong>
+        </div>
+
+        <div class="card">
+          <h3>Announcements</h3>
+          <strong id="totalNotices">0</strong>
+        </div>
+
       </div>
 
       <div class="panel">
@@ -375,7 +701,11 @@ th{color:#64748b;background:#f8fafc}
 
       <div class="panel">
         <h2>📊 Attendance Statistics (Last 7 Days)</h2>
-        <div id="attendanceChart" style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px">Loading...</div>
+
+        <div id="attendanceChart"
+          style="display:flex;align-items:flex-end;gap:12px;height:180px;padding:15px 5px">
+          Loading...
+        </div>
       </div>
 
       <div class="panel">
@@ -385,6 +715,7 @@ th{color:#64748b;background:#f8fafc}
 
       <div class="panel">
         <h2>⚡ Quick Actions</h2>
+
         <div class="quick-actions">
           <button onclick="showPage('students')">👨‍🎓 Manage Students</button>
           <button onclick="showPage('registrations')">📝 Pending Registrations</button>
@@ -395,17 +726,21 @@ th{color:#64748b;background:#f8fafc}
           <button onclick="showPage('transcripts')">📄 Transcripts</button>
         </div>
       </div>
+
     </section>
 
-   
     <!-- STUDENTS -->
+
     <section id="students" class="page">
+
       <h1>Student Management</h1>
       <p class="subtitle">View registered student records.</p>
 
       <div class="panel">
         <h2>Student Records</h2>
-        <input type="search" id="studentSearch"
+
+        <input type="search"
+          id="studentSearch"
           placeholder="Search by name, department or Student ID..."
           oninput="searchStudents()">
 
@@ -422,6 +757,7 @@ th{color:#64748b;background:#f8fafc}
                 <th>Action</th>
               </tr>
             </thead>
+
             <tbody id="studentTableBody">
               <tr><td colspan="5">Loading...</td></tr>
             </tbody>
@@ -429,38 +765,57 @@ th{color:#64748b;background:#f8fafc}
         </div>
       </div>
 
-      <div class="panel" id="studentDetailsPanel" style="display:none">
+      <div class="panel"
+        id="studentDetailsPanel"
+        style="display:none">
+
         <h2>Student Profile</h2>
         <div id="studentDetails"></div>
 
         <h3 style="margin-top:18px">Attendance History</h3>
+
         <div style="overflow-x:auto">
           <table>
             <thead>
-              <tr><th>Date</th><th>Status</th></tr>
+              <tr>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
             </thead>
             <tbody id="studentAttendanceHistory"></tbody>
           </table>
         </div>
 
-        <button class="secondary" onclick="closeStudentDetails()">Close</button>
+        <button class="secondary"
+          onclick="closeStudentDetails()">Close</button>
+
       </div>
+
     </section>
 
     <!-- PENDING REGISTRATIONS -->
+
     <section id="registrations" class="page">
+
       <h1>Pending Registrations</h1>
-      <p class="subtitle">Review and approve new student registration requests.</p>
+      <p class="subtitle">
+        Review and approve new student registration requests.
+      </p>
 
       <div class="panel">
+
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <h2>New Student Requests</h2>
-          <button class="primary" onclick="loadPendingRegistrations()">
+
+          <button class="primary"
+            onclick="loadPendingRegistrations()">
             Refresh Requests
           </button>
         </div>
 
-        <p id="registrationMessage" role="status" style="margin:12px 0"></p>
+        <p id="registrationMessage"
+          role="status"
+          style="margin:12px 0"></p>
 
         <div style="overflow-x:auto">
           <table>
@@ -475,39 +830,59 @@ th{color:#64748b;background:#f8fafc}
                 <th>Action</th>
               </tr>
             </thead>
+
             <tbody id="registrationTableBody">
               <tr><td colspan="7">Loading requests...</td></tr>
             </tbody>
           </table>
         </div>
+
       </div>
+
     </section>
 
     <!-- ATTENDANCE -->
+
     <section id="attendance" class="page">
+
       <h1>Student Attendance</h1>
-      <p class="subtitle">Scan a student's ID card QR code to record attendance.</p>
+      <p class="subtitle">
+        Scan a student's ID card QR code to record attendance.
+      </p>
 
       <div class="panel">
         <h2>QR Attendance Scanner</h2>
+
         <p>Ask the student to show their OSU Student ID QR code.</p>
+
         <div id="attendanceReader"></div>
 
-        <button class="primary" id="startScannerButton"
+        <button class="primary"
+          id="startScannerButton"
           onclick="startQrScanner()">Start QR Scanner</button>
-        <button class="secondary" onclick="stopQrScanner()">Stop Scanner</button>
-        <p id="attendanceMessage" role="status" style="margin-top:14px"></p>
+
+        <button class="secondary"
+          onclick="stopQrScanner()">Stop Scanner</button>
+
+        <p id="attendanceMessage"
+          role="status"
+          style="margin-top:14px"></p>
       </div>
+
     </section>
 
     <!-- MEALS -->
+
     <section id="meals" class="page">
+
       <h1>Meals Management</h1>
       <p class="subtitle">Register and manage student meals.</p>
 
       <div class="panel">
         <h2>🍽️ Record Student Meal</h2>
+
         <form id="mealForm">
+
           <label for="mealStudent">Select Student</label>
           <select id="mealStudent" required>
             <option value="">Loading students...</option>
@@ -521,56 +896,93 @@ th{color:#64748b;background:#f8fafc}
             <option value="Dinner">Dinner - Irbaata</option>
           </select>
 
-          <button type="submit" class="primary">Save Meal Record</button>
+          <button type="submit" class="primary">
+            Save Meal Record
+          </button>
+
         </form>
+
         <p id="mealMessage" role="status"></p>
       </div>
 
       <div class="panel">
         <h2>Today's Meals</h2>
+
         <div class="quick-actions">
-          <div class="card"><h3>Breakfast</h3><strong id="breakfastCount">0</strong></div>
-          <div class="card"><h3>Lunch</h3><strong id="lunchCount">0</strong></div>
-          <div class="card"><h3>Dinner</h3><strong id="dinnerCount">0</strong></div>
+
+          <div class="card">
+            <h3>Breakfast</h3>
+            <strong id="breakfastCount">0</strong>
+          </div>
+
+          <div class="card">
+            <h3>Lunch</h3>
+            <strong id="lunchCount">0</strong>
+          </div>
+
+          <div class="card">
+            <h3>Dinner</h3>
+            <strong id="dinnerCount">0</strong>
+          </div>
+
         </div>
       </div>
 
       <div class="panel">
         <h2>Recent Meal Records</h2>
+
         <div style="overflow-x:auto">
           <table>
             <thead>
-              <tr><th>Student Name</th><th>Meal Type</th><th>Date</th></tr>
+              <tr>
+                <th>Student Name</th>
+                <th>Meal Type</th>
+                <th>Date</th>
+              </tr>
             </thead>
+
             <tbody id="mealTableBody">
               <tr><td colspan="3">Loading...</td></tr>
             </tbody>
           </table>
         </div>
       </div>
+
     </section>
 
     <!-- ANNOUNCEMENTS -->
+
     <section id="notices" class="page">
+
       <h1>Announcements</h1>
       <p class="subtitle">Announcement management.</p>
 
       <div class="panel">
         <h2>Create Announcement</h2>
+
         <form id="announcementForm">
+
           <label for="announcementTitle">Title</label>
-          <input id="announcementTitle" required placeholder="Announcement title">
+          <input id="announcementTitle"
+            required
+            placeholder="Announcement title">
 
           <label for="announcementMessage">Message</label>
-          <input id="announcementMessage" required placeholder="Write announcement">
+          <input id="announcementMessage"
+            required
+            placeholder="Write announcement">
 
           <label for="announcementAudience">Target Audience</label>
           <select id="announcementAudience">
             <option value="All Students">All Students</option>
           </select>
 
-          <button class="primary" type="submit">Publish Announcement</button>
+          <button class="primary" type="submit">
+            Publish Announcement
+          </button>
+
         </form>
+
         <p id="announcementStatus" role="status"></p>
       </div>
 
@@ -578,44 +990,60 @@ th{color:#64748b;background:#f8fafc}
         <h2>Published Announcements</h2>
         <div id="announcementList">Loading announcements...</div>
       </div>
+
     </section>
 
     <!-- STUDENT ID CARDS -->
+
     <section id="idcards" class="page">
+
       <h1>Student ID Cards</h1>
       <p class="subtitle">
         Generate horizontal student ID cards - Front and Back.
       </p>
 
       <div class="panel">
+
         <label for="idCardStudent">Select Student</label>
+
         <select id="idCardStudent">
           <option value="">Choose student</option>
         </select>
 
-        <button class="primary" onclick="generateStudentCard()">
+        <button class="primary"
+          onclick="generateStudentCard()">
           Generate Student ID Card
         </button>
 
         <div id="studentIdCard" style="display:none">
+
           <div class="id-card-area" id="idCardPrintArea">
 
             <!-- FRONT SIDE -->
+
             <div class="id-card">
+
               <div class="id-card-header">
+
                 <div class="id-card-brand">
+
                   <img src="osu-campus-logo.jpg"
-                       alt="OSU Nekemte Campus Logo"
-                       onerror="this.style.display='none'">
+                    alt="OSU Nekemte Campus Logo"
+                    onerror="this.style.display='none'">
+
                   <div>
                     <h2>OSU NEKEMTE</h2>
                     <small>OROMIA STATE UNIVERSITY</small>
                   </div>
+
                 </div>
+
                 <strong style="font-size:11px">STUDENT ID</strong>
+
               </div>
 
               <div class="id-card-front-content">
+
                 <img
                   id="cardStudentPhoto"
                   class="id-card-photo"
@@ -624,7 +1052,9 @@ th{color:#64748b;background:#f8fafc}
                 >
 
                 <div class="id-card-info">
-                  <div class="student-name" id="cardStudentName"></div>
+
+                  <div class="student-name"
+                    id="cardStudentName"></div>
 
                   <p><b>Student ID:</b></p>
                   <p id="cardStudentCode"></p>
@@ -634,29 +1064,37 @@ th{color:#64748b;background:#f8fafc}
 
                   <p><b>Year Level:</b></p>
                   <p id="cardStudentYear"></p>
+
                 </div>
 
                 <div class="id-card-qr">
                   <div id="studentQRCode"></div>
                   <small>SCAN FOR ID</small>
                 </div>
+
               </div>
 
               <div class="id-card-footer">
                 STUDENT IDENTIFICATION CARD
               </div>
+
             </div>
 
             <!-- BACK SIDE -->
+
             <div class="id-card id-card-back">
+
               <div class="id-card-back-brand">
+
                 <img src="osu-campus-logo.jpg"
-                     alt="OSU Nekemte Campus Logo"
-                     onerror="this.style.display='none'">
+                  alt="OSU Nekemte Campus Logo"
+                  onerror="this.style.display='none'">
+
                 <div>
                   <h2>OROMIA STATE UNIVERSITY</h2>
                   <p class="campus-name">NEKEMTE CAMPUS</p>
                 </div>
+
               </div>
 
               <div class="card-rule"></div>
@@ -667,6 +1105,7 @@ th{color:#64748b;background:#f8fafc}
               </p>
 
               <div class="back-fields">
+
                 <div class="back-field">
                   Date of Issue
                   <span class="back-line" id="cardIssueDate"></span>
@@ -676,13 +1115,16 @@ th{color:#64748b;background:#f8fafc}
                   Date of Expiry
                   <span class="back-line"></span>
                 </div>
+
               </div>
 
               <div class="back-bottom">
+
                 <div>
                   <div class="seal-area"></div>
+
                   <small style="display:block;text-align:center;margin-top:3px">
-                    OFFICIAL SEAL
+                    SEAL AREA
                   </small>
                 </div>
 
@@ -690,26 +1132,35 @@ th{color:#64748b;background:#f8fafc}
                   <span></span>
                   Authorized Signature
                 </div>
+
               </div>
+
             </div>
 
           </div>
 
           <div class="id-card-actions">
-            <button class="primary print-button" onclick="printStudentCard()">
+
+            <button class="primary print-button"
+              onclick="printStudentCard()">
               🖨️ Print / Save as PDF
             </button>
+
           </div>
 
           <p style="font-size:12px;color:#64748b;margin-top:10px">
             To save PDF, choose "Save as PDF" in the print window.
             Front and back are arranged on separate pages.
           </p>
+
         </div>
+
       </div>
+
     </section>
 
     <!-- OTHER PAGES -->
+
     <section id="courses" class="page">
       <h1>Course Registration</h1>
       <p class="subtitle">Course registration management.</p>
@@ -731,8 +1182,11 @@ th{color:#64748b;background:#f8fafc}
     <section id="settings" class="page">
       <h1>System Settings</h1>
       <p class="subtitle">Administration settings.</p>
+
       <div class="panel">
-        <button class="secondary" onclick="adminLogout()">Sign Out</button>
+        <button class="secondary" onclick="adminLogout()">
+          Sign Out
+        </button>
       </div>
     </section>
 
@@ -741,7 +1195,7 @@ th{color:#64748b;background:#f8fafc}
 
 <script>
 
-  /* SUPABASE CONFIGURATION */
+/* SUPABASE CONFIGURATION */
 
 const SUPABASE_URL =
   "https://lolsexqgqeimijvcctpy.supabase.co";
@@ -776,13 +1230,16 @@ function localDateKey(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth()+1).padStart(2,"0");
   const d = String(date.getDate()).padStart(2,"0");
+
   return `${y}-${m}-${d}`;
 }
 
 
 /* ADMIN LOGIN */
 
-document.getElementById("adminLoginForm").addEventListener("submit", async e => {
+document.getElementById("adminLoginForm")
+.addEventListener("submit", async e => {
+
   e.preventDefault();
 
   const message = document.getElementById("loginMessage");
@@ -793,6 +1250,7 @@ document.getElementById("adminLoginForm").addEventListener("submit", async e => 
   message.textContent = "Connecting to Supabase...";
 
   try {
+
     const { error } = await supabaseClient.auth.signInWithPassword({
       email,
       password
@@ -815,17 +1273,23 @@ document.getElementById("adminLoginForm").addEventListener("submit", async e => 
     await showDashboard();
 
   } catch (err) {
+
     console.error("Admin login:",err);
+
     message.style.color = "red";
     message.textContent = "Login failed: " + err.message;
+
   }
+
 });
 
 
 /* CHECK EXISTING SESSION */
 
 async function checkAdminSession() {
+
   try {
+
     const {data,error} = await supabaseClient.auth.getSession();
 
     if (error) throw error;
@@ -844,12 +1308,14 @@ async function checkAdminSession() {
   } catch(err) {
     console.error("Session check:",err);
   }
+
 }
 
 
 /* SHOW DASHBOARD */
 
 async function showDashboard() {
+
   document.getElementById("loginPanel").style.display = "none";
   document.getElementById("dashboardContainer").style.display = "block";
   document.getElementById("dashboardMenuButton").style.display = "block";
@@ -871,12 +1337,14 @@ async function showDashboard() {
   ]);
 
   startOverviewRealtime();
+
 }
 
 
 /* LOGOUT */
 
 async function adminLogout() {
+
   await stopQrScanner();
 
   if (overviewRealtime) {
@@ -890,16 +1358,19 @@ async function adminLogout() {
   document.getElementById("dashboardMenuButton").style.display = "none";
   document.getElementById("loginPanel").style.display = "block";
   document.getElementById("loginMessage").textContent = "You have signed out.";
+
 }
 
 
 /* STUDENT MANAGEMENT */
 
 async function loadStudents() {
+
   const tbody = document.getElementById("studentTableBody");
 
   if (tbody) {
-    tbody.innerHTML = '<tr><td colspan="5">Loading students...</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="5">Loading students...</td></tr>';
   }
 
   const {data,error} = await supabaseClient
@@ -908,6 +1379,7 @@ async function loadStudents() {
     .order("created_at",{ascending:false});
 
   if (error) {
+
     console.error("Students:",error);
 
     if (tbody) {
@@ -922,20 +1394,26 @@ async function loadStudents() {
 
   renderStudents(allStudents);
 
-  document.getElementById("totalStudents").textContent = allStudents.length;
+  document.getElementById("totalStudents").textContent =
+    allStudents.length;
+
   document.getElementById("studentCount").textContent =
     "Total Students: " + allStudents.length;
 
   populateIdCardSelect();
+
 }
 
 
 function renderStudents(list) {
+
   const tbody = document.getElementById("studentTableBody");
+
   if (!tbody) return;
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="5">No students found.</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="5">No students found.</td></tr>';
     return;
   }
 
@@ -946,16 +1424,19 @@ function renderStudents(list) {
       <td>${escapeHTML(s.department)}</td>
       <td>${escapeHTML(s.year_level)}</td>
       <td>
-        <button class="secondary" onclick="viewStudent(${Number(s.id)})">
+        <button class="secondary"
+          onclick="viewStudent(${Number(s.id)})">
           View
         </button>
       </td>
     </tr>
   `).join("");
+
 }
 
 
 function searchStudents() {
+
   const q = document.getElementById("studentSearch")
     .value.trim().toLowerCase();
 
@@ -972,13 +1453,16 @@ function searchStudents() {
 
   document.getElementById("studentCount").textContent =
     `Search Results: ${filtered.length}`;
+
 }
 
 
 /* VIEW STUDENT */
 
 async function viewStudent(id) {
+
   const s = allStudents.find(x => Number(x.id) === Number(id));
+
   if (!s) return;
 
   document.getElementById("studentDetails").innerHTML = `
@@ -989,7 +1473,9 @@ async function viewStudent(id) {
   `;
 
   const body = document.getElementById("studentAttendanceHistory");
-  body.innerHTML = '<tr><td colspan="2">Loading attendance...</td></tr>';
+
+  body.innerHTML =
+    '<tr><td colspan="2">Loading attendance...</td></tr>';
 
   document.getElementById("studentDetailsPanel").style.display = "block";
 
@@ -1001,22 +1487,29 @@ async function viewStudent(id) {
     .limit(100);
 
   if (error) {
+
     body.innerHTML =
       `<tr><td colspan="2">${escapeHTML(error.message)}</td></tr>`;
+
   } else if (!data?.length) {
+
     body.innerHTML =
       '<tr><td colspan="2">No attendance records found.</td></tr>';
+
   } else {
+
     body.innerHTML = data.map(r => `
       <tr>
         <td>${escapeHTML(r.attendance_date)}</td>
         <td>${escapeHTML(r.status)}</td>
       </tr>
     `).join("");
+
   }
 
   document.getElementById("studentDetailsPanel")
     .scrollIntoView({behavior:"smooth"});
+
 }
 
 
@@ -1028,6 +1521,7 @@ function closeStudentDetails() {
 /* PENDING REGISTRATIONS */
 
 async function loadPendingRegistrations() {
+
   const tbody = document.getElementById("registrationTableBody");
   const message = document.getElementById("registrationMessage");
 
@@ -1055,17 +1549,24 @@ async function loadPendingRegistrations() {
     .order("created_at",{ascending:false});
 
   if (error) {
+
     console.error("Registration requests:",error);
+
     tbody.innerHTML =
       `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
+
     message.textContent = "Could not load registration requests.";
+
     return;
   }
 
   if (!data || data.length === 0) {
+
     tbody.innerHTML =
       '<tr><td colspan="7">No pending registrations found.</td></tr>';
+
     message.textContent = "There are no pending requests.";
+
     return;
   }
 
@@ -1087,12 +1588,14 @@ async function loadPendingRegistrations() {
       </td>
     </tr>
   `).join("");
+
 }
 
 
 /* APPROVE REGISTRATION */
 
 async function approveRegistration(requestId,button) {
+
   const message = document.getElementById("registrationMessage");
 
   if (!confirm("Are you sure you want to approve this student?")) {
@@ -1101,10 +1604,12 @@ async function approveRegistration(requestId,button) {
 
   button.disabled = true;
   button.textContent = "Approving...";
+
   message.style.color = "#087f67";
   message.textContent = "Creating student record...";
 
   try {
+
     const {data,error} = await supabaseClient.rpc(
       "approve_student_registration",
       {p_request_id:requestId}
@@ -1133,18 +1638,24 @@ async function approveRegistration(requestId,button) {
     );
 
   } catch(error) {
+
     console.error("Registration approval error:",error);
+
     message.style.color = "red";
     message.textContent = "Approval failed: " + error.message;
+
     button.disabled = false;
     button.textContent = "Approve";
+
   }
+
 }
 
 
 /* MEAL STUDENT DROPDOWN */
 
 async function loadMealStudents() {
+
   const select = document.getElementById("mealStudent");
 
   const {data,error} = await supabaseClient
@@ -1153,9 +1664,12 @@ async function loadMealStudents() {
     .order("full_name");
 
   if (error) {
+
     console.error("Meal student list:",error);
+
     select.innerHTML =
       `<option value="">${escapeHTML(error.message)}</option>`;
+
     return;
   }
 
@@ -1168,12 +1682,15 @@ async function loadMealStudents() {
         ${escapeHTML(s.full_name)} - ${escapeHTML(s.student_id)}
       </option>
     `).join("");
+
 }
 
 
 /* SAVE MEAL */
 
-document.getElementById("mealForm").addEventListener("submit",async e=>{
+document.getElementById("mealForm")
+.addEventListener("submit",async e=>{
+
   e.preventDefault();
 
   const studentId = document.getElementById("mealStudent").value;
@@ -1185,6 +1702,7 @@ document.getElementById("mealForm").addEventListener("submit",async e=>{
   message.textContent = "Saving meal record...";
 
   try {
+
     const today = localDateKey();
 
     const {data:existing,error:checkError} = await supabaseClient
@@ -1213,21 +1731,27 @@ document.getElementById("mealForm").addEventListener("submit",async e=>{
     if (error) throw error;
 
     message.textContent = "Meal recorded successfully.";
+
     e.target.reset();
 
     await loadMeals();
     await loadOverviewStats();
 
   } catch(err) {
+
     console.error("Meal save:",err);
+
     message.textContent = "Error: " + err.message;
+
   }
+
 });
 
 
 /* LOAD MEALS */
 
 async function loadMeals() {
+
   const tbody = document.getElementById("mealTableBody");
 
   const {data,error} = await supabaseClient
@@ -1237,9 +1761,12 @@ async function loadMeals() {
     .limit(100);
 
   if (error) {
+
     tbody.innerHTML =
       `<tr><td colspan="3">Error: ${escapeHTML(error.message)}</td></tr>`;
+
     console.error("Meals:",error);
+
     return;
   }
 
@@ -1248,9 +1775,12 @@ async function loadMeals() {
   );
 
   if (!data?.length) {
+
     tbody.innerHTML =
       '<tr><td colspan="3">No meal records found.</td></tr>';
+
   } else {
+
     tbody.innerHTML = data.map(m=>`
       <tr>
         <td>${escapeHTML(nameMap[m.student_id]||m.student_id)}</td>
@@ -1258,9 +1788,11 @@ async function loadMeals() {
         <td>${escapeHTML(m.meal_date)}</td>
       </tr>
     `).join("");
+
   }
 
   const today = localDateKey();
+
   const todays = (data||[]).filter(m=>m.meal_date===today);
 
   document.getElementById("breakfastCount").textContent =
@@ -1271,15 +1803,18 @@ async function loadMeals() {
 
   document.getElementById("dinnerCount").textContent =
     todays.filter(m=>m.meal_type==="Dinner").length;
+
 }
 
 
 /* OVERVIEW STATISTICS */
 
 async function loadOverviewStats() {
+
   const today = localDateKey();
 
   const results = await Promise.all([
+
     supabaseClient.from("student_attendance")
       .select("id",{count:"exact",head:true})
       .eq("attendance_date",today),
@@ -1290,6 +1825,7 @@ async function loadOverviewStats() {
 
     supabaseClient.from("announcements")
       .select("id",{count:"exact",head:true})
+
   ]);
 
   const [a,m,n] = results;
@@ -1306,12 +1842,14 @@ async function loadOverviewStats() {
 
   document.getElementById("totalNotices").textContent =
     n.error ? "—" : (n.count??0);
+
 }
 
 
 /* ATTENDANCE CHART */
 
 async function loadAttendanceChart() {
+
   const chart = document.getElementById("attendanceChart");
 
   const {data,error} = await supabaseClient
@@ -1321,13 +1859,16 @@ async function loadAttendanceChart() {
     .limit(500);
 
   if (error) {
+
     chart.textContent = "Chart loading failed: " + error.message;
+
     return;
   }
 
   const days = [];
 
   for(let i=6;i>=0;i--) {
+
     const d = new Date();
     d.setDate(d.getDate()-i);
 
@@ -1338,25 +1879,32 @@ async function loadAttendanceChart() {
       label:d.toLocaleDateString("en",{weekday:"short"}),
       count:(data||[]).filter(x=>x.attendance_date===key).length
     });
+
   }
 
   const max = Math.max(1,...days.map(x=>x.count));
 
   chart.innerHTML = days.map(d=>`
     <div style="flex:1;text-align:center;min-width:0">
+
       <strong style="font-size:12px">${d.count}</strong>
+
       <div style="height:120px;display:flex;align-items:flex-end">
         <div style="width:100%;height:${Math.max(5,d.count/max*100)}%;background:#087f67;border-radius:6px 6px 0 0"></div>
       </div>
+
       <small style="color:#64748b">${d.label}</small>
+
     </div>
   `).join("");
+
 }
 
 
 /* RECENT ATTENDANCE */
 
 async function loadRecentActivities() {
+
   const box = document.getElementById("recentActivities");
 
   const {data,error} = await supabaseClient
@@ -1366,12 +1914,16 @@ async function loadRecentActivities() {
     .limit(6);
 
   if (error) {
+
     box.textContent = "Could not load attendance: " + error.message;
+
     return;
   }
 
   if (!data?.length) {
+
     box.textContent = "No recent attendance records.";
+
     return;
   }
 
@@ -1381,21 +1933,26 @@ async function loadRecentActivities() {
 
   box.innerHTML = data.map(r=>`
     <div style="padding:10px 0;border-bottom:1px solid #e5e7eb">
+
       <strong>
         ${escapeHTML(names[r.student_id]||r.student_id)}
         — ${escapeHTML(r.status)}
       </strong>
+
       <p style="color:#64748b;font-size:12px">
         ${escapeHTML(r.attendance_date)}
       </p>
+
     </div>
   `).join("");
+
 }
 
 
 /* REFRESH OVERVIEW */
 
 async function refreshOverview() {
+
   await loadStudents();
   await loadMealStudents();
   await loadMeals();
@@ -1403,13 +1960,16 @@ async function refreshOverview() {
   await loadRecentActivities();
   await loadAttendanceChart();
   await loadPendingRegistrations();
+
 }
 
 
 /* STUDENT ID CARD DROPDOWN */
 
 function populateIdCardSelect() {
+
   const select = document.getElementById("idCardStudent");
+
   if (!select) return;
 
   const previousValue = select.value;
@@ -1425,12 +1985,14 @@ function populateIdCardSelect() {
   if (allStudents.some(s=>s.student_id===previousValue)) {
     select.value = previousValue;
   }
+
 }
 
 
 /* GENERATE HORIZONTAL STUDENT ID CARD */
 
 function generateStudentCard() {
+
   const selectedId =
     document.getElementById("idCardStudent").value;
 
@@ -1460,24 +2022,39 @@ function generateStudentCard() {
   document.getElementById("cardStudentYear").textContent =
     student.year_level || "Not specified";
 
-  // Student photo
+
+  /* STUDENT PHOTO */
+
   const photo = document.getElementById("cardStudentPhoto");
 
   if (student.photo_url &&
       /^https?:\/\//i.test(student.photo_url)) {
+
     photo.src = student.photo_url;
     photo.style.display = "block";
+
+    photo.onerror = function(){
+      this.style.display = "none";
+    };
+
   } else {
+
     photo.removeAttribute("src");
     photo.style.display = "none";
+
   }
 
-  // Issue date
+
+  /* ISSUE DATE */
+
   document.getElementById("cardIssueDate").textContent =
     new Date().toLocaleDateString();
 
-  // Generate QR using Student ID only
+
+  /* GENERATE QR USING STUDENT ID ONLY */
+
   const qrBox = document.getElementById("studentQRCode");
+
   qrBox.innerHTML = "";
 
   new QRCode(qrBox, {
@@ -1487,95 +2064,130 @@ function generateStudentCard() {
     correctLevel: QRCode.CorrectLevel.H
   });
 
-  // Show card and both sides
+
+  /* SHOW CARD */
+
   document.getElementById("studentIdCard").style.display = "block";
+
   document.getElementById("idCardPrintArea").style.display = "flex";
 
   document.getElementById("studentIdCard")
     .scrollIntoView({behavior:"smooth"});
+
 }
 
 
 /* PRINT OR SAVE AS PDF */
 
 function printStudentCard() {
+
   const card = document.getElementById("studentIdCard");
 
   if (card.style.display === "none" ||
       !document.getElementById("studentQRCode").children.length) {
+
     alert("Please generate a student card first.");
+
     return;
   }
 
   window.print();
+
 }
 
 
 /* QR ATTENDANCE SCANNER */
 
 async function startQrScanner() {
+
   const message = document.getElementById("attendanceMessage");
 
   if (typeof Html5Qrcode === "undefined") {
+
     message.textContent =
       "QR scanner library did not load. Check your internet connection.";
+
     return;
   }
 
   if (qrScanner) {
+
     message.textContent = "Scanner is already running.";
+
     return;
   }
 
   qrScanner = new Html5Qrcode("attendanceReader");
 
   try {
+
     await qrScanner.start(
+
       {facingMode:"environment"},
+
       {fps:10,qrbox:{width:230,height:230}},
 
       async decodedText => {
+
         await stopQrScanner();
+
         await recordScannedAttendance(decodedText.trim());
+
       },
 
       ()=>{}
+
     );
 
     message.textContent =
       "Camera started. Point it at a student QR code.";
 
   } catch(err) {
+
     console.error("QR scanner:",err);
+
     message.textContent = "Could not start camera: " + err;
+
     qrScanner = null;
+
   }
+
 }
 
 
 async function stopQrScanner() {
+
   if (!qrScanner) return;
 
   try {
+
     if (qrScanner.isScanning) {
       await qrScanner.stop();
     }
+
     await qrScanner.clear();
+
   } catch(err) {
+
     console.warn("Scanner stop:",err);
+
   }
 
   qrScanner = null;
+
 }
 
 
 /* RECORD SCANNED ATTENDANCE */
 
 async function recordScannedAttendance(studentId) {
+
   const message = document.getElementById("attendanceMessage");
 
   if (!studentId) {
+
     message.textContent = "QR code is empty.";
+
     return;
   }
 
@@ -1583,6 +2195,7 @@ async function recordScannedAttendance(studentId) {
     "Checking student and recording attendance...";
 
   try {
+
     const {data,error} = await supabaseClient.rpc(
       "record_qr_attendance",
       {p_student_id:studentId}
@@ -1591,9 +2204,11 @@ async function recordScannedAttendance(studentId) {
     if (error) throw error;
 
     if (!data?.success) {
+
       throw new Error(
         data?.message || "Attendance could not be recorded."
       );
+
     }
 
     message.textContent =
@@ -1604,15 +2219,20 @@ async function recordScannedAttendance(studentId) {
     await loadRecentActivities();
 
   } catch(err) {
+
     console.error("QR attendance:",err);
+
     message.textContent = "QR attendance error: " + err.message;
+
   }
+
 }
 
 
 /* ANNOUNCEMENTS */
 
 async function loadAnnouncements() {
+
   const box = document.getElementById("announcementList");
 
   const {data,error} = await supabaseClient
@@ -1622,42 +2242,60 @@ async function loadAnnouncements() {
     .limit(50);
 
   if (error) {
-    box.textContent = "Could not load announcements: " + error.message;
+
+    box.textContent =
+      "Could not load announcements: " + error.message;
+
     return;
   }
 
   if (!data?.length) {
+
     box.textContent = "No announcements found.";
+
     return;
   }
 
   box.innerHTML = data.map(a=>`
     <div style="padding:14px 0;border-bottom:1px solid #e5e7eb">
+
       <h3>${escapeHTML(a.title)}</h3>
+
       <p>${escapeHTML(a.message)}</p>
+
       <small style="color:#64748b">
         ${escapeHTML(a.target_audience || "All Students")}
         · ${a.published ? "Published" : "Not published"}
       </small>
+
     </div>
   `).join("");
+
 }
 
 
 document.getElementById("announcementForm")
 .addEventListener("submit",async e=>{
+
   e.preventDefault();
 
   const status = document.getElementById("announcementStatus");
-  const title = document.getElementById("announcementTitle").value.trim();
-  const message = document.getElementById("announcementMessage").value.trim();
-  const audience = document.getElementById("announcementAudience").value;
+
+  const title =
+    document.getElementById("announcementTitle").value.trim();
+
+  const message =
+    document.getElementById("announcementMessage").value.trim();
+
+  const audience =
+    document.getElementById("announcementAudience").value;
 
   if (!title || !message) return;
 
   status.textContent = "Publishing announcement...";
 
   try {
+
     const {error} = await supabaseClient
       .from("announcements")
       .insert({
@@ -1670,31 +2308,41 @@ document.getElementById("announcementForm")
     if (error) throw error;
 
     status.textContent = "Announcement published successfully.";
+
     e.target.reset();
 
     await loadAnnouncements();
     await loadOverviewStats();
 
   } catch(err) {
+
     console.error("Announcement:",err);
+
     status.textContent = "Error: " + err.message;
+
   }
+
 });
 
 
 /* MENU AND NAVIGATION */
 
 function toggleAdminMenu() {
-  document.getElementById("adminSidebar").classList.toggle("open");
+
+  document.getElementById("adminSidebar")
+    .classList.toggle("open");
+
 }
 
 
 function showPage(id,button) {
+
   document.querySelectorAll(".page").forEach(p=>{
     p.classList.remove("active");
   });
 
   const page = document.getElementById(id);
+
   if (page) page.classList.add("active");
 
   document.querySelectorAll(".sidebar button").forEach(b=>{
@@ -1720,32 +2368,39 @@ function showPage(id,button) {
   }
 
   if (id === "idcards") loadStudents();
+
   if (id === "notices") loadAnnouncements();
+
 }
 
 
 /* CLOSE MENU WHEN CLICKING OUTSIDE */
 
 document.addEventListener("click",e=>{
+
   const side = document.getElementById("adminSidebar");
   const btn = document.getElementById("dashboardMenuButton");
 
   if (!side.contains(e.target) && !btn.contains(e.target)) {
     side.classList.remove("open");
   }
+
 });
 
 
 document.addEventListener("keydown",e=>{
+
   if (e.key === "Escape") {
     document.getElementById("adminSidebar").classList.remove("open");
   }
+
 });
 
 
 /* LIVE DATABASE UPDATES */
 
 function startOverviewRealtime() {
+
   if (overviewRealtime) {
     supabaseClient.removeChannel(overviewRealtime);
   }
@@ -1800,6 +2455,7 @@ function startOverviewRealtime() {
     )
 
     .subscribe();
+
 }
 
 
