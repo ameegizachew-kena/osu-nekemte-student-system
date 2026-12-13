@@ -252,7 +252,7 @@ th{
   margin-top:15px;
 }
 
-/* HORIZONTAL STUDENT ID CARD */
+/* MODERN OSU STUDENT ID CARD */
 
 .id-card-area{
   display:none;
@@ -264,107 +264,156 @@ th{
 .id-card{
   width:430px;
   height:271px;
-  background:#fff;
-  border:2px solid #102a43;
-  border-radius:12px;
-  overflow:hidden;
   position:relative;
+  overflow:hidden;
+  border:2px solid #075985;
+  border-radius:20px;
+  background:linear-gradient(135deg,#ffffff,#eaf5ff);
   color:#102a43;
-  box-shadow:0 4px 15px #00000018;
+  box-shadow:0 5px 16px #0002;
   font-family:Arial,sans-serif;
 }
 
+/* FRONT HEADER */
+
 .id-card-header{
-  height:48px;
-  background:#102a43;
-  color:white;
+  height:70px;
+  padding:7px 12px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  padding:7px 13px;
+  gap:8px;
+  color:#fff;
+  background:linear-gradient(110deg,#006b43,#003b78,#062b55);
+  border-bottom:5px solid #21c65b;
+  position:relative;
 }
 
 .id-card-brand{
   display:flex;
   align-items:center;
   gap:9px;
+  min-width:0;
 }
 
 .id-card-brand img{
-  width:35px;
-  height:35px;
+  width:48px;
+  height:48px;
   object-fit:contain;
   background:#fff;
-  border-radius:5px;
-  padding:2px;
+  border:2px solid #fff;
+  border-radius:50%;
+  padding:3px;
+  flex-shrink:0;
 }
 
 .id-card-header h2{
-  font-size:17px;
-  letter-spacing:1px;
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:.5px;
+  line-height:1.2;
+  color:#fff;
 }
 
 .id-card-header small{
+  display:block;
+  color:#e0f2fe;
   font-size:9px;
-  color:#dbeafe;
+  margin-top:3px;
 }
 
+.id-card-header > strong{
+  font-size:10px!important;
+  text-align:right;
+  white-space:nowrap;
+}
+
+/* FRONT CONTENT */
+
 .id-card-front-content{
-  display:flex;
-  gap:12px;
-  padding:13px;
+  height:176px;
+  display:grid;
+  grid-template-columns:105px minmax(0,1fr) 105px;
   align-items:center;
+  gap:10px;
+  padding:10px 11px;
+  background:
+    linear-gradient(145deg,#ffffff 20%,#e9f4ff 75%,#d9fce9);
 }
 
 .id-card-photo{
-  width:92px;
-  height:112px;
-  border:1px solid #cbd5e1;
-  border-radius:6px;
+  width:105px;
+  height:140px;
   object-fit:cover;
-  background:#f1f5f9;
+  object-position:center;
+  border:3px solid #087f45;
+  border-radius:13px;
+  background:#dbeafe;
+  display:block;
   flex-shrink:0;
 }
 
 .id-card-info{
-  flex:1;
   min-width:0;
+  align-self:center;
+  overflow:hidden;
 }
 
 .id-card-info .student-name{
+  color:#073b75;
   font-size:16px;
-  font-weight:bold;
-  margin-bottom:10px;
+  font-weight:900;
+  line-height:1.2;
+  margin-bottom:8px;
   overflow-wrap:anywhere;
 }
 
 .id-card-info p{
   font-size:10px;
-  margin:6px 0;
-  color:#334155;
+  line-height:1.2;
+  margin:4px 0;
+  color:#111827;
+  overflow-wrap:anywhere;
 }
 
-.id-card-info b{color:#102a43}
+.id-card-info b{
+  color:#064581;
+  font-size:10px;
+}
 
 .id-card-qr{
-  width:100px;
+  width:105px;
   text-align:center;
   flex-shrink:0;
 }
 
 .id-card-qr > div{
-  width:96px;
-  height:96px;
+  width:100px;
+  height:100px;
   margin:auto;
   display:flex;
   align-items:center;
   justify-content:center;
+  background:white;
+  border:3px solid #087f45;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.id-card-qr canvas,
+.id-card-qr img{
+  max-width:94px;
+  max-height:94px;
 }
 
 .id-card-qr small{
   display:block;
-  font-size:9px;
   margin-top:5px;
+  padding:4px 5px;
+  border-radius:12px;
+  background:#073b75;
+  color:#fff;
+  font-size:9px;
   font-weight:bold;
 }
 
@@ -374,120 +423,135 @@ th{
   left:0;
   right:0;
   height:25px;
-  background:#087f67;
-  color:white;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:9px;
+  color:white;
+  background:linear-gradient(90deg,#006b43,#003b78,#006b43);
+  border-top:3px solid #25d366;
+  font-size:10px;
+  font-weight:bold;
   letter-spacing:.5px;
 }
 
 /* BACK SIDE */
 
 .id-card-back{
-  padding:12px 14px;
-  background:linear-gradient(135deg,#fff,#f1f5f9);
+  padding:12px 15px;
+  background:linear-gradient(135deg,#ffffff,#eaf4ff,#f0fff5);
+  border-color:#075985;
 }
 
-.id-card-back-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+.id-card-back-brand{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  min-height:58px;
+  padding:2px 5px;
 }
 
-
-.id-card-back-brand img {
-  width: 55px;
-  height: 55px;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 5px;
-  padding: 2px;
-  display: block;
+.id-card-back-brand img{
+  width:55px;
+  height:55px;
+  object-fit:contain;
+  background:#fff;
+  border:2px solid #087f45;
+  border-radius:50%;
+  padding:3px;
+  display:block;
+  flex-shrink:0;
 }
 
-
-.id-card-back h2{
-  text-align:center;
+.id-card-back-brand h2{
   font-size:14px;
-  color:#102a43;
-  margin-bottom:4px;
+  font-weight:900;
+  color:#073b75;
+  text-align:left;
+  margin:0;
 }
 
 .id-card-back .campus-name{
-  text-align:center;
-  font-size:10px;
-  font-weight:bold;
-  color:#087f67;
-  margin-bottom:8px;
+  font-size:11px;
+  font-weight:900;
+  color:#087f45;
+  text-align:left;
+  margin-top:4px;
 }
 
 .id-card-back .card-rule{
-  height:2px;
-  background:#087f67;
-  margin:7px 0 10px;
+  height:4px;
+  margin:7px 0 9px;
+  border-radius:5px;
+  background:linear-gradient(90deg,#087f45,#073b75,#25d366);
 }
 
 .id-card-back .back-text{
+  color:#17365d;
   font-size:10px;
-  line-height:1.5;
-  color:#334155;
+  font-weight:600;
+  line-height:1.45;
   text-align:center;
-  margin-bottom:8px;
+  margin:8px 3px;
 }
 
 .back-fields{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:10px 15px;
-  margin-top:8px;
+  margin-top:10px;
 }
 
 .back-field{
-  font-size:9px;
-  color:#334155;
+  color:#073b75;
+  font-size:10px;
+  font-weight:bold;
 }
 
 .back-line{
   display:block;
-  border-bottom:1px solid #475569;
-  height:17px;
+  height:20px;
   margin-top:3px;
+  border-bottom:1.5px solid #073b75;
+  color:#111827;
+  font-size:12px;
+  font-weight:bold;
 }
 
 .back-bottom{
   display:flex;
   justify-content:space-between;
   align-items:flex-end;
-  margin-top:10px;
+  margin-top:12px;
 }
 
 .seal-area{
-  width:85px;
-  height:42px;
-  border:1px dashed #64748b;
+  width:105px;
+  height:52px;
+  border:2px dashed #075985;
+  border-radius:3px;
   display:flex;
   justify-content:center;
   align-items:center;
   text-align:center;
-  color:#64748b;
-  font-size:8px;
+  color:#075985;
+  font-size:10px;
+  font-weight:bold;
 }
 
 .signature-area{
   width:150px;
   text-align:center;
-  font-size:9px;
-  color:#334155;
+  color:#073b75;
+  font-size:10px;
+  font-weight:bold;
 }
 
 .signature-area span{
   display:block;
-  border-bottom:1px solid #475569;
-  height:22px;
-  margin-bottom:4px;
+  border-bottom:1.5px solid #073b75;
+  height:25px;
+  margin-bottom:5px;
 }
 
 .id-card-actions{
@@ -495,6 +559,13 @@ th{
   gap:10px;
   flex-wrap:wrap;
   margin-top:15px;
+}
+
+@media(max-width:480px){
+  .id-card{
+    width:100%;
+    max-width:430px;
+  }
 }
 
 /* PRINT */
@@ -1113,7 +1184,7 @@ th{
 
                 <div class="back-field">
                   Date of Expiry
-                  <span class="back-line"></span>
+                  <span class="back-line" id="cardExpiryDate"></span>
                 </div>
 
               </div>
@@ -2003,9 +2074,59 @@ function populateIdCardSelect() {
 }
 
 
-/* GENERATE HORIZONTAL STUDENT ID CARD */
+/* STUDENT PHOTO URL RESOLVER */
 
-function generateStudentCard() {
+async function getStudentPhotoUrl(photoPath){
+
+  if(!photoPath) return null;
+
+  const path = String(photoPath).trim();
+
+  if(!path) return null;
+
+  // If photo_url is already a complete URL
+  if(/^https?:\/\//i.test(path)){
+    return path;
+  }
+
+  // Remove bucket name if it is already included
+  const cleanPath = path.replace(/^student-photos\//,"");
+
+  try{
+
+    // Works with private storage buckets too
+    const {data,error} = await supabaseClient
+      .storage
+      .from("student-photos")
+      .createSignedUrl(cleanPath,3600);
+
+    if(!error && data?.signedUrl){
+      return data.signedUrl;
+    }
+
+    console.warn("Signed photo URL:",error);
+
+    // Fallback for public buckets
+    const {data:publicData} = supabaseClient
+      .storage
+      .from("student-photos")
+      .getPublicUrl(cleanPath);
+
+    return publicData?.publicUrl || null;
+
+  }catch(error){
+
+    console.error("Photo loading error:",error);
+    return null;
+
+  }
+
+}
+
+
+/* GENERATE MODERN STUDENT ID CARD */
+
+async function generateStudentCard(){
 
   const selectedId =
     document.getElementById("idCardStudent").value;
@@ -2014,16 +2135,17 @@ function generateStudentCard() {
     s => s.student_id === selectedId
   );
 
-  if (!student) {
+  if(!student){
     alert("Please select a student.");
     return;
   }
 
-  if (typeof QRCode === "undefined") {
+  if(typeof QRCode === "undefined"){
     alert("QR library did not load. Check your internet connection.");
     return;
   }
 
+  // Student information
   document.getElementById("cardStudentName").textContent =
     student.full_name || "Student Name";
 
@@ -2037,50 +2159,62 @@ function generateStudentCard() {
     student.year_level || "Not specified";
 
 
-  /* STUDENT PHOTO */
-
+  // Student photo
   const photo = document.getElementById("cardStudentPhoto");
 
-  if (student.photo_url &&
-      /^https?:\/\//i.test(student.photo_url)) {
+  photo.removeAttribute("src");
+  photo.style.display = "block";
+  photo.alt = "Loading student photo...";
 
-    photo.src = student.photo_url;
-    photo.style.display = "block";
+  const photoUrl = await getStudentPhotoUrl(student.photo_url);
+
+  if(photoUrl){
+
+    photo.src = photoUrl;
+    photo.alt = "Student photo";
 
     photo.onerror = function(){
-      this.style.display = "none";
+      this.removeAttribute("src");
+      this.alt = "Student photo unavailable";
+      this.style.background = "#dbeafe";
     };
 
-  } else {
+  }else{
 
     photo.removeAttribute("src");
-    photo.style.display = "none";
+    photo.alt = "Student photo unavailable";
+    photo.style.background = "#dbeafe";
 
   }
 
 
-  /* ISSUE DATE */
+  // Issue and expiry dates
+  const issueDate = new Date();
+
+  const expiryDate = new Date(issueDate);
+  expiryDate.setFullYear(expiryDate.getFullYear()+2);
 
   document.getElementById("cardIssueDate").textContent =
-    new Date().toLocaleDateString();
+    issueDate.toLocaleDateString("en-US");
+
+  document.getElementById("cardExpiryDate").textContent =
+    expiryDate.toLocaleDateString("en-US");
 
 
-  /* GENERATE QR USING STUDENT ID ONLY */
-
+  // Generate QR code
   const qrBox = document.getElementById("studentQRCode");
 
   qrBox.innerHTML = "";
 
-  new QRCode(qrBox, {
-    text: student.student_id,
-    width: 90,
-    height: 90,
-    correctLevel: QRCode.CorrectLevel.H
+  new QRCode(qrBox,{
+    text:student.student_id,
+    width:94,
+    height:94,
+    correctLevel:QRCode.CorrectLevel.H
   });
 
 
-  /* SHOW CARD */
-
+  // Show ID card
   document.getElementById("studentIdCard").style.display = "block";
 
   document.getElementById("idCardPrintArea").style.display = "flex";
@@ -2091,18 +2225,35 @@ function generateStudentCard() {
 }
 
 
-/* PRINT OR SAVE AS PDF */
+/* PRINT / SAVE AS PDF */
 
-function printStudentCard() {
+async function printStudentCard(){
 
   const card = document.getElementById("studentIdCard");
 
-  if (card.style.display === "none" ||
-      !document.getElementById("studentQRCode").children.length) {
+  const qr = document.getElementById("studentQRCode");
+
+  if(card.style.display === "none" || !qr.children.length){
 
     alert("Please generate a student card first.");
-
     return;
+
+  }
+
+  const photo = document.getElementById("cardStudentPhoto");
+
+  // Wait for the photo to finish loading before printing
+  if(photo.src && !photo.complete){
+
+    await new Promise(resolve=>{
+
+      photo.onload = resolve;
+      photo.onerror = resolve;
+
+      setTimeout(resolve,5000);
+
+    });
+
   }
 
   window.print();
