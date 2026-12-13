@@ -2405,42 +2405,160 @@ async function generateStudentCard(){
 
 }
 
+/* PRINT PHYSICAL STUDENT ID CARD */
 
-/* PRINT / SAVE AS PDF */
+async function printStudentCard() {
 
-async function printStudentCard(){
+  const cardContainer = document.getElementById("studentIdCard");
+  const area = document.getElementById("idCardPrintArea");
+  const button = document.querySelector(".print-button");
 
-  const card = document.getElementById("studentIdCard");
-
-  const qr = document.getElementById("studentQRCode");
-
-  if(card.style.display === "none" || !qr.children.length){
-
-    alert("Please generate a student card first.");
+  if (!cardContainer || cardContainer.style.display === "none") {
+    alert("Please generate a student ID card first.");
     return;
-
   }
 
-  const photo = document.getElementById("cardStudentPhoto");
+  if (typeof html2canvas === "undefined" ||
+      typeof window.jspdf === "undefined") {
+    alert("PDF libraries did not load. Check your internet connection.");
+    return;
+  }
 
-  // Wait for the photo to finish loading before printing
-  if(photo.src && !photo.complete){
+  const cards = Array.from(area.querySelectorAll(".id-card"));
 
-    await new Promise(resolve=>{
+  if (cards.length !== 2) {
+    alert("Both front and back cards are required.");
+    return;
+  }
 
-      photo.onload = resolve;
-      photo.onerror = resolve;
+  // Open print window immediately after the button click
+  const printWindow = window.open("about:blank", "_blank");
 
-      setTimeout(resolve,5000);
+  if (!printWindow) {
+    alert("Allow pop-ups in your browser to continue.");
+    return;
+  }
 
+  const originalText = button.textContent;
+  const originalStyles = cards.map(card => card.getAttribute("style"));
+
+  try {
+
+    button.disabled = true;
+    button.textContent = "Preparing print...";
+
+    const images = Array.from(area.querySelectorAll("img"));
+
+    await Promise.all(images.map(img => {
+
+      if (!img.src || img.complete) {
+        return Promise.resolve();
+      }
+
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+        setTimeout(resolve, 8000);
+      });
+
+    }));
+
+    await new Promise(resolve => setTimeout(resolve, 700));
+
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: [100, 70],
+      compress: true
     });
 
+    for (let i = 0; i < cards.length; i++) {
+
+      button.textContent =
+        i === 0 ? "Preparing front..." : "Preparing back...";
+
+      const currentCard = cards[i];
+
+      currentCard.style.setProperty("width", "430px", "important");
+      currentCard.style.setProperty("height", "271px", "important");
+      currentCard.style.setProperty("min-width", "430px", "important");
+      currentCard.style.setProperty("max-width", "430px", "important");
+      currentCard.style.setProperty("min-height", "271px", "important");
+      currentCard.style.setProperty("max-height", "271px", "important");
+      currentCard.style.setProperty("margin", "0", "important");
+      currentCard.style.setProperty("transform", "none", "important");
+      currentCard.style.setProperty("box-sizing", "border-box", "important");
+
+      const canvas = await html2canvas(currentCard, {
+        scale: 3,
+        width: 430,
+        height: 271,
+        windowWidth: 430,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        scrollX: 0,
+        scrollY: 0
+      });
+
+      const imageData = canvas.toDataURL("image/jpeg", 0.98);
+
+      if (i > 0) {
+        pdf.addPage([100, 70], "landscape");
+      }
+
+      pdf.addImage(
+        imageData,
+        "JPEG",
+        7.2,
+        8,
+        85.6,
+        54,
+        undefined,
+        "FAST"
+      );
+
+      canvas.width = 1;
+      canvas.height = 1;
+    }
+
+    const blob = pdf.output("blob");
+    const pdfUrl = URL.createObjectURL(blob);
+
+    printWindow.location.href = pdfUrl;
+
+    button.textContent = "Ready to Print";
+
+  } catch (error) {
+
+    console.error("Print preparation error:", error);
+
+    printWindow.close();
+
+    alert("Could not prepare printing: " + error.message);
+
+  } finally {
+
+    cards.forEach((card, index) => {
+      if (originalStyles[index] === null) {
+        card.removeAttribute("style");
+      } else {
+        card.setAttribute("style", originalStyles[index]);
+      }
+    });
+
+    button.disabled = false;
+
+    setTimeout(() => {
+      button.textContent = originalText;
+    }, 2500);
+
   }
 
-  window.print();
-
 }
-
 
 
 /* DOWNLOAD STUDENT ID CARD AS TWO-PAGE PDF */
