@@ -1110,7 +1110,10 @@ th{
 
                 </div>
 
-                <strong style="font-size:11px">STUDENT ID</strong>
+                <strong id="cardHeaderStudentID"
+  style="font-size:12px;color:#fff">
+  STUDENT ID
+</strong>
 
               </div>
 
@@ -2146,6 +2149,9 @@ async function generateStudentCard(){
   }
 
   // Student information
+  document.getElementById("cardHeaderStudentID").textContent =
+  student.student_id || "STUDENT ID";
+  
   document.getElementById("cardStudentName").textContent =
     student.full_name || "Student Name";
 
