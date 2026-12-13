@@ -635,24 +635,30 @@ th{
   }
 
   .id-card {
-    display: block !important;
-    position: relative !important;
-    box-sizing: border-box !important;
-    width: 85.6mm !important;
-    height: 54mm !important;
-    min-height: 54mm !important;
-    max-height: 54mm !important;
-    margin: 0 auto 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    border: 0.4mm solid #102a43 !important;
-    border-radius: 2mm !important;
-    box-shadow: none !important;
-    page-break-after: always !important;
-    break-after: page !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+  display: block !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: 85.6mm !important;
+  height: 54mm !important;
+  min-height: 54mm !important;
+  max-height: 54mm !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0.4mm solid #102a43 !important;
+  border-radius: 2mm !important;
+  box-shadow: none !important;
+}
+
+.id-card:first-child {
+  page-break-after: always !important;
+  break-after: page !important;
+}
+
+.id-card:last-child {
+  page-break-after: auto !important;
+  break-after: auto !important;
+}
 
   .id-card:last-child {
     page-break-after: auto !important;
@@ -2433,7 +2439,8 @@ async function printStudentCard(){
 
 }
 
-/* DOWNLOAD STUDENT ID CARD AS PDF */
+
+/* DOWNLOAD STUDENT ID CARD AS TWO-PAGE PDF */
 
 async function downloadStudentCardPDF() {
 
@@ -2447,7 +2454,14 @@ async function downloadStudentCardPDF() {
   }
 
   if (typeof html2pdf === "undefined") {
-    alert("PDF library did not load. Check your internet connection and try again.");
+    alert("PDF library did not load. Check your internet connection.");
+    return;
+  }
+
+  const cards = Array.from(area.querySelectorAll(".id-card"));
+
+  if (cards.length !== 2) {
+    alert("Both front and back ID cards must be available.");
     return;
   }
 
@@ -2456,26 +2470,88 @@ async function downloadStudentCardPDF() {
 
   const originalText = button.textContent;
 
+  let staging = null;
+
   try {
 
     button.disabled = true;
     button.textContent = "Preparing PDF...";
 
-    // Wait for student photo and logo images
-    const images = Array.from(area.querySelectorAll("img"));
+    // Create a temporary PDF container
+    staging = document.createElement("div");
+
+    staging.style.position = "fixed";
+    staging.style.left = "-15000px";
+    staging.style.top = "0";
+    staging.style.width = "100mm";
+    staging.style.background = "#ffffff";
+    staging.style.zIndex = "-1";
+
+    // Create one PDF page for each side
+    cards.forEach((originalCard, index) => {
+
+      const page = document.createElement("div");
+
+      page.className = "pdf-id-page";
+
+      page.style.cssText = `
+        position:relative;
+        width:100mm;
+        height:70mm;
+        overflow:hidden;
+        background:#ffffff;
+        page-break-after:${index === 0 ? "always" : "auto"};
+        break-after:${index === 0 ? "page" : "auto"};
+      `;
+
+      const clonedCard = originalCard.cloneNode(true);
+
+      clonedCard.style.cssText += `
+        position:absolute;
+        display:block;
+        left:27px;
+        top:30px;
+        width:430px;
+        height:271px;
+        min-height:271px;
+        max-height:271px;
+        margin:0;
+        transform:scale(0.751);
+        transform-origin:top left;
+        box-sizing:border-box;
+        overflow:hidden;
+      `;
+
+      page.appendChild(clonedCard);
+      staging.appendChild(page);
+
+    });
+
+    document.body.appendChild(staging);
+
+    // Wait for cloned images to load
+    const images = Array.from(staging.querySelectorAll("img"));
 
     await Promise.all(images.map(img => {
-      if (img.complete) return Promise.resolve();
+
+      if (img.complete) {
+        return Promise.resolve();
+      }
 
       return new Promise(resolve => {
+
         img.onload = resolve;
         img.onerror = resolve;
-        setTimeout(resolve, 5000);
+
+        setTimeout(resolve, 7000);
+
       });
+
     }));
 
     const options = {
-      margin: [5, 5, 5, 5],
+
+      margin: 0,
 
       filename: "OSU-ID-Card-" + studentId + ".pdf",
 
@@ -2485,10 +2561,13 @@ async function downloadStudentCardPDF() {
       },
 
       html2canvas: {
-        scale: 2,
+        scale: 3,
         useCORS: true,
+        allowTaint: false,
         backgroundColor: "#ffffff",
-        logging: false
+        logging: false,
+        width: 378,
+        height: 265
       },
 
       jsPDF: {
@@ -2499,25 +2578,29 @@ async function downloadStudentCardPDF() {
 
       pagebreak: {
         mode: ["css", "legacy"],
-        before: ".id-card-back",
-        avoid: [".id-card"]
+        before: ".pdf-id-page:nth-child(2)"
       }
+
     };
 
     await html2pdf()
       .set(options)
-      .from(area)
+      .from(staging)
       .save();
 
     button.textContent = "PDF Downloaded!";
 
   } catch (error) {
 
-    console.error("PDF download error:", error);
+    console.error("PDF creation error:", error);
 
-    alert("PDF could not be created: " + error.message);
+    alert("PDF creation failed: " + error.message);
 
   } finally {
+
+    if (staging && staging.parentNode) {
+      staging.remove();
+    }
 
     button.disabled = false;
 
@@ -2527,7 +2610,8 @@ async function downloadStudentCardPDF() {
 
   }
 
-  }
+}
+
 /* QR ATTENDANCE SCANNER */
 
 async function startQrScanner() {
