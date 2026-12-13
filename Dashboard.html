@@ -568,91 +568,227 @@ th{
   }
 }
 
-/* PRINT */
+/* FIXED PRINT - FULL FRONT AND BACK ID CARD */
 
-@page{
-  size:100mm 70mm;
-  margin:7mm;
+@page {
+  size: 100mm 70mm;
+  margin: 5mm;
 }
 
-@media print{
-  body *{visibility:hidden!important}
+@media print {
+
+  html, body {
+    width: 100%;
+    height: auto;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
 
   #studentIdCard,
-  #studentIdCard *{
-    visibility:visible!important;
+  #studentIdCard * {
+    visibility: visible !important;
   }
 
-  #studentIdCard{
-    display:block!important;
-    position:absolute!important;
-    left:0!important;
-    top:0!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
-    border:0!important;
-    background:white!important;
+  #studentIdCard {
+    display: block !important;
+    position: static !important;
+    width: 85.6mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
 
-  .id-card-area{
-    display:block!important;
-    margin:0!important;
+  .id-card-area {
+    display: block !important;
+    width: 85.6mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  .id-card{
-    display:block!important;
-    width:85.6mm!important;
-    height:54mm!important;
-    border:0.4mm solid #102a43!important;
-    border-radius:2mm!important;
-    box-shadow:none!important;
-    margin:0 auto!important;
-    page-break-after:always;
-    break-after:page;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
+  .id-card {
+    display: block !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+    width: 85.6mm !important;
+    height: 54mm !important;
+    min-height: 54mm !important;
+    max-height: 54mm !important;
+    margin: 0 auto 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0.4mm solid #102a43 !important;
+    border-radius: 2mm !important;
+    box-shadow: none !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .id-card:last-child{
-    page-break-after:auto;
-    break-after:auto;
+  .id-card:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 
-  .id-card-actions{
-    display:none!important;
+  /* FRONT HEADER */
+  .id-card-header {
+    height: 14mm !important;
+    padding: 1.5mm 2mm !important;
+  }
+
+  .id-card-brand img {
+    width: 10mm !important;
+    height: 10mm !important;
+  }
+
+  .id-card-header h2 {
+    font-size: 13px !important;
+  }
+
+  .id-card-header small {
+    font-size: 7px !important;
+  }
+
+  /* FRONT CONTENT */
+  .id-card-front-content {
+    height: 35mm !important;
+    display: grid !important;
+    grid-template-columns: 21mm minmax(0,1fr) 20mm !important;
+    gap: 2mm !important;
+    padding: 2mm !important;
+    align-items: center !important;
+  }
+
+  .id-card-photo {
+    width: 20mm !important;
+    height: 27mm !important;
+    display: block !important;
+    object-fit: cover !important;
+  }
+
+  .id-card-info {
+    min-width: 0 !important;
+  }
+
+  .id-card-info .student-name {
+    font-size: 12px !important;
+    margin-bottom: 2mm !important;
+  }
+
+  .id-card-info p {
+    font-size: 8px !important;
+    margin: 1mm 0 !important;
+  }
+
+  .id-card-info b {
+    font-size: 8px !important;
+  }
+
+  .id-card-qr {
+    width: 20mm !important;
+  }
+
+  .id-card-qr > div {
+    width: 19mm !important;
+    height: 19mm !important;
+  }
+
+  .id-card-qr canvas,
+  .id-card-qr img {
+    width: 18mm !important;
+    height: 18mm !important;
+    max-width: 18mm !important;
+    max-height: 18mm !important;
+  }
+
+  .id-card-qr small {
+    font-size: 7px !important;
+    margin-top: 1mm !important;
+  }
+
+  .id-card-footer {
+    height: 5mm !important;
+    font-size: 8px !important;
+  }
+
+  /* BACK */
+  .id-card-back {
+    padding: 2mm 3mm !important;
+  }
+
+  .id-card-back-brand {
+    min-height: 12mm !important;
+    gap: 2mm !important;
+  }
+
+  .id-card-back-brand img {
+    width: 12mm !important;
+    height: 12mm !important;
+  }
+
+  .id-card-back-brand h2 {
+    font-size: 11px !important;
+  }
+
+  .id-card-back .campus-name {
+    font-size: 9px !important;
+  }
+
+  .id-card-back .card-rule {
+    margin: 1.5mm 0 !important;
+  }
+
+  .id-card-back .back-text {
+    font-size: 8px !important;
+    margin: 2mm 0 !important;
+  }
+
+  .back-fields {
+    gap: 2mm 4mm !important;
+    margin-top: 2mm !important;
+  }
+
+  .back-field {
+    font-size: 8px !important;
+  }
+
+  .back-line {
+    height: 5mm !important;
+  }
+
+  .back-bottom {
+    margin-top: 2mm !important;
+  }
+
+  .seal-area {
+    width: 22mm !important;
+    height: 11mm !important;
+  }
+
+  .signature-area {
+    width: 35mm !important;
+    font-size: 8px !important;
+  }
+
+  .signature-area span {
+    height: 6mm !important;
+  }
+
+  /* HIDE PRINT BUTTONS AND EXPLANATION */
+  .id-card-actions,
+  .print-note {
+    display: none !important;
+    visibility: hidden !important;
   }
 }
 
-@media(max-width:850px){
-  .cards{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-}
-
-@media(max-width:600px){
-  main{padding:15px}
-
-  .cards{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:10px;
-  }
-
-  .card{padding:14px}
-  .card strong{font-size:25px}
-
-  .quick-actions{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-  }
-
-  .sidebar{
-    width:min(300px,calc(100vw - 24px));
-  }
-
-  .id-card{
-    max-width:100%;
-  }
-}
 </style>
 </head>
 
@@ -1222,10 +1358,11 @@ th{
 
           </div>
 
-          <p style="font-size:12px;color:#64748b;margin-top:10px">
-            To save PDF, choose "Save as PDF" in the print window.
-            Front and back are arranged on separate pages.
-          </p>
+          <p class="print-note"
+   style="font-size:12px;color:#64748b;margin-top:10px">
+  To save PDF, choose "Save as PDF" in the print window.
+  Front and back are arranged on separate pages.
+</p>
 
         </div>
 
