@@ -7,6 +7,7 @@
 <title>OSU Nekemte - Admin Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
    
@@ -856,6 +857,10 @@ textarea::placeholder {
       📊 Academic Results & GPA
     </a>
 
+    <a href="#mealTracking" data-section="mealTracking">
+      🍽️ Meal Tracking & QR Scanner
+    </a>
+
     <a href="#payments" data-section="payments">
       💳 Payment Management
     </a>
@@ -1039,7 +1044,6 @@ textarea::placeholder {
 
 <!-- ACADEMIC RESULTS MANAGEMENT -->
 <section class="student-card dashboard-section" id="academic">
-
 <!-- =================================
      BULK ACADEMIC RESULTS ENTRY
 ================================= -->
@@ -1112,7 +1116,94 @@ textarea::placeholder {
 </div>
 
 
+  <h2>Academic Results Management</h2>
+  <p>Enter and manage students' semester results.</p>
 
+  <form id="academicAdminForm">
+
+    <label>Search Student (Name or Student ID)</label>
+<input
+  type="search"
+  id="academicStudentSearch"
+  placeholder="Type student name or ID..."
+  autocomplete="off"
+>
+
+<label>Select Student</label>
+<select id="academicStudent" required>
+  <option value="">Loading students...</option>
+</select>
+
+    <label>Course Code</label>
+    <input id="courseCode"
+      placeholder="Example: MATH101" required>
+
+    <label>Course Name</label>
+    <input id="courseName"
+      placeholder="Enter course name" required>
+
+    <label>Credit Hours</label>
+    <input id="creditHours"
+      type="number" min="0.5" step="0.5"
+      placeholder="Example: 3" required>
+
+    <label>Grade</label>
+    <select id="courseGrade" required>
+      <option value="">Select Grade</option>
+      <option value="A+">A+</option>
+      <option value="A">A</option>
+      <option value="A-">A-</option>
+      <option value="B+">B+</option>
+      <option value="B">B</option>
+      <option value="B-">B-</option>
+      <option value="C+">C+</option>
+      <option value="C">C</option>
+      <option value="C-">C-</option>
+      <option value="D">D</option>
+      <option value="F">F</option>
+    </select>
+
+    <label>Grade Point</label>
+    <input id="gradePoint"
+      type="number" min="0" max="4" step="0.01"
+      placeholder="Official grade point" required>
+
+   <label>Semester</label>
+<select id="academicSemester" required>
+  <option value="">Select Semester</option>
+  <option value="1">Semester 1</option>
+  <option value="2">Semester 2</option>
+  <option value="3">Semester 3</option>
+  <option value="4">Semester 4</option>
+  <option value="5">Semester 5</option>
+  <option value="6">Semester 6</option>
+  <option value="7">Semester 7</option>
+  <option value="8">Semester 8</option>
+</select>
+
+    <label>Academic Year</label>
+    <input id="academicYear"
+      placeholder="Example: 2026/2027" required>
+
+    <button class="primary" type="submit">
+      Save Academic Result
+    </button>
+
+  </form>
+
+  <div id="academicAdminMessage" class="message"></div>
+
+  <h3>Saved Academic Results</h3>
+
+  <button type="button" class="refresh"
+    id="refreshAcademic">
+    Refresh Results
+  </button>
+
+  <div id="academicAdminList" class="record-list">
+    Academic results will appear here.
+  </div>
+  
   <!-- GPA AND CGPA CALCULATOR -->
 
 <div class="section-panel">
@@ -1183,7 +1274,57 @@ textarea::placeholder {
 
 </div>
 
-  <!-- PAYMENT MANAGEMENT -->
+  <!-- ADMIN MEAL TRACKING + QR SCANNER -->
+<section id="mealTracking" class="student-card dashboard-section">
+  <h2>🍽️ Meal Tracking & QR Scanner</h2>
+  <p>Choose a meal and scan the student's QR code. Student name and photo will be shown, and a successful scan is recorded once per meal per day.</p>
+
+  <div class="section-panel">
+    <label for="adminMealType">Meal Type</label>
+    <select id="adminMealType">
+      <option value="Breakfast">Breakfast - Ciree</option>
+      <option value="Lunch">Lunch - Laaqana</option>
+      <option value="Dinner">Dinner - Irbaata</option>
+    </select>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="primary" id="startAdminMealScanner">📷 Start QR Scanner</button>
+      <button type="button" id="stopAdminMealScanner">⏹ Stop Scanner</button>
+      <button type="button" id="refreshAdminMeals">🔄 Refresh Today's Records</button>
+    </div>
+    <div id="adminMealQrReader" style="max-width:520px;width:100%;margin:18px auto"></div>
+    <p id="adminMealScanMessage" class="message" role="status">Select meal type and start scanning.</p>
+  </div>
+
+  <div id="adminMealStudentInfo" class="section-panel" style="display:none;margin-top:16px">
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <img id="adminMealStudentPhoto" src="" alt="Student photo" style="width:105px;height:125px;object-fit:cover;border-radius:12px;border:1px solid #cbd5e1;background:#f1f5f9">
+      <div><h3 id="adminMealStudentName" style="margin:0 0 8px"></h3>
+        <p><strong>Student ID:</strong> <span id="adminMealStudentId"></span></p>
+        <p><strong>Department:</strong> <span id="adminMealStudentDepartment"></span></p>
+        <p><strong>Meal:</strong> <span id="adminMealStudentMeal"></span></p>
+        <p><strong>Status:</strong> <span id="adminMealStudentStatus"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-panel" style="margin-top:16px">
+    <h3>Today's Meal Counts</h3>
+    <div class="stats">
+      <div class="stat">Breakfast<strong id="adminBreakfastCount">0</strong></div>
+      <div class="stat">Lunch<strong id="adminLunchCount">0</strong></div>
+      <div class="stat">Dinner<strong id="adminDinnerCount">0</strong></div>
+      <div class="stat">Total Records<strong id="adminTotalMealCount">0</strong></div>
+    </div>
+  </div>
+
+  <div class="section-panel" style="margin-top:16px">
+    <h3>Today's Meal Records</h3>
+    <input id="adminMealSearch" type="search" placeholder="Search by student name, ID or meal type" style="width:100%;margin-bottom:12px">
+    <div id="adminMealRecords" class="record-list">Click refresh to load today's meal records.</div>
+  </div>
+</section>
+
+<!-- PAYMENT MANAGEMENT -->
 
 <section id="payments"
   class="student-card dashboard-section">
@@ -1305,6 +1446,7 @@ menuLinks.forEach(link => {
     const sectionId = this.dataset.section;
 
     openDashboardSection(sectionId);
+    if (sectionId === "mealTracking") loadAdminMealRecords();
   });
 });
 
@@ -1408,6 +1550,7 @@ async function checkAdmin() {
     try {
       await loadStudents();
       populateAcademicStudents();
+      await loadAcademicResults();
       await loadVerificationRecords();
       await loadTranscriptRecords();
       await loadWithdrawalRequests();
@@ -2507,14 +2650,244 @@ function fillStudentSelect(selectId, searchId, valueKey) {
   }
 }
 
-// Student list for Bulk Entry and GPA dropdowns only.
 function populateAcademicStudents() {
-  fillStudentSelect("gpaStudent", "gpaStudentSearch", "student_id");
-  populateBulkStudents();
+  fillStudentSelect(
+    "academicStudent",
+    "academicStudentSearch",
+    "id"
+  );
+
+  fillStudentSelect(
+    "gpaStudent",
+    "gpaStudentSearch",
+    "student_id"
+  );
 }
+  
+
+document.getElementById("academicStudentSearch")
+.addEventListener("input", populateAcademicStudents);
 
 document.getElementById("gpaStudentSearch")
-  .addEventListener("input", populateAcademicStudents);
+.addEventListener("input", populateAcademicStudents);
+
+
+/* =================================
+   LOAD ACADEMIC RESULTS
+================================= */
+
+async function loadAcademicResults() {
+  const box = document.getElementById("academicAdminList");
+
+  box.textContent = "Loading academic results...";
+
+  try {
+    const { data, error } = await db
+      .from("academic_results")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    if (!data || data.length === 0) {
+      box.textContent = "No academic results found.";
+      return;
+    }
+
+    data.forEach(result => {
+      const item = document.createElement("div");
+      item.className = "record-item";
+
+      const student = allStudents.find(
+        s => s.student_id === result.student_id
+      );
+
+      const heading = document.createElement("h3");
+      heading.textContent =
+        safeText(student?.full_name) +
+        " - " + safeText(result.student_id);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Course: " + safeText(result.course_name) +
+        " | Code: " + safeText(result.course_code) +
+        " | Credits: " + safeText(result.credit_hours) +
+        " | Grade: " + safeText(result.grade) +
+        " | Grade Point: " + safeText(result.grade_point) +
+        " | Semester: " + safeText(result.semester) +
+        " | Academic Year: " + safeText(result.academic_year);
+
+      item.append(heading, details);
+      box.appendChild(item);
+    });
+
+  } catch (error) {
+    box.textContent =
+      "Unable to load results: " + error.message;
+  }
+}
+
+
+
+/* =================================
+   SAVE ACADEMIC RESULT
+   DEGREE: 1-8
+   DIPLOMA: 1-4
+   DUPLICATE COURSE PREVENTION
+================================= */
+
+document.getElementById("academicAdminForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const button = this.querySelector("button[type='submit']");
+
+  const selectedId =
+    document.getElementById("academicStudent").value;
+
+  const student = allStudents.find(
+    s => String(s.id) === String(selectedId)
+  );
+
+  if (!student) {
+    adminMsg(
+      "academicAdminMessage",
+      "Select a valid student.",
+      true
+    );
+    return;
+  }
+
+  // DETECT DEGREE OR DIPLOMA
+  const level = String(
+    student.level || student.year_level || ""
+  ).toLowerCase();
+
+  const maxSemester = level.includes("diploma") ? 4 : 8;
+
+  // GET FORM VALUES
+  const courseCode =
+    document.getElementById("courseCode").value.trim();
+
+  const courseName =
+    document.getElementById("courseName").value.trim();
+
+  const creditHours =
+    Number(document.getElementById("creditHours").value);
+
+  const grade =
+    document.getElementById("courseGrade").value;
+
+  const gradePoint =
+    Number(document.getElementById("gradePoint").value);
+
+  const semester =
+    Number(document.getElementById("academicSemester").value);
+
+  const academicYear =
+    document.getElementById("academicYear").value.trim();
+
+  // VALIDATION
+  if (
+    !courseCode ||
+    !courseName ||
+    !grade ||
+    !academicYear ||
+    !Number.isFinite(creditHours) ||
+    creditHours <= 0 ||
+    !Number.isFinite(gradePoint) ||
+    gradePoint < 0 ||
+    gradePoint > 4 ||
+    !Number.isInteger(semester) ||
+    semester < 1 ||
+    semester > maxSemester
+  ) {
+    adminMsg(
+      "academicAdminMessage",
+      "Invalid result. " +
+      (level.includes("diploma")
+        ? "Diploma supports semesters 1-4."
+        : "Degree supports semesters 1-8."),
+      true
+    );
+    return;
+  }
+
+  // PREPARE DATABASE ROW
+  const row = {
+    student_id: student.student_id,
+    course_code: courseCode,
+    course_name: courseName,
+    credit_hours: creditHours,
+    grade: grade,
+    grade_point: gradePoint,
+    semester: semester,
+    academic_year: academicYear
+  };
+
+  button.disabled = true;
+  button.textContent = "Checking & Saving...";
+
+  try {
+
+    // CHECK DUPLICATE COURSE
+    const { data: duplicate, error: checkError } = await db
+      .from("academic_results")
+      .select("id")
+      .eq("student_id", student.student_id)
+      .eq("course_code", courseCode)
+      .eq("semester", semester)
+      .eq("academic_year", academicYear)
+      .limit(1)
+      .maybeSingle();
+
+    if (checkError) throw checkError;
+
+    if (duplicate) {
+      adminMsg(
+        "academicAdminMessage",
+        "This course already exists for this student, semester and academic year.",
+        true
+      );
+      return;
+    }
+
+    // INSERT RESULT
+    const { error: insertError } = await db
+      .from("academic_results")
+      .insert(row);
+
+    if (insertError) throw insertError;
+
+    adminMsg(
+      "academicAdminMessage",
+      "Academic result saved successfully."
+    );
+
+    this.reset();
+
+    await loadAcademicResults();
+
+  } catch (error) {
+
+    adminMsg(
+      "academicAdminMessage",
+      "Save failed: " + error.message,
+      true
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Save Academic Result";
+
+  }
+
+});
+
 
 
 /* =================================
@@ -2764,11 +3137,6 @@ async function loadGPAAcademicYears() {
     option.textContent = year;
     yearSelect.appendChild(option);
   });
-
-  // Auto-select the only available year; otherwise retain current valid choice.
-  if (years.length === 1) {
-    yearSelect.value = years[0];
-  }
 }
 
 document.getElementById("gpaStudent")
@@ -2825,6 +3193,51 @@ function refreshSemesterDropdown(selectId, student) {
     }
 }
 
+/* ACADEMIC RESULT STUDENT */
+
+function refreshAcademicSemester() {
+
+    const selectedId =
+        document.getElementById("academicStudent").value;
+
+    const student = allStudents.find(
+        s => String(s.id) === String(selectedId)
+    );
+
+    refreshSemesterDropdown(
+        "academicSemester",
+        student
+    );
+}
+
+/* GPA STUDENT */
+
+function refreshGPASemester() {
+
+    const selectedId =
+        document.getElementById("gpaStudent").value;
+
+    const student = allStudents.find(
+        s => String(s.student_id) === String(selectedId)
+    );
+
+    refreshSemesterDropdown(
+        "gpaSemester",
+        student
+    );
+}
+refreshAcademicSemester();
+refreshGPASemester();
+  
+/* EVENT LISTENERS */
+
+document.getElementById("academicStudent")
+.addEventListener("change", refreshAcademicSemester);
+
+document.getElementById("gpaStudent")
+.addEventListener("change", refreshGPASemester);
+
+  
 /* =================================
    BULK ACADEMIC RESULTS ENTRY
 ================================= */
@@ -3203,13 +3616,6 @@ async function saveBulkResults() {
       totalCredits + ". Semester GPA: " + gpa.toFixed(2)
     );
 
-    // Keep Bulk Entry and GPA Calculator linked to the same student.
-    const gpaStudentSelect = document.getElementById("gpaStudent");
-    gpaStudentSelect.value = student.student_id;
-    document.getElementById("gpaSemester").value = String(semester);
-    await loadGPAAcademicYears();
-    document.getElementById("gpaAcademicYear").value = academicYear;
-
     document.getElementById("bulkCourses").innerHTML = "";
 
     addBulkCourse();
@@ -3218,6 +3624,9 @@ async function saveBulkResults() {
 
     calculateBulkPreview();
 
+    if (typeof loadAcademicResults === "function") {
+      await loadAcademicResults();
+    }
 
   } catch (error) {
 
@@ -3244,13 +3653,7 @@ document.getElementById("saveBulkResults")
   .addEventListener("click", saveBulkResults);
 
 document.getElementById("bulkStudent")
-  .addEventListener("change", async function() {
-    updateBulkSemester();
-    const gpaStudent = document.getElementById("gpaStudent");
-    gpaStudent.value = this.value;
-    refreshGPASemester();
-    await loadGPAAcademicYears();
-  });
+  .addEventListener("change", updateBulkSemester);
 
 /* INITIALIZE */
 
@@ -3259,6 +3662,212 @@ populateBulkStudents();
 addBulkCourse();
 addBulkCourse();
 addBulkCourse();
+
+
+
+/* =================================
+   ADMIN MEAL TRACKING + QR SCANNER
+================================= */
+let adminMealQrScanner = null;
+let adminMealScannerRunning = false;
+let adminMealRecordsCache = [];
+let adminMealScanBusy = false;
+
+function adminMealToday() {
+  // Use the browser's local calendar date for the campus admin device.
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function adminMealShowMessage(message, isError = false) {
+  const el = document.getElementById("adminMealScanMessage");
+  el.textContent = message;
+  el.style.color = isError ? "#dc2626" : "#047857";
+}
+
+async function adminMealStudentPhoto(student) {
+  if (!student?.photo_url) return "";
+  // student-photos bucket supports private files through signed URLs.
+  const { data, error } = await db.storage.from("student-photos")
+    .createSignedUrl(student.photo_url, 3600);
+  if (!error && data?.signedUrl) return data.signedUrl;
+  // If photo_url is already a public URL, use it as a fallback.
+  if (/^https?:\/\//i.test(student.photo_url)) return student.photo_url;
+  return "";
+}
+
+async function showAdminMealStudent(student, mealType, statusText) {
+  const box = document.getElementById("adminMealStudentInfo");
+  box.style.display = "block";
+  document.getElementById("adminMealStudentName").textContent = safeText(student.full_name);
+  document.getElementById("adminMealStudentId").textContent = safeText(student.student_id);
+  document.getElementById("adminMealStudentDepartment").textContent = safeText(student.department);
+  document.getElementById("adminMealStudentMeal").textContent = mealType;
+  document.getElementById("adminMealStudentStatus").textContent = statusText;
+  const photo = document.getElementById("adminMealStudentPhoto");
+  photo.src = await adminMealStudentPhoto(student);
+  photo.alt = student.full_name ? `Photo of ${student.full_name}` : "Student photo";
+  photo.onerror = () => { photo.removeAttribute("src"); photo.alt = "No student photo available"; };
+}
+
+async function recordAdminMeal(scannedStudentId) {
+  const studentId = String(scannedStudentId || "").trim();
+  if (!studentId) return;
+  const mealType = document.getElementById("adminMealType").value;
+  const student = allStudents.find(s => String(s.student_id).trim().toLowerCase() === studentId.toLowerCase());
+
+  if (!student) {
+    document.getElementById("adminMealStudentInfo").style.display = "none";
+    adminMealShowMessage(`Student ID ${studentId} was not found in the students table.`, true);
+    return;
+  }
+
+  const date = adminMealToday();
+  const { data: existing, error: checkError } = await db.from("meals_recorded")
+    .select("id,student_id,meal_type,meal_date")
+    .eq("student_id", student.student_id)
+    .eq("meal_type", mealType)
+    .eq("meal_date", date)
+    .maybeSingle();
+
+  if (checkError) {
+    await showAdminMealStudent(student, mealType, "Could not check existing record");
+    adminMealShowMessage("Unable to check meal history: " + checkError.message, true);
+    return;
+  }
+
+  if (existing) {
+    await showAdminMealStudent(student, mealType, "⚠️ Already recorded today");
+    adminMealShowMessage(`⚠️ Duplicate: ${student.full_name} (${student.student_id}) already recorded ${mealType} today. No second record was added.`, true);
+    return;
+  }
+
+  const { error: insertError } = await db.from("meals_recorded").insert({
+    student_id: student.student_id,
+    meal_type: mealType,
+    meal_date: date,
+    recorded_at: new Date().toISOString(),
+    recorded_by: "Admin Dashboard",
+    meal_time: new Date().toISOString()
+  });
+
+  if (insertError) {
+    if (insertError.code === "23505") {
+      await showAdminMealStudent(student, mealType, "⚠️ Already recorded today");
+      adminMealShowMessage(`⚠️ Duplicate: ${student.full_name} (${student.student_id}) already recorded ${mealType} today. No duplicate was added.`, true);
+      await loadAdminMealRecords();
+      return;
+    }
+    await showAdminMealStudent(student, mealType, "Record failed");
+    adminMealShowMessage("Meal record could not be saved: " + insertError.message, true);
+    return;
+  }
+
+  await showAdminMealStudent(student, mealType, "✅ Recorded successfully");
+  adminMealShowMessage(`✅ ${student.full_name} (${student.student_id}) recorded for ${mealType}.`);
+  await loadAdminMealRecords();
+}
+
+async function startAdminMealScanner() {
+  if (adminMealScannerRunning) return;
+  if (typeof Html5Qrcode === "undefined") {
+    adminMealShowMessage("QR scanner library did not load. Check internet connection and reload the page.", true);
+    return;
+  }
+  adminMealQrScanner = new Html5Qrcode("adminMealQrReader");
+  adminMealShowMessage("Opening camera… allow camera access and point it at the student QR code.");
+  try {
+    await adminMealQrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      async decodedText => {
+        if (adminMealScanBusy) return;
+        adminMealScanBusy = true;
+        try { await recordAdminMeal(decodedText); }
+        catch (err) { adminMealShowMessage("Scan error: " + err.message, true); }
+        finally { setTimeout(() => { adminMealScanBusy = false; }, 1800); }
+      },
+      () => {}
+    );
+    adminMealScannerRunning = true;
+    adminMealShowMessage("Scanner active. Scan a student's QR code.");
+  } catch (err) {
+    adminMealShowMessage("Camera could not start: " + err.message + ". Use HTTPS and allow camera permission.", true);
+  }
+}
+
+async function stopAdminMealScanner() {
+  if (adminMealQrScanner && adminMealScannerRunning) {
+    try { await adminMealQrScanner.stop(); await adminMealQrScanner.clear(); }
+    catch (err) { console.warn("Scanner stop warning:", err); }
+  }
+  adminMealScannerRunning = false;
+  adminMealQrScanner = null;
+  adminMealShowMessage("Scanner stopped.");
+}
+
+function renderAdminMealRecords() {
+  const host = document.getElementById("adminMealRecords");
+  const search = document.getElementById("adminMealSearch").value.trim().toLowerCase();
+  const filtered = adminMealRecordsCache.filter(r => {
+    const student = allStudents.find(s => String(s.student_id) === String(r.student_id));
+    return [r.student_id, student?.full_name, r.meal_type, r.meal_date]
+      .join(" ").toLowerCase().includes(search);
+  });
+  if (!filtered.length) {
+    host.innerHTML = '<p>No meal records found for today.</p>';
+    return;
+  }
+  const table = document.createElement("table");
+  table.style.width = "100%";
+  table.innerHTML = "<thead><tr><th>Photo</th><th>Student Name</th><th>Student ID</th><th>Meal</th><th>Date</th><th>Time</th></tr></thead>";
+  const tbody = document.createElement("tbody");
+  filtered.forEach(r => {
+    const student = allStudents.find(s => String(s.student_id) === String(r.student_id));
+    const tr = document.createElement("tr");
+    const photoCell = document.createElement("td");
+    const img = document.createElement("img");
+    img.alt = "Student";
+    img.style.cssText = "width:42px;height:48px;object-fit:cover;border-radius:6px;background:#e2e8f0";
+    if (student?.photo_url) adminMealStudentPhoto(student).then(url => { if (url) img.src = url; });
+    photoCell.appendChild(img);
+    const nameCell = document.createElement("td"); nameCell.textContent = safeText(student?.full_name);
+    const idCell = document.createElement("td"); idCell.textContent = safeText(r.student_id);
+    const mealCell = document.createElement("td"); mealCell.textContent = safeText(r.meal_type);
+    const dateCell = document.createElement("td"); dateCell.textContent = safeText(r.meal_date);
+    const timeCell = document.createElement("td");
+    const timeValue = r.meal_time || r.recorded_at;
+    timeCell.textContent = timeValue ? new Date(timeValue).toLocaleTimeString() : "—";
+    tr.append(photoCell, nameCell, idCell, mealCell, dateCell, timeCell);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  host.replaceChildren(table);
+}
+
+async function loadAdminMealRecords() {
+  const date = adminMealToday();
+  const { data, error } = await db.from("meals_recorded")
+    .select("id,student_id,meal_type,meal_date,recorded_at,meal_time")
+    .eq("meal_date", date)
+    .order("recorded_at", { ascending: false });
+  if (error) {
+    document.getElementById("adminMealRecords").textContent = "Could not load meal records: " + error.message;
+    adminMealShowMessage("Meal record loading failed. Check Supabase permissions.", true);
+    return;
+  }
+  adminMealRecordsCache = data || [];
+  document.getElementById("adminBreakfastCount").textContent = adminMealRecordsCache.filter(r => r.meal_type === "Breakfast").length;
+  document.getElementById("adminLunchCount").textContent = adminMealRecordsCache.filter(r => r.meal_type === "Lunch").length;
+  document.getElementById("adminDinnerCount").textContent = adminMealRecordsCache.filter(r => r.meal_type === "Dinner").length;
+  document.getElementById("adminTotalMealCount").textContent = adminMealRecordsCache.length;
+  renderAdminMealRecords();
+}
+
+document.getElementById("startAdminMealScanner").addEventListener("click", startAdminMealScanner);
+document.getElementById("stopAdminMealScanner").addEventListener("click", stopAdminMealScanner);
+document.getElementById("refreshAdminMeals").addEventListener("click", loadAdminMealRecords);
+document.getElementById("adminMealSearch").addEventListener("input", renderAdminMealRecords);
 
 </script>
 </body>
