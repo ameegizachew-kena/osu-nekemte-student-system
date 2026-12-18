@@ -1119,21 +1119,30 @@ th{
       <p class="subtitle">Register and manage student meals.</p>
 
       <div class="panel">
-        <h2>🍽️ Record Student Meal</h2>
-
+        <h2>🍽️ QR Meal Scanner</h2>
+        <p>Choose meal type, then scan the Student ID QR code. Each student can receive each meal only once per day.</p>
+        <label for="mealType">Meal Type</label>
+        <select id="mealType" required>
+          <option value="">Choose meal</option>
+          <option value="Breakfast">Breakfast - Ciree</option>
+          <option value="Lunch">Lunch - Laaqana</option>
+          <option value="Dinner">Dinner - Irbaata</option>
+        </select>
+        <div id="mealQrReader" style="max-width:500px;margin:15px 0"></div>
+        <button class="primary" id="startMealScannerButton" type="button" onclick="startMealQrScanner()">Start Meal QR Scanner</button>
+        <button class="secondary" type="button" onclick="stopMealQrScanner()">Stop Scanner</button>
+        <p id="mealScanMessage" role="status" style="margin:12px 0"></p>
+        <div id="mealScannedStudent" style="display:none;align-items:center;gap:14px;padding:12px;border:1px solid #d8e0e8;border-radius:10px;margin:12px 0;background:#f8fafc">
+          <img id="mealScannedPhoto" alt="Student photo" src="" style="width:76px;height:90px;object-fit:cover;border-radius:8px;background:#e2e8f0">
+          <div><strong id="mealScannedName"></strong><p id="mealScannedId" style="margin-top:6px;color:#64748b"></p><span id="mealScanStatus" style="display:inline-block;margin-top:8px;padding:5px 9px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:12px;font-weight:bold"></span></div>
+        </div>
+        <hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0">
+        <h2>Manual Meal Entry</h2>
         <form id="mealForm">
 
           <label for="mealStudent">Select Student</label>
           <select id="mealStudent" required>
             <option value="">Loading students...</option>
-          </select>
-
-          <label for="mealType">Meal Type</label>
-          <select id="mealType" required>
-            <option value="">Choose meal</option>
-            <option value="Breakfast">Breakfast - Ciree</option>
-            <option value="Lunch">Lunch - Laaqana</option>
-            <option value="Dinner">Dinner - Irbaata</option>
           </select>
 
           <button type="submit" class="primary">
@@ -1923,7 +1932,7 @@ async function loadMealStudents() {
 
   const {data,error} = await supabaseClient
     .from("students")
-    .select("student_id,full_name")
+    .select("student_id,full_name,photo_url")
     .order("full_name");
 
   if (error) {
@@ -1949,67 +1958,106 @@ async function loadMealStudents() {
 }
 
 
-/* SAVE MEAL */
+/* MEAL RECORDING + QR SCANNER */
+let mealQrScanner = null;
+let mealScanBusy = false;
 
-document.getElementById("mealForm")
-.addEventListener("submit",async e=>{
+function showMealScannedStudent(student, statusText, statusColor) {
+  const box = document.getElementById("mealScannedStudent");
+  box.style.display = "flex";
+  document.getElementById("mealScannedName").textContent = student.full_name || "Student";
+  document.getElementById("mealScannedId").textContent = "Student ID: " + student.student_id;
+  const photo = document.getElementById("mealScannedPhoto");
+  photo.src = student.photo_url || "";
+  photo.style.display = student.photo_url ? "block" : "none";
+  const badge = document.getElementById("mealScanStatus");
+  badge.textContent = statusText;
+  badge.style.background = statusColor || "#e0f2fe";
+  badge.style.color = statusColor === "#fee2e2" ? "#991b1b" : "#075985";
+}
 
-  e.preventDefault();
-
-  const studentId = document.getElementById("mealStudent").value;
+async function recordMealByStudentId(studentId) {
+  const message = document.getElementById("mealScanMessage");
   const mealType = document.getElementById("mealType").value;
-  const message = document.getElementById("mealMessage");
-
-  if (!studentId || !mealType) return;
-
-  message.textContent = "Saving meal record...";
-
+  if (!mealType) { message.textContent = "Please select Breakfast, Lunch or Dinner first."; return; }
+  const normalizedId = String(studentId || "").trim();
+  const student = mealStudents.find(s => String(s.student_id).toLowerCase() === normalizedId.toLowerCase());
+  if (!student) { message.textContent = "Student ID not found: " + normalizedId; return; }
+  showMealScannedStudent(student, "Checking meal...", "#e0f2fe");
+  message.textContent = "Checking student and meal record...";
   try {
-
     const today = localDateKey();
-
-    const {data:existing,error:checkError} = await supabaseClient
-      .from("meals_recorded")
-      .select("id")
-      .eq("student_id",studentId)
-      .eq("meal_type",mealType)
-      .eq("meal_date",today)
-      .limit(1);
-
+    const {data: existing, error: checkError} = await supabaseClient.from("meals_recorded")
+      .select("id").eq("student_id", student.student_id).eq("meal_type", mealType).eq("meal_date", today).limit(1);
     if (checkError) throw checkError;
-
     if (existing?.length) {
-      message.textContent = "This meal is already recorded today.";
+      showMealScannedStudent(student, "ALREADY RECORDED TODAY", "#fee2e2");
+      message.textContent = "⚠️ Duplicate: " + student.full_name + " already received " + mealType + " today. No new record added.";
       return;
     }
-
-    const {error} = await supabaseClient
-      .from("meals_recorded")
-      .insert({
-        student_id:studentId,
-        meal_type:mealType,
-        meal_date:today
-      });
-
-    if (error) throw error;
-
-    message.textContent = "Meal recorded successfully.";
-
-    e.target.reset();
-
+    const {error: insertError} = await supabaseClient.from("meals_recorded").insert({
+      student_id: student.student_id, meal_type: mealType, meal_date: today
+    });
+    if (insertError) {
+      // Database unique index may reject a concurrent duplicate scan.
+      if (insertError.code === "23505") {
+        showMealScannedStudent(student, "ALREADY RECORDED TODAY", "#fee2e2");
+        message.textContent = "⚠️ Duplicate scan detected. No extra meal was added.";
+        return;
+      }
+      throw insertError;
+    }
+    showMealScannedStudent(student, "MEAL RECORDED ✓", "#dcfce7");
+    document.getElementById("mealScanStatus").style.color = "#166534";
+    message.textContent = "✓ " + student.full_name + " (" + student.student_id + ") recorded for " + mealType + ".";
     await loadMeals();
     await loadOverviewStats();
-
   } catch(err) {
-
-    console.error("Meal save:",err);
-
-    message.textContent = "Error: " + err.message;
-
+    console.error("Meal scan record:", err);
+    message.textContent = "Could not record meal: " + err.message;
   }
+}
 
+async function startMealQrScanner() {
+  const message = document.getElementById("mealScanMessage");
+  if (!document.getElementById("mealType").value) { message.textContent = "Select meal type before scanning."; return; }
+  if (typeof Html5Qrcode === "undefined") { message.textContent = "QR scanner library did not load. Check internet connection."; return; }
+  if (mealQrScanner) { message.textContent = "Meal scanner is already running."; return; }
+  mealQrScanner = new Html5Qrcode("mealQrReader");
+  try {
+    await mealQrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},async decodedText=>{
+      if (mealScanBusy) return;
+      mealScanBusy = true;
+      await recordMealByStudentId(decodedText.trim());
+      setTimeout(()=>{mealScanBusy=false;},1800);
+    },()=>{});
+    message.textContent = "Camera started. Scan the Student ID QR code.";
+  } catch(err) {
+    console.error("Meal QR scanner:",err);
+    message.textContent = "Could not start camera: " + err;
+    mealQrScanner = null;
+  }
+}
+
+async function stopMealQrScanner() {
+  if (!mealQrScanner) return;
+  try { if (mealQrScanner.isScanning) await mealQrScanner.stop(); await mealQrScanner.clear(); }
+  catch(err) { console.warn("Meal scanner stop:",err); }
+  mealQrScanner = null;
+  document.getElementById("mealScanMessage").textContent = "Meal scanner stopped.";
+}
+
+/* MANUAL SAVE - USES SAME DUPLICATE CHECK */
+document.getElementById("mealForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const studentId = document.getElementById("mealStudent").value;
+  const message = document.getElementById("mealMessage");
+  if (!studentId || !document.getElementById("mealType").value) return;
+  message.textContent = "Saving meal record...";
+  await recordMealByStudentId(studentId);
+  message.textContent = document.getElementById("mealScanMessage").textContent;
+  await loadMeals();
 });
-
 
 /* LOAD MEALS */
 
@@ -2405,6 +2453,8 @@ async function generateStudentCard(){
 
 }
 
+
+
 /* PRINT PHYSICAL STUDENT ID CARD */
 
 async function printStudentCard() {
@@ -2559,6 +2609,7 @@ async function printStudentCard() {
   }
 
 }
+
 
 
 /* DOWNLOAD STUDENT ID CARD AS TWO-PAGE PDF */
