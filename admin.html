@@ -1035,91 +1035,84 @@ textarea::placeholder {
       Withdrawal requests will appear here.
     </div>
   </section>
+  
 
 <!-- ACADEMIC RESULTS MANAGEMENT -->
 <section class="student-card dashboard-section" id="academic">
-  <h2>Academic Results Management</h2>
-  <p>Enter and manage students' semester results.</p>
 
-  <form id="academicAdminForm">
+<!-- =================================
+     BULK ACADEMIC RESULTS ENTRY
+================================= -->
 
-    <label>Search Student (Name or Student ID)</label>
-<input
-  type="search"
-  id="academicStudentSearch"
-  placeholder="Type student name or ID..."
-  autocomplete="off"
->
+<div class="card">
 
-<label>Select Student</label>
-<select id="academicStudent" required>
-  <option value="">Loading students...</option>
-</select>
+  <h2>Bulk Academic Results Entry</h2>
 
-    <label>Course Code</label>
-    <input id="courseCode"
-      placeholder="Example: MATH101" required>
+  <p>Enter all courses for one student and semester.</p>
 
-    <label>Course Name</label>
-    <input id="courseName"
-      placeholder="Enter course name" required>
-
-    <label>Credit Hours</label>
-    <input id="creditHours"
-      type="number" min="0.5" step="0.5"
-      placeholder="Example: 3" required>
-
-    <label>Grade</label>
-    <select id="courseGrade" required>
-      <option value="">Select Grade</option>
-      <option value="A+">A+</option>
-      <option value="A">A</option>
-      <option value="A-">A-</option>
-      <option value="B+">B+</option>
-      <option value="B">B</option>
-      <option value="B-">B-</option>
-      <option value="C+">C+</option>
-      <option value="C">C</option>
-      <option value="C-">C-</option>
-      <option value="D">D</option>
-      <option value="F">F</option>
+  <div class="form-group">
+    <label>Student</label>
+    <select id="bulkStudent" required>
+      <option value="">Select Student</option>
     </select>
+  </div>
 
-    <label>Grade Point</label>
-    <input id="gradePoint"
-      type="number" min="0" max="4" step="0.01"
-      placeholder="Official grade point" required>
-
+  <div class="form-group">
     <label>Semester</label>
-    <select id="academicSemester" required>
-      <option value="">Select Semester</option>
-      <option value="Semester 1">Semester 1</option>
-      <option value="Semester 2">Semester 2</option>
+    <select id="bulkSemester" required>
+      <option value="1">Semester 1</option>
+      <option value="2">Semester 2</option>
+      <option value="3">Semester 3</option>
+      <option value="4">Semester 4</option>
+      <option value="5">Semester 5</option>
+      <option value="6">Semester 6</option>
+      <option value="7">Semester 7</option>
+      <option value="8">Semester 8</option>
     </select>
+  </div>
 
+  <div class="form-group">
     <label>Academic Year</label>
-    <input id="academicYear"
-      placeholder="Example: 2026/2027" required>
+    <input
+      type="text"
+      id="bulkAcademicYear"
+      placeholder="2026/2027"
+      required
+    >
+  </div>
 
-    <button class="primary" type="submit">
-      Save Academic Result
-    </button>
+  <div id="bulkCourses"></div>
 
-  </form>
-
-  <div id="academicAdminMessage" class="message"></div>
-
-  <h3>Saved Academic Results</h3>
-
-  <button type="button" class="refresh"
-    id="refreshAcademic">
-    Refresh Results
+  <button type="button" id="addBulkCourse">
+    + Add Course
   </button>
 
-  <div id="academicAdminList" class="record-list">
-    Academic results will appear here.
+  <div class="card" style="margin-top:20px;">
+    <h3>Semester Summary</h3>
+
+    <p>Total Courses:
+      <strong id="bulkTotalCourses">0</strong>
+    </p>
+
+    <p>Total Credit Hours:
+      <strong id="bulkTotalCredits">0</strong>
+    </p>
+
+    <p>Semester GPA:
+      <strong id="bulkPreviewGPA">0.00</strong>
+    </p>
   </div>
-  
+
+  <button type="button" id="saveBulkResults">
+    Save All Academic Results
+  </button>
+
+  <div id="bulkResultMessage"></div>
+
+</div>
+
+
+
   <!-- GPA AND CGPA CALCULATOR -->
 
 <div class="section-panel">
@@ -1138,34 +1131,57 @@ textarea::placeholder {
 <select id="gpaStudent">
   <option value="">Select Student</option>
 </select>
+<label>Calculate Semester GPA</label>
 
-  <button type="button"
-    class="primary"
-    id="calculateGPA">
-    Calculate GPA & CGPA
-  </button>
+<select id="gpaSemester">
+  <option value="">Select Semester</option>
+  <option value="1">Semester 1</option>
+  <option value="2">Semester 2</option>
+  <option value="3">Semester 3</option>
+  <option value="4">Semester 4</option>
+  <option value="5">Semester 5</option>
+  <option value="6">Semester 6</option>
+  <option value="7">Semester 7</option>
+  <option value="8">Semester 8</option>
+</select>
 
-  <div id="gpaMessage" class="message"></div>
+<label for="gpaAcademicYear">Academic Year</label>
 
-  <div class="stats">
-    <div class="stat">
-      Semester GPA
-      <strong id="semesterGPA">0.00</strong>
-    </div>
+<select id="gpaAcademicYear">
+  <option value="">Select Academic Year</option>
+</select>
 
-    <div class="stat">
-      Cumulative GPA (CGPA)
-      <strong id="cumulativeGPA">0.00</strong>
-    </div>
+<button type="button"
+  class="primary"
+  id="calculateGPA">
+  Calculate GPA & CGPA
+</button>
 
-    <div class="stat">
-      Total Credit Hours
-      <strong id="totalCredits">0</strong>
-    </div>
+<div id="gpaMessage" class="message"></div>
+
+<div class="stats">
+
+  <div class="stat">
+    Semester GPA
+    <strong id="semesterGPA">0.00</strong>
+  </div>
+
+  <div class="stat">
+    Cumulative GPA (CGPA)
+    <strong id="cumulativeGPA">0.00</strong>
+  </div>
+
+  <div class="stat">
+    Total Credit Hours
+    <strong id="totalCredits">0</strong>
+  </div>
+
+  <div class="stat">
+    Total Courses
+    <strong id="totalCourses">0</strong>
   </div>
 
 </div>
-</section>
 
   <!-- PAYMENT MANAGEMENT -->
 
@@ -1392,7 +1408,6 @@ async function checkAdmin() {
     try {
       await loadStudents();
       populateAcademicStudents();
-      await loadAcademicResults();
       await loadVerificationRecords();
       await loadTranscriptRecords();
       await loadWithdrawalRequests();
@@ -2450,393 +2465,243 @@ checkAdmin().then(() => {
 
 
 /* =================================
-   STUDENT SEARCH FOR ACADEMIC & GPA
+   ACADEMIC STUDENT SEARCH
 ================================= */
 
 function fillStudentSelect(selectId, searchId, valueKey) {
-
   const select = document.getElementById(selectId);
   const searchInput = document.getElementById(searchId);
 
   if (!select || !searchInput) return;
 
-  // Keep previously selected student
   const previousValue = select.value;
-
-  // Get search text
   const searchText = searchInput.value.trim().toLowerCase();
 
-  // Filter students by name or Student ID
-  const filteredStudents = allStudents.filter(student => {
-
+  const filtered = allStudents.filter(student => {
     const name = String(student.full_name || "").toLowerCase();
-    const studentId = String(student.student_id || "").toLowerCase();
+    const sid = String(student.student_id || "").toLowerCase();
 
-    return (
-      name.includes(searchText) ||
-      studentId.includes(searchText)
-    );
+    return name.includes(searchText) || sid.includes(searchText);
   });
-
-  // Clear old options
-  select.replaceChildren();
-
-  const firstOption = document.createElement("option");
-  firstOption.value = "";
-  firstOption.textContent = searchText
-    ? "Select matching student"
-    : "Select Student";
-
-  select.appendChild(firstOption);
-
-  // Add matching students
-  filteredStudents.forEach(student => {
-
-    const option = document.createElement("option");
-
-    option.value = student[valueKey];
-
-    option.textContent =
-      safeText(student.full_name) +
-      " - " + safeText(student.student_id);
-
-    select.appendChild(option);
-  });
-
-  // Restore selected student if still in search results
-  if (
-    previousValue &&
-    filteredStudents.some(
-      student => String(student[valueKey]) === previousValue
-    )
-  ) {
-    select.value = previousValue;
-  }
-
-  if (filteredStudents.length === 0) {
-    const emptyOption = document.createElement("option");
-    emptyOption.value = "";
-    emptyOption.textContent = "No matching student found";
-    emptyOption.disabled = true;
-    select.appendChild(emptyOption);
-  }
-}
-
-
-/* ACADEMIC RESULTS STUDENT SEARCH */
-
-function populateAcademicStudents() {
-
-  fillStudentSelect(
-    "academicStudent",
-    "academicStudentSearch",
-    "id"
-  );
-
-  populateGPAStudents();
-}
-
-
-/* GPA & CGPA STUDENT SEARCH */
-
-function populateGPAStudents() {
-
-  fillStudentSelect(
-    "gpaStudent",
-    "gpaStudentSearch",
-    "student_id"
-  );
-}
-
-
-/* SEARCH INPUT EVENTS */
-
-document.getElementById("academicStudentSearch")
-.addEventListener("input", function() {
-
-  fillStudentSelect(
-    "academicStudent",
-    "academicStudentSearch",
-    "id"
-  );
-
-});
-
-
-document.getElementById("gpaStudentSearch")
-.addEventListener("input", function() {
-
-  fillStudentSelect(
-    "gpaStudent",
-    "gpaStudentSearch",
-    "student_id"
-  );
-
-});
-
-async function loadAcademicResults() {
-  const box = document.getElementById("academicAdminList");
-  
-  box.textContent = "Loading academic results...";
-
-  try {
-    const { data, error } = await db
-      .from("academic_results")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    box.replaceChildren();
-
-    if (!data || data.length === 0) {
-      box.textContent = "No academic results found.";
-      return;
-    }
-    
-    data.forEach(result => {
-      const item = document.createElement("div");
-      item.className = "record-item";
-
-      const student = allStudents.find(
-        s => s.student_id === result.student_id
-      );
-
-      const heading = document.createElement("h3");
-      heading.textContent =
-        safeText(student?.full_name) +
-        " - " + safeText(result.student_id);
-
-      const details = document.createElement("p");
-
-      details.textContent =
-        "Course: " + safeText(result.course_name) +
-        " | Code: " + safeText(result.course_code) +
-        " | Credit Hours: " + safeText(result.credit_hours) +
-        " | Grade: " + safeText(result.grade) +
-        " | Grade Point: " + safeText(result.grade_point) +
-        " | Semester: " + safeText(result.semester) +
-        " | Academic Year: " + safeText(result.academic_year);
-
-      item.append(heading, details);
-      box.appendChild(item);
-    });
-
-  } catch (error) {
-    box.textContent =
-      "Unable to load academic results: " + error.message;
-  }
-}
-
-
-document.getElementById("academicAdminForm")
-.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const button = this.querySelector("button[type='submit']");
-
-  const studentDatabaseId =
-    document.getElementById("academicStudent").value;
-
-  const student = allStudents.find(
-    s => String(s.id) === studentDatabaseId
-  );
-
-  if (!student) {
-    adminMsg(
-      "academicAdminMessage",
-      "Please select a valid student.",
-      true
-    );
-    return;
-  }
-
-  const creditHours =
-    Number(document.getElementById("creditHours").value);
-
-  const gradePoint =
-    Number(document.getElementById("gradePoint").value);
-
-  if (
-    !Number.isFinite(creditHours) ||
-    creditHours <= 0 ||
-    !Number.isFinite(gradePoint) ||
-    gradePoint < 0 ||
-    gradePoint > 4
-  ) {
-    adminMsg(
-      "academicAdminMessage",
-      "Enter valid credit hours and grade point.",
-      true
-    );
-    return;
-  }
-
-  const row = {
-    auth_user_id: student.auth_user_id,
-    student_id: student.student_id,
-    course_code: document.getElementById("courseCode").value.trim(),
-    course_name: document.getElementById("courseName").value.trim(),
-    credit_hours: creditHours,
-    grade: document.getElementById("courseGrade").value,
-    grade_point: gradePoint,
-    semester: document.getElementById("academicSemester").value,
-    academic_year: document.getElementById("academicYear").value.trim()
-  };
-
-  if (!row.auth_user_id) {
-    adminMsg(
-      "academicAdminMessage",
-      "This student has no linked login account.",
-      true
-    );
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Saving...";
-
-  try {
-    const { error } = await db
-      .from("academic_results")
-      .insert(row);
-
-    if (error) throw error;
-
-    adminMsg(
-      "academicAdminMessage",
-      "Academic result saved successfully."
-    );
-
-    this.reset();
-
-    await loadAcademicResults();
-
-  } catch (error) {
-    adminMsg(
-      "academicAdminMessage",
-      "Save failed: " + error.message,
-      true
-    );
-  } finally {
-    button.disabled = false;
-    button.textContent = "Save Academic Result";
-  }
-});
-
-document.getElementById("refreshAcademic")
-.addEventListener("click", loadAcademicResults);
-  
-  /* =================================
-   GPA AND CGPA CALCULATION
-================================= */
-
-function populateGPAStudents() {
-
-  const select = document.getElementById("gpaStudent");
 
   select.replaceChildren();
 
   const first = document.createElement("option");
   first.value = "";
   first.textContent = "Select Student";
-
   select.appendChild(first);
 
-  allStudents.forEach(student => {
-
+  filtered.forEach(student => {
     const option = document.createElement("option");
 
-    option.value = student.student_id;
-
+    option.value = student[valueKey];
     option.textContent =
       safeText(student.full_name) +
       " - " + safeText(student.student_id);
 
     select.appendChild(option);
   });
+
+  if (filtered.some(s => String(s[valueKey]) === previousValue)) {
+    select.value = previousValue;
+  }
 }
 
+// Student list for Bulk Entry and GPA dropdowns only.
+function populateAcademicStudents() {
+  fillStudentSelect("gpaStudent", "gpaStudentSearch", "student_id");
+  populateBulkStudents();
+}
 
-async function calculateStudentGPA() {
+document.getElementById("gpaStudentSearch")
+  .addEventListener("input", populateAcademicStudents);
+
+
+/* =================================
+   GPA & CGPA CALCULATION
+   DEGREE: 8 SEMESTERS
+   DIPLOMA: 4 SEMESTERS
+================================= */
+
+async function calculateGPA() {
 
   const studentId =
     document.getElementById("gpaStudent").value;
 
+  const semester =
+    Number(document.getElementById("gpaSemester").value);
+
+  const academicYear =
+    document.getElementById("gpaAcademicYear").value;
+
   const message =
     document.getElementById("gpaMessage");
 
+  // CHECK STUDENT
   if (!studentId) {
     showMessage(message, "Please select a student.", true);
     return;
   }
 
-  showMessage(message, "Calculating GPA...");
+  if (!semester || !academicYear) {
+    showMessage(
+      message,
+      "Please select Semester and Academic Year.",
+      true
+    );
+    return;
+  }
+
+  // FIND SELECTED STUDENT
+  const student = allStudents.find(
+    s => String(s.student_id) === String(studentId)
+  );
+
+  if (!student) {
+    showMessage(message, "Student not found.", true);
+    return;
+  }
+
+  // DETECT DEGREE OR DIPLOMA
+  const level = String(
+    student.level || student.year_level || ""
+  ).toLowerCase();
+
+  const maxSemester = level.includes("diploma") ? 4 : 8;
+
+  // VALIDATE SEMESTER
+  if (
+    !Number.isInteger(semester) ||
+    semester < 1 ||
+    semester > maxSemester
+  ) {
+    showMessage(
+      message,
+      level.includes("diploma")
+        ? "Diploma students can have semesters 1-4."
+        : "Degree students can have semesters 1-8.",
+      true
+    );
+    return;
+  }
+
+  showMessage(message, "Calculating GPA and CGPA...");
 
   try {
 
+    // FETCH STUDENT RESULTS
     const { data, error } = await db
       .from("academic_results")
-      .select("credit_hours, grade_point, semester, academic_year")
+      .select(
+        "credit_hours, grade_point, semester, academic_year"
+      )
       .eq("student_id", studentId);
 
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      throw new Error("No academic results found.");
+      showMessage(
+        message,
+        "No academic results found for this student.",
+        true
+      );
+
+      document.getElementById("semesterGPA").textContent = "N/A";
+      document.getElementById("cumulativeGPA").textContent = "N/A";
+      document.getElementById("totalCredits").textContent = "0";
+      document.getElementById("totalCourses").textContent = "0";
+
+      return;
     }
 
-    const totalCredits = data.reduce(
-      (sum, row) => sum + Number(row.credit_hours),
-      0
+    // VALID RESULTS FOR STUDENT LEVEL
+    const validResults = data.filter(course =>
+      Number(course.semester) >= 1 &&
+      Number(course.semester) <= maxSemester
     );
 
-    const totalPoints = data.reduce(
-      (sum, row) =>
-        sum +
-        Number(row.credit_hours) * Number(row.grade_point),
-      0
-    );
+    // CALCULATE CGPA
+    let totalCredits = 0;
+    let totalPoints = 0;
+
+    validResults.forEach(course => {
+
+      const credit = Number(course.credit_hours);
+      const point = Number(course.grade_point);
+
+      if (
+        Number.isFinite(credit) &&
+        credit > 0 &&
+        Number.isFinite(point) &&
+        point >= 0 &&
+        point <= 4
+      ) {
+        totalCredits += credit;
+        totalPoints += credit * point;
+      }
+
+    });
 
     const cgpa = totalCredits > 0
       ? totalPoints / totalCredits
       : 0;
 
-    const latest = data[0];
-
-    const semesterRows = data.filter(row =>
-      row.semester === latest.semester &&
-      row.academic_year === latest.academic_year
+    // FILTER SELECTED SEMESTER & YEAR
+    const semesterResults = validResults.filter(course =>
+      Number(course.semester) === semester &&
+      String(course.academic_year) === String(academicYear)
     );
 
-    const semesterCredits = semesterRows.reduce(
-      (sum, row) => sum + Number(row.credit_hours),
-      0
-    );
+    // CALCULATE SEMESTER GPA
+    let semesterCredits = 0;
+    let semesterPoints = 0;
 
-    const semesterPoints = semesterRows.reduce(
-      (sum, row) =>
-        sum +
-        Number(row.credit_hours) * Number(row.grade_point),
-      0
-    );
+    semesterResults.forEach(course => {
 
-    const gpa = semesterCredits > 0
+      const credit = Number(course.credit_hours);
+      const point = Number(course.grade_point);
+
+      if (
+        Number.isFinite(credit) &&
+        credit > 0 &&
+        Number.isFinite(point) &&
+        point >= 0 &&
+        point <= 4
+      ) {
+        semesterCredits += credit;
+        semesterPoints += credit * point;
+      }
+
+    });
+
+    const semesterGPA = semesterCredits > 0
       ? semesterPoints / semesterCredits
       : 0;
 
+    // DISPLAY RESULTS
     document.getElementById("semesterGPA").textContent =
-      gpa.toFixed(2);
+      semesterCredits > 0
+        ? semesterGPA.toFixed(2)
+        : "N/A";
 
     document.getElementById("cumulativeGPA").textContent =
-      cgpa.toFixed(2);
+      totalCredits > 0
+        ? cgpa.toFixed(2)
+        : "N/A";
 
     document.getElementById("totalCredits").textContent =
-      totalCredits.toFixed(1);
+      totalCredits.toFixed(2);
 
+    document.getElementById("totalCourses").textContent =
+      validResults.length;
+
+    // SUCCESS MESSAGE
     showMessage(
       message,
-      "GPA and CGPA calculated successfully."
+      semesterCredits > 0
+        ? "GPA and CGPA calculated successfully. Semester courses: " +
+          semesterResults.length
+        : "CGPA calculated. No results found for the selected semester and academic year."
     );
 
   } catch (error) {
@@ -2850,9 +2715,551 @@ async function calculateStudentGPA() {
   }
 }
 
-
+// BUTTON EVENT
 document.getElementById("calculateGPA")
-.addEventListener("click", calculateStudentGPA);
+  .addEventListener("click", calculateGPA);
+
+  
+/* =================================
+   GPA ACADEMIC YEAR AUTO LOAD
+================================= */
+
+async function loadGPAAcademicYears() {
+  const studentId =
+    document.getElementById("gpaStudent").value;
+
+  const yearSelect =
+    document.getElementById("gpaAcademicYear");
+
+  yearSelect.innerHTML =
+    '<option value="">Select Academic Year</option>';
+
+  if (!studentId) return;
+
+  const { data, error } = await db
+    .from("academic_results")
+    .select("academic_year")
+    .eq("student_id", studentId);
+
+  if (error) {
+    showMessage(
+      document.getElementById("gpaMessage"),
+      "Could not load academic years: " + error.message,
+      true
+    );
+    return;
+  }
+
+  const years = [...new Set(
+    (data || [])
+      .map(row => row.academic_year)
+      .filter(Boolean)
+  )];
+
+  years.sort().reverse();
+
+  years.forEach(year => {
+    const option = document.createElement("option");
+    option.value = year;
+    option.textContent = year;
+    yearSelect.appendChild(option);
+  });
+
+  // Auto-select the only available year; otherwise retain current valid choice.
+  if (years.length === 1) {
+    yearSelect.value = years[0];
+  }
+}
+
+document.getElementById("gpaStudent")
+  .addEventListener("change", loadGPAAcademicYears);
+
+  
+/* =================================
+   DYNAMIC SEMESTER SYSTEM
+   DEGREE 1-8
+   DIPLOMA 1-4
+================================= */
+
+function getAcademicSemesterLimit(student) {
+    if (!student) return 8;
+
+    const level = String(
+        student.level || student.year_level || ""
+    ).toLowerCase();
+
+    if (level.includes("diploma")) {
+        return 4;
+    }
+
+    return 8;
+}
+
+function refreshSemesterDropdown(selectId, student) {
+
+    const select = document.getElementById(selectId);
+
+    if (!select) return;
+
+    const maxSemester =
+        getAcademicSemesterLimit(student);
+
+    const oldValue = Number(select.value);
+
+    select.innerHTML = "";
+
+    for (let i = 1; i <= maxSemester; i++) {
+
+        const option = document.createElement("option");
+
+        option.value = i;
+        option.textContent = "Semester " + i;
+
+        select.appendChild(option);
+    }
+
+    if (oldValue >= 1 && oldValue <= maxSemester) {
+        select.value = oldValue;
+    } else {
+        select.value = "1";
+    }
+}
+
+/* =================================
+   BULK ACADEMIC RESULTS ENTRY
+================================= */
+
+const bulkGradePoints = {
+  "A+": 4.00,
+  "A": 4.00,
+  "A-": 3.75,
+  "B+": 3.50,
+  "B": 3.00,
+  "B-": 2.75,
+  "C+": 2.50,
+  "C": 2.00,
+  "C-": 1.75,
+  "D": 1.00,
+  "F": 0.00
+};
+
+function bulkAdminMessage(message, error = false) {
+  const el = document.getElementById("bulkResultMessage");
+
+  if (!el) return;
+
+  el.textContent = message;
+  el.style.color = error ? "#dc2626" : "#087f67";
+  el.style.marginTop = "15px";
+}
+
+/* FILL STUDENTS */
+
+function populateBulkStudents() {
+
+  const select = document.getElementById("bulkStudent");
+
+  if (!select || !Array.isArray(allStudents)) return;
+
+  select.innerHTML = '<option value="">Select Student</option>';
+
+  allStudents.forEach(student => {
+
+    const option = document.createElement("option");
+
+    option.value = student.student_id;
+
+    option.textContent =
+      student.student_id + " - " + student.full_name;
+
+    select.appendChild(option);
+
+  });
+
+  updateBulkSemester();
+}
+
+/* DEGREE / DIPLOMA SEMESTERS */
+
+function updateBulkSemester() {
+
+  const studentId =
+    document.getElementById("bulkStudent").value;
+
+  const student = allStudents.find(
+    s => String(s.student_id) === String(studentId)
+  );
+
+  const select = document.getElementById("bulkSemester");
+
+  if (!select) return;
+
+  const level = String(
+    student?.level || student?.year_level || ""
+  ).toLowerCase();
+
+  const maxSemester = level.includes("diploma") ? 4 : 8;
+
+  const oldValue = Number(select.value) || 1;
+
+  select.innerHTML = "";
+
+  for (let i = 1; i <= maxSemester; i++) {
+
+    const option = document.createElement("option");
+
+    option.value = i;
+    option.textContent = "Semester " + i;
+
+    select.appendChild(option);
+  }
+
+  select.value = oldValue <= maxSemester ? oldValue : 1;
+}
+
+/* ADD COURSE ROW */
+
+function addBulkCourse() {
+
+  const container = document.getElementById("bulkCourses");
+
+  const row = document.createElement("div");
+
+  row.className = "bulk-course-row";
+
+  row.style.cssText =
+    "border:1px solid #ddd;padding:15px;margin:12px 0;border-radius:10px;";
+
+  row.innerHTML = `
+    <h4>Course</h4>
+
+    <label>Course Code</label>
+    <input class="bulkCode" placeholder="ENG101" required>
+
+    <label>Course Name</label>
+    <input class="bulkName" placeholder="English" required>
+
+    <label>Credit Hours</label>
+    <input class="bulkCredit" type="number"
+      min="0.5" step="0.5" value="3" required>
+
+    <label>Grade</label>
+    <select class="bulkGrade" required>
+      <option value="">Select Grade</option>
+      <option>A+</option>
+      <option>A</option>
+      <option>A-</option>
+      <option>B+</option>
+      <option>B</option>
+      <option>B-</option>
+      <option>C+</option>
+      <option>C</option>
+      <option>C-</option>
+      <option>D</option>
+      <option>F</option>
+    </select>
+
+    <label>Grade Point</label>
+    <input class="bulkPoint" type="number"
+      min="0" max="4" step="0.01" required>
+
+    <button type="button" class="bulkRemove">
+      Remove Course
+    </button>
+  `;
+
+  container.appendChild(row);
+
+  row.querySelector(".bulkGrade")
+    .addEventListener("change", function() {
+
+      const point = bulkGradePoints[this.value];
+
+      row.querySelector(".bulkPoint").value =
+        point !== undefined ? point.toFixed(2) : "";
+
+      calculateBulkPreview();
+    });
+
+  row.querySelector(".bulkCredit")
+    .addEventListener("input", calculateBulkPreview);
+
+  row.querySelector(".bulkPoint")
+    .addEventListener("input", calculateBulkPreview);
+
+  row.querySelector(".bulkRemove")
+    .addEventListener("click", function() {
+
+      row.remove();
+
+      calculateBulkPreview();
+    });
+
+  calculateBulkPreview();
+}
+
+/* CALCULATE PREVIEW */
+
+function calculateBulkPreview() {
+
+  const rows = document.querySelectorAll(".bulk-course-row");
+
+  let totalCredits = 0;
+  let totalPoints = 0;
+  let count = 0;
+
+  rows.forEach(row => {
+
+    const credit = Number(row.querySelector(".bulkCredit").value);
+    const point = Number(row.querySelector(".bulkPoint").value);
+
+    if (
+      credit > 0 &&
+      Number.isFinite(point) &&
+      point >= 0 &&
+      point <= 4
+    ) {
+
+      totalCredits += credit;
+      totalPoints += credit * point;
+      count++;
+    }
+
+  });
+
+  const gpa = totalCredits > 0
+    ? totalPoints / totalCredits
+    : 0;
+
+  document.getElementById("bulkTotalCourses").textContent = count;
+
+  document.getElementById("bulkTotalCredits").textContent =
+    totalCredits.toFixed(2);
+
+  document.getElementById("bulkPreviewGPA").textContent =
+    gpa.toFixed(2);
+}
+
+/* SAVE ALL COURSES */
+
+async function saveBulkResults() {
+
+  const studentId =
+    document.getElementById("bulkStudent").value;
+
+  const semester =
+    Number(document.getElementById("bulkSemester").value);
+
+  const academicYear =
+    document.getElementById("bulkAcademicYear").value.trim();
+
+  const student = allStudents.find(
+    s => String(s.student_id) === String(studentId)
+  );
+
+  if (!student) {
+    bulkAdminMessage("Please select a student.", true);
+    return;
+  }
+
+  if (!academicYear) {
+    bulkAdminMessage("Enter Academic Year.", true);
+    return;
+  }
+
+  const level = String(
+    student.level || student.year_level || ""
+  ).toLowerCase();
+
+  const maxSemester = level.includes("diploma") ? 4 : 8;
+
+  if (semester < 1 || semester > maxSemester) {
+    bulkAdminMessage("Invalid semester for this student.", true);
+    return;
+  }
+
+  const rows = document.querySelectorAll(".bulk-course-row");
+
+  if (!rows.length) {
+    bulkAdminMessage("Please add at least one course.", true);
+    return;
+  }
+
+  const records = [];
+  const seenCodes = new Set();
+
+  for (const row of rows) {
+
+    const courseCode =
+      row.querySelector(".bulkCode").value.trim().toUpperCase();
+
+    const courseName =
+      row.querySelector(".bulkName").value.trim();
+
+    const creditHours =
+      Number(row.querySelector(".bulkCredit").value);
+
+    const grade =
+      row.querySelector(".bulkGrade").value;
+
+    const gradePoint =
+      Number(row.querySelector(".bulkPoint").value);
+
+    if (
+      !courseCode ||
+      !courseName ||
+      !grade ||
+      !Number.isFinite(creditHours) ||
+      creditHours <= 0 ||
+      !Number.isFinite(gradePoint) ||
+      gradePoint < 0 ||
+      gradePoint > 4
+    ) {
+      bulkAdminMessage("Please check all course fields.", true);
+      return;
+    }
+
+    if (seenCodes.has(courseCode)) {
+      bulkAdminMessage(
+        "Duplicate Course Code in this form: " + courseCode,
+        true
+      );
+      return;
+    }
+
+    seenCodes.add(courseCode);
+
+    records.push({
+      student_id: student.student_id,
+      course_code: courseCode,
+      course_name: courseName,
+      credit_hours: creditHours,
+      grade: grade,
+      grade_point: gradePoint,
+      semester: semester,
+      academic_year: academicYear
+    });
+
+  }
+
+  const button = document.getElementById("saveBulkResults");
+
+  button.disabled = true;
+  button.textContent = "Checking & Saving...";
+
+  try {
+
+    // CHECK EXISTING RESULTS
+    const { data: existing, error: checkError } = await db
+      .from("academic_results")
+      .select("course_code")
+      .eq("student_id", student.student_id)
+      .eq("semester", semester)
+      .eq("academic_year", academicYear);
+
+    if (checkError) throw checkError;
+
+    const existingCodes = new Set(
+      (existing || []).map(
+        item => String(item.course_code).trim().toUpperCase()
+      )
+    );
+
+    const duplicates = records.filter(
+      item => existingCodes.has(item.course_code)
+    );
+
+    if (duplicates.length) {
+      bulkAdminMessage(
+        "Already saved course(s): " +
+        duplicates.map(item => item.course_code).join(", "),
+        true
+      );
+      return;
+    }
+
+    // INSERT ALL
+    const { error: insertError } = await db
+      .from("academic_results")
+      .insert(records);
+
+    if (insertError) throw insertError;
+
+    const totalCredits = records.reduce(
+      (sum, item) => sum + item.credit_hours, 0
+    );
+
+    const totalPoints = records.reduce(
+      (sum, item) => sum + item.credit_hours * item.grade_point, 0
+    );
+
+    const gpa = totalCredits > 0
+      ? totalPoints / totalCredits
+      : 0;
+
+    bulkAdminMessage(
+      "All " + records.length +
+      " courses saved successfully. Credits: " +
+      totalCredits + ". Semester GPA: " + gpa.toFixed(2)
+    );
+
+    // Keep Bulk Entry and GPA Calculator linked to the same student.
+    const gpaStudentSelect = document.getElementById("gpaStudent");
+    gpaStudentSelect.value = student.student_id;
+    document.getElementById("gpaSemester").value = String(semester);
+    await loadGPAAcademicYears();
+    document.getElementById("gpaAcademicYear").value = academicYear;
+
+    document.getElementById("bulkCourses").innerHTML = "";
+
+    addBulkCourse();
+    addBulkCourse();
+    addBulkCourse();
+
+    calculateBulkPreview();
+
+
+  } catch (error) {
+
+    bulkAdminMessage(
+      "Save failed: " + error.message,
+      true
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Save All Academic Results";
+
+  }
+
+}
+
+/* EVENTS */
+
+document.getElementById("addBulkCourse")
+  .addEventListener("click", addBulkCourse);
+
+document.getElementById("saveBulkResults")
+  .addEventListener("click", saveBulkResults);
+
+document.getElementById("bulkStudent")
+  .addEventListener("change", async function() {
+    updateBulkSemester();
+    const gpaStudent = document.getElementById("gpaStudent");
+    gpaStudent.value = this.value;
+    refreshGPASemester();
+    await loadGPAAcademicYears();
+  });
+
+/* INITIALIZE */
+
+populateBulkStudents();
+
+addBulkCourse();
+addBulkCourse();
+addBulkCourse();
+
 </script>
 </body>
 </html>
