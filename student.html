@@ -525,7 +525,8 @@ footer {
       <button class="active" data-section="profile">👤 Profile</button>
       <button data-section="home">🏠 Home</button>
       <button data-section="contact">📞 Contact</button>
-      <button data-section="academic">🎓 Academic</button>
+      <button data-section="academic">🎓 Academic Results</button>
+      <button data-section="courseRegistration">📝 Course Registration</button>
       <button data-section="transcript">📄 Transcript</button>
       <button data-section="payment">💳 Payment</button>
       <button data-section="withdrawal">📝 Withdrawal</button>
@@ -620,6 +621,35 @@ footer {
       <h3 class="academic-subheading">All Courses — Complete List</h3>
       <p class="muted">This table combines all published courses from every semester.</p>
       <div id="allCoursesResults"><div class="empty">All courses will appear here.</div></div>
+    </section>
+
+
+
+    <section id="courseRegistration" class="section">
+      <h2>Course Registration</h2>
+      <p class="muted">Register for courses assigned to your department, level and year. Your registration slip is shown below. Registration does not publish grades or change your CGPA.</p>
+      <div class="info-grid" style="margin-top:16px">
+        <div class="info-card"><small>Department</small><strong id="registrationDepartment">-</strong></div>
+        <div class="info-card"><small>Level</small><strong id="registrationLevel">-</strong></div>
+        <div class="info-card"><small>Year Level</small><strong id="registrationYear">-</strong></div>
+      </div>
+      <label for="registrationSemester">Semester</label>
+      <select id="registrationSemester">
+        <option value="1">Semester 1</option><option value="2">Semester 2</option>
+        <option value="3">Semester 3</option><option value="4">Semester 4</option>
+        <option value="5">Semester 5</option><option value="6">Semester 6</option>
+        <option value="7">Semester 7</option><option value="8">Semester 8</option>
+      </select>
+      <label for="registrationAcademicYear">Academic Year</label>
+      <input id="registrationAcademicYear" type="text" placeholder="Example: 2026/2027" maxlength="20">
+      <button type="button" class="refresh-btn" id="loadAvailableCourses">Load Available Courses</button>
+      <div id="courseRegistrationMessage" class="message info"></div>
+      <h3>Available Courses</h3>
+      <div id="availableCourses"><div class="empty">Choose semester and academic year, then load available courses.</div></div>
+      <hr class="divider">
+      <h3>My Course Registration Slip</h3>
+      <button type="button" class="refresh-btn" id="refreshCourseSlip">Refresh Registration Slip</button>
+      <div id="courseRegistrationSlip"><div class="empty">Your registered courses will appear here.</div></div>
     </section>
 
     <section id="transcript" class="section">
@@ -881,6 +911,12 @@ async function displayStudent(student){
   setText("academicDepartment",student.department);
   setText("academicLevel",student.level);
   setText("academicYear",student.year_level);
+  setText("registrationDepartment",student.department);
+  setText("registrationLevel",student.level);
+  setText("registrationYear",student.year_level);
+  const semesterSelect=document.getElementById("registrationSemester"),semesterLimit=String(student.level||"").toLowerCase().includes("diploma")?4:8;
+  Array.from(semesterSelect.options).forEach(option=>{option.hidden=Number(option.value)>semesterLimit;});
+  if(Number(semesterSelect.value)>semesterLimit)semesterSelect.value="1";
   if(String(student.status||"active").toLowerCase()==="active"){
     showMessage("accountNotice","Your student account is active.","success");
     document.getElementById("withdrawalSubmit").disabled=false;
@@ -1057,6 +1093,149 @@ async function loadStudentAcademicResults(){
     refreshButton.textContent="Refresh Academic Results";
   }
 }
+
+
+function normalizeCourseValue(value){
+  return String(value??"").trim().toLowerCase()
+    .replace(/\s+/g," ")
+    .replace(/[._-]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function normalizeDepartment(value){
+  return normalizeCourseValue(value);
+}
+function normalizeLevel(value){
+  const v=normalizeCourseValue(value);
+  if(v.includes("diploma"))return "diploma";
+  if(v.includes("degree")||v.includes("bachelor")||v.includes("undergraduate"))return "degree";
+  return v;
+}
+function normalizeYearLevel(value){
+  const v=normalizeCourseValue(value);
+  const match=v.match(/\d+/);
+  return match ? String(Number(match[0])) : v;
+}
+function normalizeAcademicYear(value){
+  const digits=String(value??"").trim().match(/\d{4}/g);
+  if(!digits||digits.length<2)return normalizeCourseValue(value);
+  const first=Number(digits[0]),second=Number(digits[1]);
+  return first+"/"+(second<100?String(first+1).slice(0,2)+String(second).padStart(2,"0"):String(second));
+}
+function getCourseSemesterLimit(){
+  return normalizeLevel(currentStudent?.level)==="diploma"?4:8;
+}
+function escapeCourseText(value){
+  return String(value??"-").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+async function loadAvailableCourses(){
+  const box=document.getElementById("availableCourses"),button=document.getElementById("loadAvailableCourses");
+  if(!currentStudent||!currentSession){showMessage("courseRegistrationMessage","Please login first.","error");return;}
+  const semester=Number(document.getElementById("registrationSemester").value);
+  const academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  if(!academicYear){showMessage("courseRegistrationMessage","Enter the academic year first (for example 2026/2027).","error");return;}
+  if(semester>getCourseSemesterLimit()){showMessage("courseRegistrationMessage","This semester is not available for your program level.","error");return;}
+  button.disabled=true;button.textContent="Loading courses...";box.textContent="Loading...";
+  try{
+    const {data:registered,error:registeredError}=await db.from("course_registrations")
+      .select("course_id").eq("student_id",currentStudent.student_id)
+      .eq("semester",semester);
+    if(registeredError)throw registeredError;
+    const registeredIds=new Set((registered||[]).map(row=>String(row.course_id)));
+    // Fetch by semester first; compare text fields in JavaScript to tolerate
+    // harmless differences such as "Degree" vs "degree" and 2026/27 vs 2026/2027.
+    const {data,error}=await db.from("courses")
+      .select("id,course_code,course_name,department,level,year_level,semester,credit_hours,academic_year,status")
+      .eq("semester",semester)
+      .order("course_code",{ascending:true});
+    if(error)throw error;
+    const dept=normalizeDepartment(currentStudent.department);
+    const level=normalizeLevel(currentStudent.level);
+    const year=normalizeYearLevel(currentStudent.year_level);
+    const wantedYear=normalizeAcademicYear(academicYear);
+    const matching=(data||[]).filter(course=>
+      normalizeDepartment(course.department)===dept &&
+      normalizeLevel(course.level)===level &&
+      normalizeYearLevel(course.year_level)===year &&
+      normalizeAcademicYear(course.academic_year)===wantedYear &&
+      normalizeCourseValue(course.status)==="active"
+    );
+    box.replaceChildren();
+    if(!matching.length){
+      box.innerHTML='<div class="empty">No active courses match your profile and selected semester/year. Please check the course catalogue entries in Supabase.</div>';
+      showMessage("courseRegistrationMessage","Course catalogue loaded, but no matching active courses were found. Check department, level, year_level, semester, academic_year and status values in the courses table.","info");
+      return;
+    }
+    const table=document.createElement("table");table.className="academic-table";
+    const head=document.createElement("thead"),hr=document.createElement("tr");
+    ["Course Code","Course Name","Credits","Semester","Action"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});
+    head.appendChild(hr);const body=document.createElement("tbody");
+    matching.forEach(course=>{
+      const row=document.createElement("tr");
+      [course.course_code,course.course_name,course.credit_hours,"Semester "+course.semester].forEach(value=>{const td=document.createElement("td");td.textContent=String(value??"-");row.appendChild(td);});
+      const actionCell=document.createElement("td"),registerBtn=document.createElement("button");registerBtn.type="button";registerBtn.className="main-btn";
+      registerBtn.style.marginTop="0";
+      if(registeredIds.has(String(course.id))){registerBtn.textContent="Registered";registerBtn.disabled=true;}
+      else{registerBtn.textContent="Register";registerBtn.addEventListener("click",()=>registerForCourse(course,registerBtn));}
+      actionCell.appendChild(registerBtn);row.appendChild(actionCell);body.appendChild(row);
+    });
+    table.append(head,body);box.appendChild(table);
+    showMessage("courseRegistrationMessage","Matching courses loaded. Select Register for the courses you need.","success");
+  }catch(error){console.error("Course catalogue error:",error);box.textContent="Unable to load available courses.";showMessage("courseRegistrationMessage","Error: "+error.message,"error");}
+  finally{button.disabled=false;button.textContent="Load Available Courses";}
+}
+async function registerForCourse(course,button){
+  if(!currentStudent||!currentSession)return;
+  const semester=Number(document.getElementById("registrationSemester").value);
+  const academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  if(!confirm("Register for "+course.course_code+" — "+course.course_name+"?"))return;
+  button.disabled=true;button.textContent="Registering...";
+  try{
+    const {error}=await db.from("course_registrations").insert({
+      student_id:currentStudent.student_id,course_id:course.id,semester,academic_year:normalizeAcademicYear(academicYear)
+    });
+    if(error)throw error;
+    showMessage("courseRegistrationMessage","Course registered successfully.","success");
+    await loadAvailableCourses();await loadCourseRegistrationSlip();
+  }catch(error){showMessage("courseRegistrationMessage","Registration failed: "+error.message,"error");button.disabled=false;button.textContent="Register";}
+}
+async function loadCourseRegistrationSlip(){
+  const box=document.getElementById("courseRegistrationSlip");
+  if(!currentStudent||!currentSession){box.textContent="Please login first.";return;}
+  box.textContent="Loading registration slip...";
+  try{
+    const {data,error}=await db.from("course_registrations")
+      .select("id,student_id,semester,academic_year,registered_at,course_id,courses(course_code,course_name,credit_hours,department,level,year_level)")
+      .eq("student_id",currentStudent.student_id).order("registered_at",{ascending:false});
+    if(error)throw error;
+    box.replaceChildren();
+    if(!data||!data.length){box.innerHTML='<div class="empty">You have not registered for any courses yet.</div>';return;}
+    const groups={};
+    data.forEach(reg=>{const key=(reg.academic_year||"Academic year not set")+" | Semester "+reg.semester;if(!groups[key])groups[key]=[];groups[key].push(reg);});
+    Object.keys(groups).forEach(groupName=>{
+      const card=document.createElement("div");card.className="semester-result";
+      const title=document.createElement("h3");title.textContent=groupName;
+      const detail=document.createElement("p");detail.className="muted";detail.textContent="Student: "+currentStudent.full_name+" | ID: "+currentStudent.student_id+" | Department: "+currentStudent.department;
+      const table=document.createElement("table");table.className="academic-table";
+      const thead=document.createElement("thead"),hr=document.createElement("tr");
+      ["Course Code","Course Name","Credit Hours","Registration Date"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});
+      thead.appendChild(hr);const tbody=document.createElement("tbody");
+      let totalCredits=0;
+      groups[groupName].forEach(reg=>{
+        const course=reg.courses||{};totalCredits+=Number(course.credit_hours)||0;
+        const row=document.createElement("tr");
+        [course.course_code,course.course_name,course.credit_hours,reg.registered_at?new Date(reg.registered_at).toLocaleDateString():"-"].forEach(value=>{const td=document.createElement("td");td.textContent=String(value??"-");row.appendChild(td);});
+        tbody.appendChild(row);
+      });
+      table.append(thead,tbody);const summary=document.createElement("p");summary.className="semester-gpa";summary.textContent="Registered Courses: "+groups[groupName].length+" | Total Credit Hours: "+totalCredits;
+      card.append(title,detail,table,summary);box.appendChild(card);
+    });
+    showMessage("courseRegistrationMessage","Registration slip updated.","success");
+  }catch(error){console.error("Registration slip error:",error);box.textContent="Unable to load registration slip.";showMessage("courseRegistrationMessage","Unable to load registration slip: "+error.message,"error");}
+}
+document.getElementById("loadAvailableCourses").addEventListener("click",loadAvailableCourses);
+document.getElementById("refreshCourseSlip").addEventListener("click",loadCourseRegistrationSlip);
+
 async function loadStudentTranscript(){
   const recordsBox=document.getElementById("torCourseRecords");
   if(!currentSession||!currentStudent){
