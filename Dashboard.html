@@ -1420,10 +1420,31 @@ th{
     <!-- OTHER PAGES -->
 
     <section id="courses" class="page">
-      <h1>Course Registration</h1>
-      <p class="subtitle">Course registration management.</p>
-      <div class="panel">This section is not connected yet.</div>
-    </section>
+  <h1>Course Registration Management</h1>
+  <p class="subtitle">Create and manage courses by Degree/Diploma, department, year, semester and academic year. This is separate from student grades and CGPA.</p>
+  <div class="panel">
+    <h2 id="courseFormTitle">Add Course</h2>
+    <form id="courseAdminForm" class="grid-form" onsubmit="saveAdminCourse(event)">
+      <input type="hidden" id="courseEditId">
+      <label>Study Level<select id="courseLevel" required><option value="Degree">Degree</option><option value="Diploma">Diploma</option></select></label>
+      <label>Department / Program<input id="courseDepartment" required placeholder="e.g. B.Ed in English Language"></label>
+      <label>Year<select id="courseYear" required><option>Year I</option><option>Year II</option><option>Year III</option><option>Year IV</option></select></label>
+      <label>Semester<select id="courseSemester" required><option>Semester I</option><option>Semester II</option></select></label>
+      <label>Academic Year<input id="courseAcademicYear" required placeholder="e.g. 2026/2027"></label>
+      <label>Course Code<input id="courseCode" required placeholder="e.g. ELEd1111"></label>
+      <label>Course Title<input id="courseTitle" required placeholder="Course name"></label>
+      <label>Credit Hours<input id="courseCredits" type="number" min="1" max="20" required></label>
+      <label>Availability<select id="courseActive"><option value="true">Active / Available</option><option value="false">Inactive / Hidden</option></select></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary" type="submit">💾 Save Course</button><button class="secondary" type="button" onclick="resetCourseForm()">Clear Form</button></div>
+    </form>
+    <p id="courseAdminMessage" role="status"></p>
+  </div>
+  <div class="panel">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h2>Course List</h2><button class="secondary" onclick="loadAdminCourses()">🔄 Refresh</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><input id="courseSearch" placeholder="Search code, title or department" oninput="filterAdminCourses()"><select id="courseLevelFilter" onchange="filterAdminCourses()"><option value="">All Levels</option><option>Degree</option><option>Diploma</option></select></div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Level</th><th>Department</th><th>Year</th><th>Semester</th><th>Academic Year</th><th>Code</th><th>Course</th><th>Credit</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminCoursesTable"><tr><td colspan="10">Click Refresh to load courses.</td></tr></tbody></table></div>
+  </div>
+</section>
 
     <section id="payments" class="page">
       <h1>Payment Management</h1>
@@ -1961,6 +1982,52 @@ async function loadMealStudents() {
 /* MEAL RECORDING + QR SCANNER */
 let mealQrScanner = null;
 let mealScanBusy = false;
+let mealAudioContext = null;
+
+// Prepare audio while the user presses the scanner button. This helps mobile
+// browsers allow sound when a QR scan result arrives later.
+function prepareMealAudio() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!mealAudioContext) mealAudioContext = new AudioContextClass();
+    if (mealAudioContext.state === "suspended") {
+      mealAudioContext.resume().catch(err => console.warn("Meal audio resume:", err));
+    }
+    return mealAudioContext;
+  } catch (err) {
+    console.warn("Meal audio unavailable:", err);
+    return null;
+  }
+}
+
+// Green = clear rising success chime; red = lower warning tones.
+async function playMealAlert(result) {
+  const ctx = prepareMealAudio();
+  if (!ctx) return;
+  try {
+    if (ctx.state === "suspended") await ctx.resume();
+    const success = result === "success";
+    const notes = success ? [880, 1174.66, 1396.91] : [392, 293.66, 220];
+    const startAt = ctx.currentTime + 0.02;
+    notes.forEach((frequency, index) => {
+      const start = startAt + index * 0.19;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = success ? "sine" : "square";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.72, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.17);
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.18);
+    });
+  } catch (err) {
+    console.warn("Meal alert sound:", err);
+  }
+}
 
 function showMealScannedStudent(student, statusText, statusColor) {
   const box = document.getElementById("mealScannedStudent");
@@ -1979,10 +2046,10 @@ function showMealScannedStudent(student, statusText, statusColor) {
 async function recordMealByStudentId(studentId) {
   const message = document.getElementById("mealScanMessage");
   const mealType = document.getElementById("mealType").value;
-  if (!mealType) { message.textContent = "Please select Breakfast, Lunch or Dinner first."; return; }
+  if (!mealType) { void playMealAlert("error"); message.textContent = "Please select Breakfast, Lunch or Dinner first."; return; }
   const normalizedId = String(studentId || "").trim();
   const student = mealStudents.find(s => String(s.student_id).toLowerCase() === normalizedId.toLowerCase());
-  if (!student) { message.textContent = "Student ID not found: " + normalizedId; return; }
+  if (!student) { void playMealAlert("error"); message.textContent = "Student ID not found: " + normalizedId; return; }
   showMealScannedStudent(student, "Checking meal...", "#e0f2fe");
   message.textContent = "Checking student and meal record...";
   try {
@@ -1992,6 +2059,7 @@ async function recordMealByStudentId(studentId) {
     if (checkError) throw checkError;
     if (existing?.length) {
       showMealScannedStudent(student, "ALREADY RECORDED TODAY", "#fee2e2");
+      void playMealAlert("error");
       message.textContent = "⚠️ Duplicate: " + student.full_name + " already received " + mealType + " today. No new record added.";
       return;
     }
@@ -2002,23 +2070,27 @@ async function recordMealByStudentId(studentId) {
       // Database unique index may reject a concurrent duplicate scan.
       if (insertError.code === "23505") {
         showMealScannedStudent(student, "ALREADY RECORDED TODAY", "#fee2e2");
+        void playMealAlert("error");
         message.textContent = "⚠️ Duplicate scan detected. No extra meal was added.";
         return;
       }
       throw insertError;
     }
     showMealScannedStudent(student, "MEAL RECORDED ✓", "#dcfce7");
+    void playMealAlert("success");
     document.getElementById("mealScanStatus").style.color = "#166534";
     message.textContent = "✓ " + student.full_name + " (" + student.student_id + ") recorded for " + mealType + ".";
     await loadMeals();
     await loadOverviewStats();
   } catch(err) {
     console.error("Meal scan record:", err);
+    void playMealAlert("error");
     message.textContent = "Could not record meal: " + err.message;
   }
 }
 
 async function startMealQrScanner() {
+  prepareMealAudio();
   const message = document.getElementById("mealScanMessage");
   if (!document.getElementById("mealType").value) { message.textContent = "Select meal type before scanning."; return; }
   if (typeof Html5Qrcode === "undefined") { message.textContent = "QR scanner library did not load. Check internet connection."; return; }
@@ -3001,6 +3073,22 @@ document.getElementById("announcementForm")
 
 /* MENU AND NAVIGATION */
 
+
+let adminCourseCache = [];
+function courseAdminMessage(msg, bad=false){ const el=document.getElementById('courseAdminMessage'); if(el){el.textContent=msg;el.style.color=bad?'#b91c1c':'#087f67';} }
+function resetCourseForm(){ document.getElementById('courseAdminForm').reset(); document.getElementById('courseEditId').value=''; document.getElementById('courseFormTitle').textContent='Add Course'; courseAdminMessage(''); }
+async function saveAdminCourse(event){
+ event.preventDefault(); courseAdminMessage('Saving course...');
+ const id=document.getElementById('courseEditId').value;
+ const data={level:document.getElementById('courseLevel').value,department:document.getElementById('courseDepartment').value.trim(),year_level:document.getElementById('courseYear').value,semester:document.getElementById('courseSemester').value,academic_year:document.getElementById('courseAcademicYear').value.trim(),course_code:document.getElementById('courseCode').value.trim(),course_title:document.getElementById('courseTitle').value.trim(),credit_hours:Number(document.getElementById('courseCredits').value),is_active:document.getElementById('courseActive').value==='true'};
+ try { let res=id?await supabaseClient.from('courses').update(data).eq('id',id):await supabaseClient.from('courses').insert(data); if(res.error)throw res.error; courseAdminMessage(id?'Course updated successfully.':'Course added successfully.'); resetCourseForm(); await loadAdminCourses(); } catch(err){courseAdminMessage('Save failed: '+(err.message||err),true);}
+}
+async function loadAdminCourses(){ const tbody=document.getElementById('adminCoursesTable'); if(!tbody)return; tbody.innerHTML='<tr><td colspan="10">Loading courses...</td></tr>'; try{const {data,error}=await supabaseClient.from('courses').select('*').order('department').order('year_level').order('semester').order('course_code'); if(error)throw error; adminCourseCache=data||[]; filterAdminCourses();}catch(err){tbody.innerHTML='<tr><td colspan="10">Could not load courses. Check courses table and admin RLS policy.</td></tr>';courseAdminMessage('Load error: '+err.message,true);}}
+function escCourseAdmin(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function filterAdminCourses(){const q=(document.getElementById('courseSearch')?.value||'').toLowerCase(),lev=document.getElementById('courseLevelFilter')?.value||'';const rows=adminCourseCache.filter(c=>(!lev||c.level===lev)&&[c.department,c.course_code,c.course_title,c.academic_year].some(v=>String(v||'').toLowerCase().includes(q)));const tbody=document.getElementById('adminCoursesTable');if(!tbody)return;tbody.innerHTML=rows.length?rows.map(c=>`<tr><td>${escCourseAdmin(c.level)}</td><td>${escCourseAdmin(c.department)}</td><td>${escCourseAdmin(c.year_level)}</td><td>${escCourseAdmin(c.semester)}</td><td>${escCourseAdmin(c.academic_year)}</td><td>${escCourseAdmin(c.course_code)}</td><td>${escCourseAdmin(c.course_title)}</td><td>${escCourseAdmin(c.credit_hours)}</td><td>${c.is_active?'Active':'Inactive'}</td><td><button class="secondary" onclick="editAdminCourse(${Number(c.id)})">Edit</button> <button class="secondary" onclick="toggleAdminCourse(${Number(c.id)},${c.is_active?'false':'true'})">${c.is_active?'Disable':'Enable'}</button></td></tr>`).join(''):'<tr><td colspan="10">No courses found.</td></tr>';}
+function editAdminCourse(id){const c=adminCourseCache.find(x=>Number(x.id)===Number(id));if(!c)return;document.getElementById('courseEditId').value=c.id;for(const [field,key] of [['courseLevel','level'],['courseDepartment','department'],['courseYear','year_level'],['courseSemester','semester'],['courseAcademicYear','academic_year'],['courseCode','course_code'],['courseTitle','course_title'],['courseCredits','credit_hours']])document.getElementById(field).value=c[key]??'';document.getElementById('courseActive').value=String(!!c.is_active);document.getElementById('courseFormTitle').textContent='Edit Course';courseAdminMessage('Editing '+c.course_code);window.scrollTo({top:0,behavior:'smooth'});}
+async function toggleAdminCourse(id,active){try{const {error}=await supabaseClient.from('courses').update({is_active:active==='true'}).eq('id',id);if(error)throw error;courseAdminMessage(active==='true'?'Course enabled.':'Course disabled.');await loadAdminCourses();}catch(err){courseAdminMessage('Status update failed: '+err.message,true);}}
+
 function toggleAdminMenu() {
 
   document.getElementById("adminSidebar")
@@ -3031,6 +3119,7 @@ function showPage(id,button) {
   document.getElementById("adminSidebar").classList.remove("open");
 
   if (id === "students") loadStudents();
+  if (id === "courses") loadAdminCourses();
 
   if (id === "registrations") {
     loadPendingRegistrations();
