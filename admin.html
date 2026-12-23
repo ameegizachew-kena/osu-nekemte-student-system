@@ -989,6 +989,12 @@ textarea::placeholder {
       </button>
     </form>
 
+    <div class="card" style="margin-top:16px;">
+      <h3>Academic Results Preview</h3>
+      <p>Enter a Student ID above to load saved results from Bulk Academic Results Entry.</p>
+      <div id="transcriptAcademicPreview">No student selected.</div>
+    </div>
+
     <div id="transcriptAdminMessage" class="message"></div>
     <div id="transcriptAdminList" class="record-list"></div>
   </section>
@@ -1116,6 +1122,7 @@ textarea::placeholder {
 </div>
 
 
+  <div id="legacyAcademicManagement" hidden>
   <h2>Academic Results Management</h2>
   <p>Enter and manage students' semester results.</p>
 
@@ -1203,6 +1210,7 @@ textarea::placeholder {
   <div id="academicAdminList" class="record-list">
     Academic results will appear here.
   </div>
+  </div><!-- /legacyAcademicManagement -->
   
   <!-- GPA AND CGPA CALCULATOR -->
 
@@ -1550,6 +1558,7 @@ async function checkAdmin() {
     try {
       await loadStudents();
       populateAcademicStudents();
+      populateBulkStudents();
       await loadAcademicResults();
       await loadVerificationRecords();
       await loadTranscriptRecords();
@@ -2284,6 +2293,54 @@ async function loadTranscriptRecords() {
   });
 }
 
+
+/* TRANSCRIPT ACADEMIC RESULTS PREVIEW FROM BULK RESULTS */
+const transcriptStudentIdInput = document.getElementById("trStudentId");
+const transcriptAcademicPreview = document.getElementById("transcriptAcademicPreview");
+let transcriptPreviewTimer = null;
+
+async function loadTranscriptAcademicPreview() {
+  const studentId = transcriptStudentIdInput.value.trim();
+  transcriptAcademicPreview.textContent = studentId ? "Loading saved academic results..." : "No student selected.";
+  if (!studentId) return;
+
+  try {
+    const { data, error } = await db
+      .from("academic_results")
+      .select("course_code, course_name, credit_hours, grade, grade_point, semester, academic_year")
+      .eq("student_id", studentId)
+      .order("semester", { ascending: true });
+    if (error) throw error;
+    if (!data || !data.length) {
+      transcriptAcademicPreview.textContent = "No saved academic results found for " + studentId + ". Add results in Bulk Academic Results Entry first.";
+      return;
+    }
+
+    const credits = data.reduce((sum, r) => sum + Number(r.credit_hours || 0), 0);
+    const weightedPoints = data.reduce((sum, r) => sum + Number(r.credit_hours || 0) * Number(r.grade_point || 0), 0);
+    const cgpa = credits ? weightedPoints / credits : 0;
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+    table.innerHTML = "<thead><tr><th>Sem.</th><th>Course</th><th>Credits</th><th>Grade</th><th>Point</th><th>Year</th></tr></thead><tbody></tbody>";
+    const tbody = table.querySelector("tbody");
+    data.forEach(r => {
+      const tr = document.createElement("tr");
+      [r.semester, (r.course_code || "") + " - " + (r.course_name || ""), r.credit_hours, r.grade, r.grade_point, r.academic_year].forEach(value => {
+        const td = document.createElement("td"); td.textContent = value ?? ""; td.style.padding = "7px"; td.style.borderBottom = "1px solid #ddd"; tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    const summary = document.createElement("p");
+    summary.textContent = "Courses: " + data.length + " | Total Credits: " + credits + " | Overall CGPA (saved results): " + cgpa.toFixed(2);
+    transcriptAcademicPreview.replaceChildren(summary, table);
+  } catch (err) {
+    transcriptAcademicPreview.textContent = "Could not load academic results: " + err.message;
+  }
+}
+
+transcriptStudentIdInput.addEventListener("change", loadTranscriptAcademicPreview);
+transcriptStudentIdInput.addEventListener("blur", loadTranscriptAcademicPreview);
 
 /* CREATE TRANSCRIPT */
 
