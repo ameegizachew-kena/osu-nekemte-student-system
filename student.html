@@ -1133,7 +1133,8 @@ function normalizeCourseValue(value){
   return String(value??"").trim().toLowerCase().replace(/\s+/g," ").replace(/[._-]/g," ");
 }
 function normalizeCourseYear(value){
-  const v=normalizeCourseValue(value).replace(/^year\s*/,"").trim();
+  let v=normalizeCourseValue(value).replace(/^year\\s*/,"").replace(/^year level\\s*/,"").trim();
+  v=v.replace(/^(1st|2nd|3rd|4th|5th|6th|7th|8th)\\s*(year)?$/,"$1").replace(/(st|nd|rd|th)$/,"");
   const roman={i:"1",ii:"2",iii:"3",iv:"4",v:"5",vi:"6",vii:"7",viii:"8"};
   return roman[v]||v;
 }
@@ -1177,6 +1178,28 @@ function courseAcademicYearMatches(course,selectedYear){
 }
 function courseName(course){return courseField(course,["course_name","course_title","title","name"]);}
 function courseCredits(course){return courseField(course,["credit_hours","credit_hour","credits","credit"]);}
+// Deduplicate catalogue entries even when the same course has inconsistent
+// code prefixes/capitalization (e.g. FiED1311 vs FiEd/SeEd1311).
+function dedupeCourseRows(rows){
+  const seenCodes=new Set(), seenNames=new Set();
+  return (rows||[]).filter(row=>{
+    const rawCode=String(row.course_code||row.code||"").trim().toUpperCase();
+    const code=rawCode.replace(/[^A-Z0-9]/g,"");
+    const name=String(courseName(row)||row.course_title||row.name||"").trim().toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+    // Course name is the stronger key when catalogue codes are inconsistent.
+    if(name && seenNames.has(name))return false;
+    if(code && seenCodes.has(code))return false;
+    if(name)seenNames.add(name);
+    if(code)seenCodes.add(code);
+    return true;
+  });
+}
+function registrationCourseKey(reg){
+  const course=Array.isArray(reg.courses)?(reg.courses[0]||{}):(reg.courses||{});
+  const code=String(course.course_code||course.code||"").trim().toUpperCase().replace(/\s+/g," ");
+  const name=String(courseName(course)||course.course_title||course.name||"").trim().toUpperCase().replace(/\s+/g," ");
+  return "course:"+code+"|"+name;
+}
 async function loadAvailableCourses(){
   const box=document.getElementById("availableCourses");
   const button=document.getElementById("loadAvailableCourses");
@@ -1210,18 +1233,41 @@ async function loadAvailableCourses(){
     const studentLevel=normalizeCourseValue(currentStudent.level);
     const studentYear=normalizeCourseYear(currentStudent.year_level);
     const stages={total:courses.length,active:0,department:0,level:0,year:0,semester:0,academicYear:0};
-    let matching=courses.filter(course=>courseIsActive(course));
-    stages.active=matching.length;
-    matching=matching.filter(course=>courseDepartmentMatches(studentDept,course.department));
-    stages.department=matching.length;
-    matching=matching.filter(course=>normalizeCourseValue(course.level)===studentLevel);
-    stages.level=matching.length;
-    matching=matching.filter(course=>normalizeCourseYear(course.year_level)===studentYear);
-    stages.year=matching.length;
-    matching=matching.filter(course=>normalizeCourseSemester(course.semester)===String(semester));
-    stages.semester=matching.length;
-    matching=matching.filter(course=>courseAcademicYearMatches(course,academicYear));
-    stages.academicYear=matching.length;
+    // STRICT FILTER: show only this student's department, programme level,
+    // year and selected semester. Never fall back to unrelated departments.
+    const activeCourses=courses.filter(course=>courseIsActive(course));
+    stages.active=activeCourses.length;
+    const departmentCourses=activeCourses.filter(course=>courseDepartmentMatches(studentDept,course.department));
+    stages.department=departmentCourses.length;
+    // Catalogue rows may have incomplete metadata (the current table reports
+    // level/year/semester as zero). Keep department isolation, but do not hide
+    // that department's courses merely because optional metadata is blank.
+    const levelCourses=departmentCourses.filter(course=>{
+      const value=courseField(course,["level","program_level","programme_level"]);
+      return !value || value==="-" || !studentLevel || normalizeCourseValue(value)===studentLevel;
+    });
+    stages.level=levelCourses.length;
+    const yearCourses=levelCourses.filter(course=>{
+      const value=courseField(course,["year_level","year","study_year"]);
+      return !value || value==="-" || !studentYear || normalizeCourseYear(value)===studentYear;
+    });
+    stages.year=yearCourses.length;
+    const semesterCourses=yearCourses.filter(course=>{
+      const value=courseField(course,["semester","semester_number"]);
+      return !value || value==="-" || normalizeCourseSemester(value)===String(semester);
+    });
+    stages.semester=semesterCourses.length;
+    const academicYearCourses=semesterCourses.filter(course=>{
+      const value=courseField(course,["academic_year","academicYear"]);
+      return !value || value==="-" || courseAcademicYearMatches(course,academicYear);
+    });
+    stages.academicYear=academicYearCourses.length;
+
+    // No relaxed fallback: displaying other departments/semesters can cause
+    // students to register incorrect courses. Missing catalogue metadata must
+    // be completed in Supabase by the administrator.
+    let matching=dedupeCourseRows(academicYearCourses);
+    let relaxedFilterNotice="";
 
     console.info("OSU course registration filter results",{
       student:{student_id:currentStudent.student_id,department:studentDept,level:currentStudent.level,year_level:currentStudent.year_level},
@@ -1230,7 +1276,7 @@ async function loadAvailableCourses(){
     box.replaceChildren();
     if(!matching.length){
       const empty=document.createElement("div");empty.className="empty";
-      empty.textContent="No courses match this student's programme and selected semester.";
+      empty.textContent="No courses match your department, year and selected semester. Ask the administrator to verify the course catalogue.";
       box.appendChild(empty);
       let reason="No matching courses. Results: total "+stages.total+", active "+stages.active+", department "+stages.department+", level "+stages.level+", year "+stages.year+", semester "+stages.semester+", academic year "+stages.academicYear+".";
       if(stages.total===0)reason+=" Supabase returned no course rows. Check SELECT permission/RLS for the courses table.";
@@ -1240,11 +1286,11 @@ async function loadAvailableCourses(){
       else if(stages.year===0)reason+=" The student's year does not match the course year_level.";
       else if(stages.semester===0)reason+=" No course matches the selected semester.";
       else if(stages.academicYear===0)reason+=" No course matches the selected academic year.";
-      showMessage("courseRegistrationMessage",reason+registrationReadWarning,"error");
+      showMessage("courseRegistrationMessage",reason+" Department filtering is enforced; blank catalogue level/year/semester metadata is allowed and the selected semester/year will be saved with registration. Please verify catalogue assignments in Supabase."+registrationReadWarning,"error");
       return;
     }
 
-    matching.sort((a,b)=>String(a.course_code||"").localeCompare(String(b.course_code||"")));
+    matching.sort((a,b)=>String(a.course_code||"").localeCompare(String(b.course_code||"")));\n    if(matching.some(course=>!courseField(course,["level","program_level","programme_level"])||!courseField(course,["year_level","year","study_year"])||!courseField(course,["semester","semester_number"]))) showMessage("courseRegistrationMessage","Courses are filtered by your department. Some catalogue rows have blank level/year/semester metadata; the semester and academic year you selected will be recorded during registration. Ask admin to complete the course catalogue.","success");
     const table=document.createElement("table");table.className="academic-table";
     const head=document.createElement("thead"),hr=document.createElement("tr");
     ["Course Code","Course Name","Credits","Semester","Action"].forEach(label=>{const th=document.createElement("th");th.textContent=label;hr.appendChild(th);});
@@ -1259,7 +1305,7 @@ async function loadAvailableCourses(){
       actionCell.appendChild(registerBtn);row.appendChild(actionCell);body.appendChild(row);
     });
     table.append(head,body);box.appendChild(table);
-    showMessage("courseRegistrationMessage",matching.length+" matching courses loaded successfully."+registrationReadWarning,"success");
+    showMessage("courseRegistrationMessage",matching.length+" courses loaded. "+relaxedFilterNotice+registrationReadWarning,"success");
   }catch(error){
     console.error("Course catalogue error:",error);box.textContent="Unable to load available courses.";
     showMessage("courseRegistrationMessage","Error loading courses: "+(error.message||String(error)),"error");
@@ -1293,6 +1339,10 @@ async function loadCourseRegistrationSlip(){
     if(!data||!data.length){box.innerHTML='<div class="empty">You have not registered for any courses yet.</div>';return;}
     const groups={};
     data.forEach(reg=>{const key=(reg.academic_year||"Academic year not set")+" | Semester "+reg.semester;if(!groups[key])groups[key]=[];groups[key].push(reg);});
+    Object.keys(groups).forEach(key=>{
+      const seen=new Set();
+      groups[key]=groups[key].filter(reg=>{const courseKey=registrationCourseKey(reg);if(seen.has(courseKey))return false;seen.add(courseKey);return true;});
+    });
     Object.keys(groups).forEach(groupName=>{
       const card=document.createElement("div");card.className="semester-result registration-slip-card";
       const title=document.createElement("h2");title.textContent="OROMIA STATE UNIVERSITY";
