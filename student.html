@@ -716,12 +716,27 @@ footer {
     </section>
 
     <section id="payment" class="section">
-      <h2>Payment Information</h2>
-      <div class="info-grid">
-        <div class="info-card"><small>Payment Status</small><strong>Not connected</strong></div>
-        <div class="info-card"><small>Payment Slip</small><strong>Not connected</strong></div>
+      <h2>Registration Announcement &amp; Penalty</h2>
+      <div id="studentRegistrationNotice" class="info-card" style="margin-bottom:14px">Loading announcement...</div>
+      <div id="studentPenaltyStatus" class="info-card" style="margin-bottom:14px">Checking registration deadline...</div>
+      <div id="studentPenaltyPayment" class="section-panel">
+        <h3>Pay Registration Penalty</h3>
+        <p class="muted">If your registration is late, pay the amount shown below to one of the official accounts. Then upload your payment receipt for administrator verification.</p>
+        <div class="info-grid" style="margin:12px 0">
+          <div class="info-card"><small>CBE Account</small><strong>1000093762642</strong><span>NEKEMTE TEACHERS TRAINING COLLEGE</span></div>
+          <div class="info-card"><small>Siinqee Account</small><strong>1057680561218</strong><span>KOLLEJII BARSISOOTA NAQAMTEE</span></div>
+        </div>
+        <label for="penaltyPaymentMethod">Payment method</label>
+        <select id="penaltyPaymentMethod"><option value="">Choose account</option><option value="CBE">CBE</option><option value="Siinqee">Siinqee</option></select>
+        <label for="penaltyTransactionReference">Transaction/reference number (optional)</label>
+        <input id="penaltyTransactionReference" type="text" maxlength="100" placeholder="Enter transaction reference">
+        <label for="penaltyProofFile">Upload payment receipt (image or PDF)</label>
+        <input id="penaltyProofFile" type="file" accept="image/*,application/pdf">
+        <button type="button" class="main-btn" id="submitPenaltyPayment">Submit Payment Proof</button>
+        <div id="penaltyPaymentMessage" class="message info" style="margin-top:10px"></div>
       </div>
-      <div class="empty">Payment information will appear here after the payment records and payment slip system are connected.</div>
+      <h3 style="margin-top:18px">My Penalty Payment History</h3>
+      <div id="studentPenaltyHistory" class="empty">Loading payment history...</div>
     </section>
 
     <section id="withdrawal" class="section">
@@ -869,12 +884,13 @@ async function loadStudent(){
     const {
       data,error
     }
-    =await db.from("students").select("student_id,full_name,department,year_level,level,stream,phone,email,guardian_name,guardian_phone,photo_url").eq("student_id",loginRow.student_id).maybeSingle();
+    =await db.from("students").select("student_id,full_name,department,year_level,level,stream,phone,email,guardian_name,guardian_phone,photo_url,created_at").eq("student_id",loginRow.student_id).maybeSingle();
     if(error)throw error;
     if(!data)throw new Error("Student profile was not found. Please contact the administrator.");
     data.status="Active";
     currentStudent=data;
     await displayStudent(data);
+    await loadStudentAnnouncementAndPenalty();
     document.getElementById("pageMessage").classList.add("hidden");
     document.getElementById("dashboard").classList.remove("hidden");
   }
@@ -1492,6 +1508,44 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
   }
 }
 );
+const CBE_PENALTY_ACCOUNT="1000093762642";
+const SIINQEE_PENALTY_ACCOUNT="1057680561218";
+let activePenaltySettings=null;
+function penaltyDate(value){if(!value)return "Not set";const d=new Date(value);return Number.isNaN(d.getTime())?"Not set":d.toLocaleString();}
+function escapePenaltyText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function loadStudentAnnouncementAndPenalty(){
+ const notice=document.getElementById("studentRegistrationNotice"),status=document.getElementById("studentPenaltyStatus"),history=document.getElementById("studentPenaltyHistory"),submit=document.getElementById("submitPenaltyPayment");
+ try{
+  const {data,error}=await db.from("registration_settings").select("registration_start,registration_deadline,penalty_amount,announcement_message").eq("id",1).maybeSingle();
+  if(error)throw error;activePenaltySettings=data;
+  if(!data){notice.textContent="Registration announcement has not been published yet.";status.textContent="Penalty settings are not available.";submit.disabled=true;return;}
+  notice.innerHTML=`<strong>Announcement</strong><p>${escapePenaltyText(data.announcement_message||"No announcement message.")}</p><p><strong>Registration deadline:</strong> ${penaltyDate(data.registration_deadline)}</p>`;
+  const deadlinePassed=!!data.registration_deadline&&Date.now()>new Date(data.registration_deadline).getTime();
+  const registeredAfterDeadline=!!currentStudent?.created_at&&!!data.registration_deadline&&new Date(currentStudent.created_at)>new Date(data.registration_deadline);
+  const amount=Number(data.penalty_amount??200);
+  if(registeredAfterDeadline){status.innerHTML=`<strong>Late registration penalty: ${amount.toFixed(2)} ETB</strong><p>Your student registration was created after the published deadline. Submit your payment receipt below.</p>`;document.getElementById("studentPenaltyPayment").style.display="block";submit.disabled=false;}
+  else if(deadlinePassed){status.innerHTML="<strong>No late penalty applies to your account.</strong><p>Your student registration was recorded before the deadline.</p>";document.getElementById("studentPenaltyPayment").style.display="none";submit.disabled=true;}
+  else{status.innerHTML="<strong>No late penalty is active.</strong><p>Penalty applies only to registrations created after the published deadline.</p>";document.getElementById("studentPenaltyPayment").style.display="none";submit.disabled=true;}
+  await loadStudentPenaltyHistory();
+ }catch(e){notice.textContent="Could not load announcement: "+e.message;status.textContent="Please contact the administration.";history.textContent="Payment history could not be loaded.";}
+}
+async function loadStudentPenaltyHistory(){
+ const host=document.getElementById("studentPenaltyHistory");
+ const {data,error}=await db.from("registration_penalty_payments").select("id,amount,payment_method,transaction_reference,proof_path,status,admin_note,submitted_at").eq("student_id",currentStudent.student_id).order("submitted_at",{ascending:false});
+ if(error)throw error;if(!data?.length){host.textContent="No penalty payment submitted yet.";return;}
+ const cards=await Promise.all(data.map(async r=>{let proofLink="";if(r.proof_path){const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.proof_path,600);if(signed?.signedUrl)proofLink=`<p><a href="${escapePenaltyText(signed.signedUrl)}" target="_blank" rel="noopener">View submitted receipt</a></p>`;}return `<div class="info-card" style="margin:8px 0"><strong>${Number(r.amount).toFixed(2)} ETB — ${escapePenaltyText(r.status)}</strong><p>Method: ${escapePenaltyText(r.payment_method)} | Submitted: ${penaltyDate(r.submitted_at)}</p>${r.transaction_reference?`<p>Reference: ${escapePenaltyText(r.transaction_reference)}</p>`:""}${r.admin_note?`<p>Admin note: ${escapePenaltyText(r.admin_note)}</p>`:""}${proofLink}</div>`;}));host.innerHTML=cards.join("");
+}
+document.getElementById("submitPenaltyPayment").addEventListener("click",async()=>{
+ const button=document.getElementById("submitPenaltyPayment"),msg=document.getElementById("penaltyPaymentMessage"),method=document.getElementById("penaltyPaymentMethod").value,file=document.getElementById("penaltyProofFile").files[0],reference=document.getElementById("penaltyTransactionReference").value.trim();
+ if(!activePenaltySettings?.registration_deadline||!currentStudent?.created_at||new Date(currentStudent.created_at)<=new Date(activePenaltySettings.registration_deadline)){msg.textContent="A late registration penalty does not apply to this student account.";return;}
+ if(!method||!file){msg.textContent="Choose a payment method and attach your receipt.";return;}if(file.size>5*1024*1024){msg.textContent="Receipt must be 5 MB or smaller.";return;}if(!(file.type.startsWith("image/")||file.type==="application/pdf")){msg.textContent="Only an image or PDF receipt is allowed.";return;}
+ button.disabled=true;button.textContent="Uploading...";
+ try{const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");const path=`${currentStudent.student_id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const {error:uploadError}=await db.storage.from("payment-proofs").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;
+  const {error}=await db.from("registration_penalty_payments").insert({student_id:currentStudent.student_id,amount:Number(activePenaltySettings.penalty_amount??200),payment_method:method,account_number:method==="CBE"?CBE_PENALTY_ACCOUNT:SIINQEE_PENALTY_ACCOUNT,transaction_reference:reference||null,proof_path:path,status:"Pending"});if(error)throw error;
+  msg.textContent="Payment proof submitted. Wait for administrator verification.";document.getElementById("penaltyProofFile").value="";document.getElementById("penaltyTransactionReference").value="";await loadStudentPenaltyHistory();
+ }catch(e){msg.textContent="Submission failed: "+e.message;}finally{button.disabled=false;button.textContent="Submit Payment Proof";}
+});
 loadStudent();
 </script>
 </body>
