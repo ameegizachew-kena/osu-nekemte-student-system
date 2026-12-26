@@ -861,6 +861,10 @@ textarea::placeholder {
       📚 Course Management (Degree & Diploma)
     </a>
 
+    <a href="#courseSlipReview" data-section="courseSlipReview">
+      📤 Course Registration Slip Review
+    </a>
+
     <a href="#mealTracking" data-section="mealTracking">
       🍽️ Meal Tracking & QR Scanner
     </a>
@@ -1411,7 +1415,20 @@ textarea::placeholder {
   </div>
 </section>
 
-\n<!-- SETTINGS -->
+\n
+<section id="courseSlipReview" class="student-card dashboard-section">
+  <h2>Course Registration Slip Review</h2>
+  <p>Review registration slips submitted by students, open the uploaded file, and approve or reject each submission.</p>
+  <div class="section-panel" style="margin:14px 0">
+    <label for="slipReviewStatusFilter">Filter by status</label>
+    <select id="slipReviewStatusFilter"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option></select>
+    <button type="button" id="refreshCourseSlipReviews">Refresh Slips</button>
+    <p id="courseSlipReviewMessage" role="status" aria-live="polite"></p>
+  </div>
+  <div id="courseSlipReviewList" class="record-list">Click Refresh Slips to load submissions.</div>
+</section>
+
+<!-- SETTINGS -->
 
 <section id="settings"
   class="student-card dashboard-section">
@@ -1516,6 +1533,7 @@ menuLinks.forEach(link => {
 
     openDashboardSection(sectionId);
     if (sectionId === "courseManagement") loadCourseCatalog();
+    if (sectionId === "courseSlipReview") loadCourseSlipReviews();
     if (sectionId === "mealTracking") loadAdminMealRecords();
     if (sectionId === "payments") { loadRegistrationSettings(); loadPenaltyPaymentRequests(); }
   });
@@ -4222,6 +4240,47 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
   // Make sure the course section's controls remain touch/click enabled.
   document.querySelectorAll('#courseManagement button,#courseManagement select,#courseManagement input').forEach(el=>{el.style.pointerEvents='auto';el.style.touchAction='manipulation';});
   window.addEventListener('error',ev=>{if(ev.message)message('Dashboard script error: '+ev.message,true);});
+})();
+</script>
+
+
+<script>
+/* Student course-registration slip review */
+(() => {
+  const $=id=>document.getElementById(id);
+  const host=$('courseSlipReviewList');if(!host||host.dataset.ready==='yes')return;host.dataset.ready='yes';
+  const client=()=>{
+    if(typeof db!=='undefined'&&db)return db;
+    return window.supabase.createClient('https://lolsexqgqeimijvcctpy.supabase.co','sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA');
+  };
+  const msg=(t,bad=false)=>{const el=$('courseSlipReviewMessage');if(el){el.textContent=t;el.style.color=bad?'#dc2626':'#15803d';}};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  window.loadCourseSlipReviews=async function(){
+    host.textContent='Loading submitted slips...';
+    try{
+      const c=client();let q=c.from('course_registration_slips').select('id,student_id,semester,academic_year,file_path,status,admin_note,created_at,reviewed_at').order('created_at',{ascending:false});
+      const filter=$('slipReviewStatusFilter').value;if(filter)q=q.eq('status',filter);
+      const {data,error}=await q;if(error)throw error;
+      if(!data?.length){host.textContent='No course registration slips found.';return;}
+      const ids=[...new Set(data.map(r=>r.student_id))];const {data:students, error:studentError}=await c.from('students').select('student_id,full_name,department,level,year_level').in('student_id',ids);
+      if(studentError)console.warn('Student names could not be loaded',studentError);
+      const byId=new Map((students||[]).map(st=>[String(st.student_id),st]));
+      const cards=await Promise.all(data.map(async r=>{
+        const st=byId.get(String(r.student_id))||{};const {data:signed,error:signedError}=await c.storage.from('course-registration-slips').createSignedUrl(r.file_path,600);
+        const openLink=!signedError&&signed?.signedUrl?`<a href="${esc(signed.signedUrl)}" target="_blank" rel="noopener">Open uploaded slip</a>`:'File link unavailable';
+        return `<article class="section-panel" style="margin:12px 0;padding:15px"><h3>${esc(st.full_name||'Student')} — ${esc(r.student_id)}</h3><p>${esc(st.department||'')} | ${esc(st.level||'')} | ${esc(st.year_level||'')}</p><p><strong>${esc(r.academic_year)} | Semester ${esc(r.semester)}</strong></p><p>Status: <strong>${esc(r.status||'Pending')}</strong> · Uploaded: ${esc(new Date(r.created_at).toLocaleString())}</p><p>${openLink}</p><label for="slip-note-${esc(r.id)}">Admin note</label><textarea id="slip-note-${esc(r.id)}" rows="2" style="width:100%">${esc(r.admin_note||'')}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" data-slip-action="Approved" data-slip-id="${esc(r.id)}">Approve</button><button type="button" data-slip-action="Rejected" data-slip-id="${esc(r.id)}">Reject</button><button type="button" data-slip-action="Pending" data-slip-id="${esc(r.id)}">Set Pending</button></div></article>`;
+      }));host.innerHTML=cards.join('');msg(`${data.length} slip(s) loaded.`);
+    }catch(e){host.textContent='Unable to load slips: '+e.message;msg('Check table permissions and storage policies: '+e.message,true);}
+  };
+  host.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-slip-action]');if(!b)return;b.disabled=true;
+    try{const c=client(),id=b.dataset.slipId,status=b.dataset.slipAction,note=$('slip-note-'+id)?.value.trim()||null;
+      const {error}=await c.from('course_registration_slips').update({status,admin_note:note,reviewed_at:new Date().toISOString()}).eq('id',id);if(error)throw error;
+      msg('Slip status updated to '+status+'.');await window.loadCourseSlipReviews();
+    }catch(err){msg('Could not update slip: '+err.message,true);b.disabled=false;}
+  });
+  $('refreshCourseSlipReviews').addEventListener('click',window.loadCourseSlipReviews);
+  $('slipReviewStatusFilter').addEventListener('change',window.loadCourseSlipReviews);
 })();
 </script>
 
