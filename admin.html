@@ -857,6 +857,10 @@ textarea::placeholder {
       📊 Academic Results & GPA
     </a>
 
+    <a href="#courseManagement" data-section="courseManagement">
+      📚 Course Management (Degree & Diploma)
+    </a>
+
     <a href="#mealTracking" data-section="mealTracking">
       🍽️ Meal Tracking & QR Scanner
     </a>
@@ -1367,7 +1371,47 @@ textarea::placeholder {
 
 </section>
 
-<!-- SETTINGS -->
+
+
+<!-- COURSE MANAGEMENT: DEGREE / DIPLOMA, BY SEMESTER -->
+<section id="courseManagement" class="student-card dashboard-section">
+  <h2>Course Management</h2>
+  <p>Manage the course catalogue separately for Degree and Diploma programmes, semester by semester. Active courses become available in the matching students' Course Registration page.</p>
+  <div class="section-panel">
+    <h3>Add / Edit Course</h3>
+    <form id="courseCatalogForm">
+      <input type="hidden" id="catalogCourseId">
+      <div class="form-group"><label for="catalogLevel">Programme</label>
+        <select id="catalogLevel" required><option value="Degree">Degree</option><option value="Diploma">Diploma</option></select>
+      </div>
+      <div class="form-group"><label for="catalogDepartment">Department / Programme Name</label><input id="catalogDepartment" required placeholder="Exact department/programme name"></div>
+      <div class="form-group"><label for="catalogYearLevel">Year Level</label>
+        <select id="catalogYearLevel" required></select>
+      </div>
+      <div class="form-group"><label for="catalogSemester">Semester</label><select id="catalogSemester" required></select></div>
+      <div class="form-group"><label for="catalogAcademicYear">Academic Year</label><input id="catalogAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="2019" required placeholder="2019" aria-describedby="ethiopianYearHelp"><small id="ethiopianYearHelp">Ethiopian Calendar year (e.g. 2019).</small></div>
+      <div class="form-group"><label for="catalogCourseCode">Course Code</label><input id="catalogCourseCode" required placeholder="e.g. ENG101"></div>
+      <div class="form-group"><label for="catalogCourseName">Course Name</label><input id="catalogCourseName" required></div>
+      <div class="form-group"><label for="catalogCredits">Credit Hours</label><input id="catalogCredits" type="number" min="0.5" step="0.5" required></div>
+      <div class="form-group"><label for="catalogStatus">Status</label><select id="catalogStatus"><option value="Active">Active — visible to students</option><option value="Inactive">Inactive — hidden from students</option></select></div>
+      <button type="submit" id="saveCatalogCourse">Save Course</button>
+      <button type="button" id="resetCatalogCourse">Clear Form</button>
+    </form>
+    <div id="catalogMessage" class="message" role="status"></div>
+  </div>
+  <div class="section-panel">
+    <h3>Find Courses</h3>
+    <div class="form-group"><label for="catalogFilterLevel">Programme</label><select id="catalogFilterLevel"><option value="">All programmes</option><option value="Degree">Degree</option><option value="Diploma">Diploma</option></select></div>
+    <div class="form-group"><label for="catalogFilterDepartment">Department</label><input id="catalogFilterDepartment" placeholder="Filter by department"></div>
+    <div class="form-group"><label for="catalogFilterYear">Year Level</label><select id="catalogFilterYear"><option value="">All years</option></select></div>
+    <div class="form-group"><label for="catalogFilterSemester">Semester</label><select id="catalogFilterSemester"><option value="">All semesters</option></select></div>
+    <div class="form-group"><label for="catalogFilterAcademicYear">Academic Year</label><input id="catalogFilterAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="2019"></div>
+    <button type="button" id="refreshCourseCatalog">Refresh Courses</button>
+    <div id="courseCatalogList" class="record-list">Load course catalogue to view courses.</div>
+  </div>
+</section>
+
+\n<!-- SETTINGS -->
 
 <section id="settings"
   class="student-card dashboard-section">
@@ -1471,8 +1515,9 @@ menuLinks.forEach(link => {
     const sectionId = this.dataset.section;
 
     openDashboardSection(sectionId);
+    if (sectionId === "courseManagement") loadCourseCatalog();
     if (sectionId === "mealTracking") loadAdminMealRecords();
-    if (sectionId === "payments") loadRegistrationSettings();
+    if (sectionId === "payments") { loadRegistrationSettings(); loadPenaltyPaymentRequests(); }
   });
 });
 
@@ -4080,6 +4125,105 @@ document.getElementById("stopAdminMealScanner").addEventListener("click", stopAd
 document.getElementById("refreshAdminMeals").addEventListener("click", loadAdminMealRecords);
 document.getElementById("adminMealSearch").addEventListener("input", renderAdminMealRecords);
 
+
+/* Course catalogue initialization is isolated in a following script so an unrelated dashboard error cannot disable it. */
+
 </script>
+
+<script>
+/* Isolated Course Management controller: keeps this section interactive even if
+   an unrelated dashboard module encounters a runtime error. */
+(() => {
+  const byId = id => document.getElementById(id);
+  const form = byId('courseCatalogForm');
+  if (!form || form.dataset.controllerReady === 'yes') return;
+  form.dataset.controllerReady = 'yes';
+  const level = byId('catalogLevel');
+  const year = byId('catalogYearLevel');
+  const semester = byId('catalogSemester');
+  const message = (text, bad=false) => {
+    const el=byId('catalogMessage'); if(el){el.textContent=text;el.style.color=bad?'#dc2626':'#15803d';}
+  };
+  const getDb = () => {
+    try { if (typeof db !== 'undefined' && db) return db; } catch (_) {}
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      return window.supabase.createClient('https://lolsexqgqeimijvcctpy.supabase.co','sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA');
+    }
+    throw new Error('Supabase library is not loaded. Check your internet connection and reload the page.');
+  };
+  function populate(){
+    const oldY=year.value, oldS=semester.value;
+    const diploma=level.value==='Diploma';
+    const years=diploma?2:4, semesters=diploma?4:8;
+    year.innerHTML=Array.from({length:years},(_,i)=>`<option value="Year ${i+1}">Year ${i+1}</option>`).join('');
+    semester.innerHTML=Array.from({length:semesters},(_,i)=>`<option value="${i+1}">Semester ${i+1}</option>`).join('');
+    if(oldY && Number(oldY.replace(/\D/g,''))<=years) year.value=oldY;
+    if(oldS && Number(oldS)<=semesters) semester.value=oldS;
+  }
+  function populateFilters(){
+    const fy=byId('catalogFilterYear'), fs=byId('catalogFilterSemester');
+    if(fy) fy.innerHTML='<option value="">All years</option>'+Array.from({length:4},(_,i)=>`<option value="Year ${i+1}">Year ${i+1}</option>`).join('');
+    if(fs) fs.innerHTML='<option value="">All semesters</option>'+Array.from({length:8},(_,i)=>`<option value="${i+1}">Semester ${i+1}</option>`).join('');
+  }
+  function reset(){
+    form.reset(); byId('catalogCourseId').value=''; byId('catalogAcademicYear').value='2019';
+    level.value='Degree'; populate(); byId('saveCatalogCourse').textContent='Save Course';
+    message('Form cleared.');
+  }
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Ethiopian year 2019 corresponds to Gregorian academic year 2026/2027.
+  // Store the canonical Gregorian range so the existing Student Portal can query it.
+  function academicYearAliases(value){
+    const v=String(value||'').trim();
+    if(/^\d{4}\s*\/\s*\d{4}$/.test(v)) return [v.replace(/\s/g,'')];
+    if(/^\d{4}$/.test(v)){const y=Number(v);return [v,`${y+7}/${y+8}`];}
+    return [v];
+  }
+  function canonicalAcademicYear(value){const aliases=academicYearAliases(value);return aliases.length>1?aliases[1]:aliases[0];}
+  function ethiopianYearLabel(value){const m=String(value||'').match(/^(\d{4})\/(\d{4})$/);return m?String(Number(m[1])-7):String(value||'');}
+  async function load(){
+    const host=byId('courseCatalogList'); host.textContent='Loading courses...';
+    try{
+      const client=getDb();
+      const {data,error}=await client.from('courses').select('*').order('level').order('department').order('semester').order('course_code');
+      if(error) throw error;
+      const fLevel=byId('catalogFilterLevel').value, fDept=byId('catalogFilterDepartment').value.trim().toLowerCase();
+      const fYear=byId('catalogFilterYear').value, fSem=byId('catalogFilterSemester').value;
+      const fAY=byId('catalogFilterAcademicYear').value.trim();
+      const rows=(data||[]).filter(c=>(!fLevel||String(c.level||'').toLowerCase()===fLevel.toLowerCase())&&(!fDept||String(c.department||'').toLowerCase().includes(fDept))&&(!fYear||String(c.year_level||'').toLowerCase()===fYear.toLowerCase())&&(!fSem||String(c.semester)===fSem)&&(!fAY||academicYearAliases(fAY).includes(String(c.academic_year||'').trim())));
+      host.dataset.rows=JSON.stringify(rows);
+      if(!rows.length){host.textContent='No courses match these filters.';return;}
+      host.innerHTML=rows.map(c=>`<article class="section-panel" style="margin:10px 0;padding:14px"><strong>${esc(c.course_code)} — ${esc(c.course_name||c.course_title)}</strong><p>${esc(c.level)} | ${esc(c.department)} | ${esc(c.year_level)} | Semester ${esc(c.semester)} | Ethiopian Academic Year ${esc(ethiopianYearLabel(c.academic_year))} (${esc(c.academic_year)})</p><p>Credit Hours: ${esc(c.credit_hours)} | Status: ${esc(c.status||'Active')}</p><button type="button" data-catalog-edit="${esc(c.id)}">Edit</button> <button type="button" data-catalog-toggle="${esc(c.id)}" data-next-status="${String(c.status||'Active').toLowerCase()==='active'?'Inactive':'Active'}">${String(c.status||'Active').toLowerCase()==='active'?'Deactivate':'Activate'}</button> <button type="button" data-catalog-delete="${esc(c.id)}">Delete</button></article>`).join('');
+    }catch(e){host.textContent='Unable to load courses: '+e.message;message('Course loading failed: '+e.message,true);}
+  }
+  level.addEventListener('change',populate);
+  byId('resetCatalogCourse').addEventListener('click',reset);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault(); const btn=byId('saveCatalogCourse');
+    const id=byId('catalogCourseId').value;
+    const payload={level:level.value,department:byId('catalogDepartment').value.trim(),year_level:year.value,semester:Number(semester.value),academic_year:canonicalAcademicYear(byId('catalogAcademicYear').value.trim()),course_code:byId('catalogCourseCode').value.trim().toUpperCase(),course_name:byId('catalogCourseName').value.trim(),credit_hours:Number(byId('catalogCredits').value),status:byId('catalogStatus').value};
+    if(!/^\d{4}$/.test(byId('catalogAcademicYear').value.trim())&&!/^\d{4}\s*\/\s*\d{4}$/.test(byId('catalogAcademicYear').value.trim())||!payload.department||!payload.course_code||!payload.course_name||!(payload.credit_hours>0)){message('Enter an Ethiopian year (e.g. 2019) or academic range (e.g. 2026/2027), then complete all course fields.',true);return;}
+    btn.disabled=true; btn.textContent=id?'Updating...':'Saving...';
+    try{const client=getDb();let result=id?await client.from('courses').update(payload).eq('id',id):await client.from('courses').insert(payload);if(result.error)throw result.error;message(id?'Course updated successfully.':'Course saved successfully.');reset();await load();}
+    catch(err){message('Save failed: '+err.message+' Check the courses table columns and admin INSERT/UPDATE policies.',true);}
+    finally{btn.disabled=false;btn.textContent='Save Course';}
+  });
+  byId('courseCatalogList').addEventListener('click',async e=>{
+    const edit=e.target.closest('[data-catalog-edit]'), toggle=e.target.closest('[data-catalog-toggle]'), del=e.target.closest('[data-catalog-delete]');
+    let rows=[];try{rows=JSON.parse(byId('courseCatalogList').dataset.rows||'[]');}catch(_){}
+    if(edit){const c=rows.find(x=>String(x.id)===edit.dataset.catalogEdit);if(!c)return;byId('catalogCourseId').value=c.id;level.value=String(c.level||'Degree').toLowerCase().includes('diploma')?'Diploma':'Degree';populate();byId('catalogDepartment').value=c.department||'';year.value=c.year_level||'Year 1';semester.value=String(c.semester||1);byId('catalogAcademicYear').value=ethiopianYearLabel(c.academic_year)||'2019';byId('catalogCourseCode').value=c.course_code||'';byId('catalogCourseName').value=c.course_name||c.course_title||'';byId('catalogCredits').value=c.credit_hours||'';byId('catalogStatus').value=c.status||'Active';byId('saveCatalogCourse').textContent='Update Course';form.scrollIntoView({behavior:'smooth',block:'start'});return;}
+    const action=toggle||del;if(!action)return;action.disabled=true;
+    try{const client=getDb();let result;if(toggle)result=await client.from('courses').update({status:toggle.dataset.nextStatus}).eq('id',toggle.dataset.catalogToggle);else{if(!confirm('Delete this course from the catalogue?')){action.disabled=false;return;}result=await client.from('courses').delete().eq('id',del.dataset.catalogDelete);}if(result.error)throw result.error;message(toggle?'Course status updated.':'Course deleted.');await load();}
+    catch(err){message('Could not update course: '+err.message,true);action.disabled=false;}
+  });
+  ['catalogFilterLevel','catalogFilterDepartment','catalogFilterYear','catalogFilterSemester','catalogFilterAcademicYear'].forEach(id=>{const el=byId(id);el.addEventListener('change',load);if(el.tagName==='INPUT')el.addEventListener('input',()=>{clearTimeout(el._courseTimer);el._courseTimer=setTimeout(load,350);});});
+  byId('refreshCourseCatalog').addEventListener('click',load);
+  populate();populateFilters();byId('catalogAcademicYear').value='2019';
+  // Make sure the course section's controls remain touch/click enabled.
+  document.querySelectorAll('#courseManagement button,#courseManagement select,#courseManagement input').forEach(el=>{el.style.pointerEvents='auto';el.style.touchAction='manipulation';});
+  window.addEventListener('error',ev=>{if(ev.message)message('Dashboard script error: '+ev.message,true);});
+})();
+</script>
+
 </body>
 </html>
