@@ -684,6 +684,16 @@ footer {
       <button type="button" class="refresh-btn" id="refreshCourseSlip">Refresh Registration Slip</button>
       <button type="button" class="main-btn" id="printCourseSlip">Print / Save Registration Slip as PDF</button>
       <div id="courseRegistrationSlip"><div class="empty">Your registered courses will appear here.</div></div>
+      <hr class="divider">
+      <h3>Upload Course Registration Slip</h3>
+      <p class="muted">Upload the PDF or a clear image of your signed registration slip for the selected semester and academic year. Maximum file size: 5 MB.</p>
+      <label for="courseSlipFile">Registration Slip (PDF, JPG or PNG)</label>
+      <input id="courseSlipFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+      <button type="button" class="main-btn" id="uploadCourseSlip">Upload Slip</button>
+      <div id="courseSlipUploadMessage" class="message info"></div>
+      <h3>My Uploaded Slips</h3>
+      <button type="button" class="refresh-btn" id="refreshUploadedCourseSlips">Refresh Uploaded Slips</button>
+      <div id="myUploadedCourseSlips"><div class="empty">Your uploaded slips will appear here.</div></div>
     </section>
 
     <section id="transcript" class="section">
@@ -805,6 +815,7 @@ document.querySelectorAll(".menu-dropdown button").forEach(button=>{
     menuToggle.setAttribute("aria-expanded","false");
     if(target==="withdrawal")loadWithdrawalHistory();
     if(target==="academic")loadStudentAcademicResults();
+    if(target==="courseRegistration"){loadCourseRegistrationSlip();loadMyUploadedCourseSlips();}
     if(target==="transcript")loadStudentTranscript();
   }
   );
@@ -1344,6 +1355,48 @@ async function loadCourseRegistrationSlip(){
 }
 document.getElementById("loadAvailableCourses").addEventListener("click",loadAvailableCourses);
 document.getElementById("refreshCourseSlip").addEventListener("click",loadCourseRegistrationSlip);
+async function loadMyUploadedCourseSlips(){
+  const host=document.getElementById("myUploadedCourseSlips");
+  if(!host||!currentStudent)return;
+  host.textContent="Loading uploaded slips...";
+  try{
+    const {data,error}=await db.from("course_registration_slips").select("id,semester,academic_year,file_path,status,admin_note,created_at,reviewed_at").eq("student_id",currentStudent.student_id).order("created_at",{ascending:false});
+    if(error)throw error;
+    if(!data||!data.length){host.innerHTML='<div class="empty">No registration slips uploaded yet.</div>';return;}
+    const cards=await Promise.all(data.map(async row=>{
+      const {data:signed,error:signedError}=await db.storage.from("course-registration-slips").createSignedUrl(row.file_path,600);
+      const card=document.createElement("div");card.className="info-card";card.style.margin="10px 0";
+      const title=document.createElement("strong");title.textContent=`${row.academic_year} — Semester ${row.semester}`;
+      const status=document.createElement("p");status.textContent="Status: "+(row.status||"Pending");
+      const date=document.createElement("p");date.textContent="Uploaded: "+new Date(row.created_at).toLocaleString();
+      const note=document.createElement("p");note.textContent=row.admin_note?"Admin note: "+row.admin_note:"";
+      const link=document.createElement("a");if(!signedError&&signed?.signedUrl){link.href=signed.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="View uploaded slip";}else link.textContent="File link unavailable";
+      card.append(title,status,date,note,link);return card;
+    }));
+    host.replaceChildren(...cards);
+  }catch(e){host.textContent="Unable to load uploaded slips: "+e.message;}
+}
+async function uploadMyCourseSlip(){
+  const button=document.getElementById("uploadCourseSlip"),fileInput=document.getElementById("courseSlipFile"),file=fileInput?.files?.[0];
+  if(!currentStudent||!currentSession){showMessage("courseSlipUploadMessage","Please login first.","error");return;}
+  if(!file){showMessage("courseSlipUploadMessage","Choose your registration slip first.","error");return;}
+  if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size>5*1024*1024){showMessage("courseSlipUploadMessage","Choose a PDF, JPG or PNG file up to 5 MB.","error");return;}
+  const semester=Number(document.getElementById("registrationSemester").value),academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  if(!academicYear||!Number.isInteger(semester)){showMessage("courseSlipUploadMessage","Choose the semester and academic year first.","error");return;}
+  button.disabled=true;button.textContent="Uploading...";let uploadedPath="";
+  try{
+    const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":"jpg",safeId=String(currentStudent.student_id).replace(/[^a-zA-Z0-9_-]/g,"_");
+    uploadedPath=`${safeId}/${academicYear.replace(/[^0-9]/g,"-")}/semester-${semester}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+    const {error:storageError}=await db.storage.from("course-registration-slips").upload(uploadedPath,file,{upsert:false,contentType:file.type});if(storageError)throw storageError;
+    const {error:rowError}=await db.from("course_registration_slips").insert({student_id:currentStudent.student_id,semester,academic_year:academicYear,file_path:uploadedPath,status:"Pending"});
+    if(rowError){await db.storage.from("course-registration-slips").remove([uploadedPath]);throw rowError;}
+    showMessage("courseSlipUploadMessage","Registration slip uploaded successfully. It is waiting for admin review.","success");fileInput.value="";await loadMyUploadedCourseSlips();
+  }catch(e){showMessage("courseSlipUploadMessage","Upload failed: "+e.message+" Check the Supabase table, bucket and storage policies.","error");}
+  finally{button.disabled=false;button.textContent="Upload Slip";}
+}
+document.getElementById("uploadCourseSlip")?.addEventListener("click",uploadMyCourseSlip);
+document.getElementById("refreshUploadedCourseSlips")?.addEventListener("click",loadMyUploadedCourseSlips);
+
 document.getElementById("printCourseSlip").addEventListener("click",()=>{
   if(!document.querySelector("#courseRegistrationSlip .registration-slip-card")){
     showMessage("courseRegistrationMessage","Load your registration slip before printing.","error");
