@@ -1187,9 +1187,15 @@ function courseIsActive(course){
   if(typeof flag==="boolean")return flag;
   return ["active","true","1","enabled","published"].includes(String(flag).trim().toLowerCase());
 }
+function courseAcademicYearAliases(value){
+  const v=String(value||"").trim();
+  if(/^\d{4}\s*\/\s*\d{4}$/.test(v))return [v.replace(/\s/g,"")];
+  if(/^\d{4}$/.test(v)){const y=Number(v);return [v,`${y+7}/${y+8}`];}
+  return [v];
+}
 function courseAcademicYearMatches(course,selectedYear){
   const value=courseField(course,["academic_year","academicYear","year"]);
-  return value==="-" || normalizeCourseValue(value)===normalizeCourseValue(selectedYear);
+  return value==="-" || courseAcademicYearAliases(value).some(v=>courseAcademicYearAliases(selectedYear).includes(v));
 }
 function courseName(course){return courseField(course,["course_name","course_title","title","name"]);}
 function courseCredits(course){return courseField(course,["credit_hours","credit_hour","credits","credit"]);}
