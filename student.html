@@ -1588,15 +1588,46 @@ async function loadStudentAnnouncementAndPenalty(){
   await loadStudentPenaltyHistory();
  }catch(e){notice.textContent="Could not load announcement: "+e.message;status.textContent="Please contact the administration.";history.textContent="Payment history could not be loaded.";}
 }
+function setPenaltySubmissionLock(locked, reason=""){
+ const method=document.getElementById("penaltyPaymentMethod");
+ const reference=document.getElementById("penaltyTransactionReference");
+ const file=document.getElementById("penaltyProofFile");
+ const button=document.getElementById("submitPenaltyPayment");
+ method.disabled=locked;reference.disabled=locked;file.disabled=locked;button.disabled=locked;
+ button.textContent=locked?"Payment Already Submitted":"Submit Payment Proof";
+ const msg=document.getElementById("penaltyPaymentMessage");
+ if(locked)msg.textContent=reason;
+ else if(msg.textContent.includes("already")||msg.textContent.includes("under review")||msg.textContent.includes("approved"))msg.textContent="A rejected payment can be submitted again with a new receipt.";
+}
+async function getLatestPenaltyPayment(){
+ const {data,error}=await db.from("registration_penalty_payments")
+  .select("id,status,submitted_at")
+  .eq("student_id",currentStudent.student_id)
+  .order("submitted_at",{ascending:false}).limit(1);
+ if(error)throw error;
+ return data?.[0]||null;
+}
 async function loadStudentPenaltyHistory(){
  const host=document.getElementById("studentPenaltyHistory");
  const {data,error}=await db.from("registration_penalty_payments").select("id,amount,payment_method,transaction_reference,proof_path,status,admin_note,submitted_at").eq("student_id",currentStudent.student_id).order("submitted_at",{ascending:false});
- if(error)throw error;if(!data?.length){host.textContent="No penalty payment submitted yet.";return;}
- const cards=await Promise.all(data.map(async r=>{let proofLink="";if(r.proof_path){const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.proof_path,600);if(signed?.signedUrl)proofLink=`<p><a href="${escapePenaltyText(signed.signedUrl)}" target="_blank" rel="noopener">View submitted receipt</a></p>`;}return `<div class="info-card" style="margin:8px 0"><strong>${Number(r.amount).toFixed(2)} ETB — ${escapePenaltyText(String(r.status||"").toLowerCase()==="paid"?"Approved":r.status)}</strong><p>Method: ${escapePenaltyText(r.payment_method)} | Submitted: ${penaltyDate(r.submitted_at)}</p>${r.transaction_reference?`<p>Reference: ${escapePenaltyText(r.transaction_reference)}</p>`:""}${r.admin_note?`<p>Admin note: ${escapePenaltyText(r.admin_note)}</p>`:""}${proofLink}</div>`;}));host.innerHTML=cards.join("");
+ if(error)throw error;
+ if(!data?.length){host.textContent="No penalty payment submitted yet.";setPenaltySubmissionLock(false);return;}
+ const latestStatus=String(data[0].status||"").toLowerCase();
+ if(latestStatus==="pending")setPenaltySubmissionLock(true,"Your payment is Pending and under administrator review. Please wait for the decision.");
+ else if(["approved","paid"].includes(latestStatus))setPenaltySubmissionLock(true,"Your payment has been Approved. No additional penalty payment is required.");
+ else if(latestStatus==="rejected")setPenaltySubmissionLock(false,"Your previous payment was Rejected. You may submit a new receipt.");
+ else setPenaltySubmissionLock(false);
+ const cards=await Promise.all(data.map(async r=>{let proofLink="";if(r.proof_path){const {data:signed}=await db.storage.from("payment-proofs").createSignedUrl(r.proof_path,600);if(signed?.signedUrl)proofLink=`<p><a href="${escapePenaltyText(signed.signedUrl)}" target="_blank" rel="noopener">View submitted receipt</a></p>`;}const shownStatus=String(r.status||"").toLowerCase()==="paid"?"Approved":r.status;return `<div class="info-card" style="margin:8px 0"><strong>${Number(r.amount).toFixed(2)} ETB — ${escapePenaltyText(shownStatus)}</strong><p>Method: ${escapePenaltyText(r.payment_method)} | Submitted: ${penaltyDate(r.submitted_at)}</p>${r.transaction_reference?`<p>Reference: ${escapePenaltyText(r.transaction_reference)}</p>`:""}${r.admin_note?`<p>Admin note: ${escapePenaltyText(r.admin_note)}</p>`:""}${proofLink}</div>`;}));host.innerHTML=cards.join("");
 }
 document.getElementById("submitPenaltyPayment").addEventListener("click",async()=>{
  const button=document.getElementById("submitPenaltyPayment"),msg=document.getElementById("penaltyPaymentMessage"),method=document.getElementById("penaltyPaymentMethod").value,file=document.getElementById("penaltyProofFile").files[0],reference=document.getElementById("penaltyTransactionReference").value.trim();
  if(!activePenaltySettings?.registration_deadline||!currentStudent?.created_at||new Date(currentStudent.created_at)<=new Date(activePenaltySettings.registration_deadline)){msg.textContent="A late registration penalty does not apply to this student account.";return;}
+ try{
+  const latest=await getLatestPenaltyPayment();
+  const latestStatus=String(latest?.status||"").toLowerCase();
+  if(latestStatus==="pending"){setPenaltySubmissionLock(true,"Your payment is Pending and under administrator review. Please wait for the decision.");return;}
+  if(["approved","paid"].includes(latestStatus)){setPenaltySubmissionLock(true,"Your payment has been Approved. No additional penalty payment is required.");return;}
+ }catch(checkError){msg.textContent="Could not verify your previous payment: "+checkError.message;return;}
  if(!method||!file){msg.textContent="Choose a payment method and attach your receipt.";return;}if(file.size>5*1024*1024){msg.textContent="Receipt must be 5 MB or smaller.";return;}if(!(file.type.startsWith("image/")||file.type==="application/pdf")){msg.textContent="Only an image or PDF receipt is allowed.";return;}
  button.disabled=true;button.textContent="Uploading...";
  try{const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");const path=`${currentStudent.student_id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
