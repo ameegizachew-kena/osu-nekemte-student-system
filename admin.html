@@ -1350,25 +1350,31 @@ textarea::placeholder {
   <h2>Payment Management</h2>
   <p>View student payments and payment slips.</p>
 
-  <div id="paymentAdminMessage" class="message" role="status">Registration penalty payment proofs awaiting review will appear here.</div>
+  <div id="paymentAdminMessage" class="message" role="status">Student fee payment proofs awaiting review will appear here.</div>
   <div class="info-grid" style="margin:14px 0">
     <div class="info-card"><small>Pending review</small><strong id="paymentPendingCount">0</strong></div>
     <div class="info-card"><small>Approved / Paid</small><strong id="paymentPaidCount">0</strong></div>
     <div class="info-card"><small>Rejected</small><strong id="paymentRejectedCount">0</strong></div>
+    <div class="info-card"><small>Total approved (ETB)</small><strong id="paymentApprovedTotal">0.00</strong></div>
   </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <button type="button" class="primary" id="exportPaymentReport">Download Payment Report (CSV)</button>
+    <button type="button" class="refresh-btn" id="printPaymentReport">Print Payment Report</button>
+  </div>
+  <p style="color:#64748b;font-size:13px">The CSV report can be opened in Microsoft Excel or Google Sheets. The approved total includes records marked Paid or Approved.</p>
   <div class="form-group">
     <label for="paymentStatusFilter">Filter payment requests</label>
     <select id="paymentStatusFilter">
       <option value="All">All requests</option><option value="Pending">Pending review</option>
-      <option value="Paid">Approved / Paid</option><option value="Rejected">Rejected</option>
+      <option value="Approved">Approved / Paid</option><option value="Rejected">Rejected</option>
     </select>
   </div>
   <button type="button" class="refresh-btn" id="refreshPenaltyPayments">Refresh Payment Requests</button>
   <div id="paymentAdminList" class="record-list">Loading payment requests...</div>
 
   <div class="section-panel" style="margin-top:20px">
-    <h3>Registration Announcement & Penalty Settings</h3>
-    <p style="color:#64748b">Set the registration closing date. Students registering after this deadline will be charged a 200 ETB penalty.</p>
+    <h3>Student Fee & Announcement Settings</h3>
+    <p style="color:#64748b">Set the total student fee. The default fee starts at 200 ETB and may be increased by the administrator.</p>
 
     <label for="registrationAnnouncementText">Announcement message</label>
     <textarea id="registrationAnnouncementText" rows="3" placeholder="Registration is now open. Please complete your registration before the deadline."></textarea>
@@ -1377,9 +1383,13 @@ textarea::placeholder {
     <label for="registrationDeadlineInput">Registration deadline (date and time)</label>
     <input id="registrationDeadlineInput" type="datetime-local">
 
-    <label for="registrationPenaltyInput">Penalty amount (ETB)</label>
+    <label for="registrationPenaltyInput">Late Registration Penalty (ETB)</label>
     <input id="registrationPenaltyInput" type="number" min="0" step="1" value="200">
 
+    <label for="studentTotalFeeSetting">General Student Fee (ETB) — minimum 200</label>
+    <input id="studentTotalFeeSetting" type="number" min="200" step="0.01" value="200">
+    <button type="button" class="primary" id="saveStudentFeeSettingBtn">Save General Student Fee</button>
+    <div id="studentFeeSettingMessage" class="message" style="margin-top:8px"></div>
     <button type="button" class="primary" id="saveRegistrationSettingsBtn">Publish / Update Announcement</button>
     <div id="registrationSettingsMessage" class="message" style="margin-top:12px"></div>
     <div id="registrationSettingsSummary" class="record-list" style="margin-top:12px">Loading registration settings...</div>
@@ -1547,7 +1557,7 @@ menuLinks.forEach(link => {
     if (sectionId === "courseManagement") loadCourseCatalog();
     if (sectionId === "courseSlipReview") loadCourseSlipReviews();
     if (sectionId === "mealTracking") loadAdminMealRecords();
-    if (sectionId === "payments") { loadRegistrationSettings(); loadPenaltyPaymentRequests(); }
+    if (sectionId === "payments") { loadRegistrationSettings(); loadStudentFeeSetting(); loadPenaltyPaymentRequests(); }
   });
 });
 
@@ -1613,6 +1623,30 @@ function formatRegistrationDate(value) {
   return date.toLocaleString();
 }
 
+
+async function loadStudentFeeSetting(){
+ const input=document.getElementById("studentTotalFeeSetting");
+ const message=document.getElementById("studentFeeSettingMessage");
+ if(!input)return;
+ const {data,error}=await db.from("student_fee_settings").select("total_fee").eq("id",1).maybeSingle();
+ if(error){message.textContent="Could not load general student fee: "+error.message;message.style.color="#dc2626";return;}
+ input.value=Number(data?.total_fee??200);
+}
+async function saveStudentFeeSetting(){
+ const input=document.getElementById("studentTotalFeeSetting");
+ const message=document.getElementById("studentFeeSettingMessage");
+ const button=document.getElementById("saveStudentFeeSettingBtn");
+ const fee=Number(input.value);
+ if(!Number.isFinite(fee)||fee<200){message.textContent="General student fee must be at least 200 ETB.";message.style.color="#dc2626";return;}
+ button.disabled=true;button.textContent="Saving...";
+ const {data:userData}=await db.auth.getUser();
+ const {error}=await db.from("student_fee_settings").upsert({id:1,total_fee:fee,updated_at:new Date().toISOString(),updated_by:userData?.user?.id||null},{onConflict:"id"});
+ button.disabled=false;button.textContent="Save General Student Fee";
+ if(error){message.textContent="Could not save fee: "+error.message;message.style.color="#dc2626";return;}
+ message.textContent="General student fee updated to "+fee.toFixed(2)+" ETB.";message.style.color="#16a34a";
+}
+document.getElementById("saveStudentFeeSettingBtn")?.addEventListener("click",saveStudentFeeSetting);
+
 async function loadRegistrationSettings() {
   const summary = document.getElementById("registrationSettingsSummary");
   const message = document.getElementById("registrationSettingsMessage");
@@ -1674,24 +1708,16 @@ async function saveRegistrationSettings() {
   const deadlineValue = document.getElementById("registrationDeadlineInput").value;
   const penaltyValue = Number(document.getElementById("registrationPenaltyInput").value);
 
-  if (!deadlineValue) {
-    message.textContent = "Please select the registration deadline.";
+  
+
+  if (!Number.isFinite(penaltyValue) || penaltyValue < 200) {
+    message.textContent = "Student fee must be at least 200 ETB.";
     message.style.color = "#dc2626";
     return;
   }
 
-  if (!Number.isFinite(penaltyValue) || penaltyValue < 0) {
-    message.textContent = "Please enter a valid penalty amount.";
-    message.style.color = "#dc2626";
-    return;
-  }
-
-  const deadline = new Date(deadlineValue);
-  if (Number.isNaN(deadline.getTime())) {
-    message.textContent = "The selected deadline is not valid.";
-    message.style.color = "#dc2626";
-    return;
-  }
+  const deadline = deadlineValue ? new Date(deadlineValue) : null;
+  if (deadlineValue && Number.isNaN(deadline.getTime())) { message.textContent = "The selected deadline is not valid."; message.style.color = "#dc2626"; return; }
 
   button.disabled = true;
   button.textContent = "Publishing...";
@@ -1699,7 +1725,7 @@ async function saveRegistrationSettings() {
   const { error } = await db
     .from("registration_settings")
     .update({
-      registration_deadline: deadline.toISOString(),
+      registration_deadline: deadline ? deadline.toISOString() : null,
       penalty_amount: penaltyValue,
       announcement_message: document.getElementById("registrationAnnouncementText").value.trim(),
       updated_at: new Date().toISOString()
@@ -1779,6 +1805,7 @@ async function checkAdmin() {
       await loadWithdrawalRequests();
       await loadRegistrationRequests();
       await loadRegistrationSettings();
+      await loadStudentFeeSetting();
       await loadPenaltyPaymentRequests();
     } catch (dataError) {
       console.error("Dashboard data error:", dataError);
@@ -2254,7 +2281,10 @@ document.getElementById("logoutBtn")
 });
 
 db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
+  if (event === "SIGNED_OUT") { showLogin(); return; }
+  if (session?.user?.email && session.user.email.toLowerCase() !== "nekemteosu@gmail.com") {
+    db.auth.signOut();
+    alert("This administrator account is not authorized.");
     showLogin();
   }
 });
@@ -4142,22 +4172,25 @@ let penaltyPaymentRowsCache=[];
 async function loadPenaltyPaymentRequests(){
  const host=document.getElementById("paymentAdminList");if(!host)return;
  host.textContent="Loading payment requests...";
- const {data,error}=await db.from("registration_penalty_payments")
+ const {data,error}=await db.from("student_fee_payments")
   .select("id,student_id,amount,payment_method,account_number,transaction_reference,proof_path,status,admin_note,submitted_at")
   .order("submitted_at",{ascending:false});
- if(error){host.textContent="Could not load payment requests: "+error.message;adminMsg("paymentAdminMessage","Check registration_penalty_payments table and its RLS policies.",true);return;}
+ if(error){host.textContent="Could not load payment requests: "+error.message;adminMsg("paymentAdminMessage","Check student_fee_payments table and its RLS policies.",true);return;}
  penaltyPaymentRowsCache=data||[];
  const count=status=>penaltyPaymentRowsCache.filter(r=>String(r.status||"").toLowerCase()===status.toLowerCase()).length;
+ const approvedRows=penaltyPaymentRowsCache.filter(r=>String(r.status||"").toLowerCase()==="approved");
+ const approvedTotal=approvedRows.reduce((sum,r)=>sum+(Number(r.amount)||0),0);
  document.getElementById("paymentPendingCount").textContent=count("Pending");
- document.getElementById("paymentPaidCount").textContent=count("Paid");
+ document.getElementById("paymentPaidCount").textContent=count("Approved");
  document.getElementById("paymentRejectedCount").textContent=count("Rejected");
+ document.getElementById("paymentApprovedTotal").textContent=approvedTotal.toFixed(2);
  await renderPenaltyPaymentRequests();
 }
 async function renderPenaltyPaymentRequests(){
  const host=document.getElementById("paymentAdminList");if(!host)return;
  const filter=document.getElementById("paymentStatusFilter")?.value||"All";
  const rows=penaltyPaymentRowsCache.filter(r=>filter==="All"||String(r.status||"").toLowerCase()===filter.toLowerCase());
- if(!rows.length){host.textContent=penaltyPaymentRowsCache.length?"No requests match this filter.":"No penalty payment requests found.";return;}
+ if(!rows.length){host.textContent=penaltyPaymentRowsCache.length?"No requests match this filter.":"No student fee payment requests found.";return;}
  const ids=[...new Set(rows.map(r=>r.student_id).filter(Boolean))];
  const {data:students,error:studentError}=ids.length?await db.from("students").select("student_id,full_name,department").in("student_id",ids):{data:[],error:null};
  if(studentError)console.warn("Student lookup:",studentError.message);
@@ -4183,7 +4216,7 @@ async function renderPenaltyPaymentRequests(){
    ${pending?`<label for="penalty-note-${adminEscapeHTML(r.id)}">Admin note (optional)</label>
    <input id="penalty-note-${adminEscapeHTML(r.id)}" type="text" maxlength="250" placeholder="Reason or confirmation note">
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-   <button type="button" class="primary" data-penalty-action="approve" data-payment-id="${adminEscapeHTML(r.id)}">Approve / Mark Paid</button>
+   <button type="button" class="primary" data-penalty-action="approve" data-payment-id="${adminEscapeHTML(r.id)}">Approve Payment</button>
    <button type="button" class="refresh-btn" data-penalty-action="reject" data-payment-id="${adminEscapeHTML(r.id)}">Reject</button></div>`:""}
   </div>`;
  }));
@@ -4192,7 +4225,7 @@ async function renderPenaltyPaymentRequests(){
 async function updatePenaltyPayment(id,status){
  const note=document.getElementById("penalty-note-"+CSS.escape(String(id)))?.value.trim()||null;
  const {data:userData}=await db.auth.getUser();
- const {data:updated,error}=await db.from("registration_penalty_payments")
+ const {data:updated,error}=await db.from("student_fee_payments")
   .update({status,admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:userData?.user?.id||null})
   .eq("id",id).eq("status","Pending").select("id").maybeSingle();
  if(error){adminMsg("paymentAdminMessage","Could not update payment: "+error.message,true);return;}
@@ -4200,9 +4233,62 @@ async function updatePenaltyPayment(id,status){
  adminMsg("paymentAdminMessage",`Payment request ${status.toLowerCase()} successfully.`);
  await loadPenaltyPaymentRequests();
 }
-document.getElementById("paymentAdminList")?.addEventListener("click",event=>{const button=event.target.closest("button[data-penalty-action]");if(!button)return;const id=button.dataset.paymentId,action=button.dataset.penaltyAction;if(!id||!["approve","reject"].includes(action))return;button.disabled=true;updatePenaltyPayment(id,action==="approve"?"Paid":"Rejected").catch(e=>adminMsg("paymentAdminMessage",e.message,true));});
+document.getElementById("paymentAdminList")?.addEventListener("click",event=>{const button=event.target.closest("button[data-penalty-action]");if(!button)return;const id=button.dataset.paymentId,action=button.dataset.penaltyAction;if(!id||!["approve","reject"].includes(action))return;button.disabled=true;updatePenaltyPayment(id,action==="approve"?"Approved":"Rejected").catch(e=>adminMsg("paymentAdminMessage",e.message,true));});
 document.getElementById("refreshPenaltyPayments")?.addEventListener("click",loadPenaltyPaymentRequests);
 document.getElementById("paymentStatusFilter")?.addEventListener("change",renderPenaltyPaymentRequests);
+
+function paymentCsvCell(value){
+ const text=String(value??"");
+ // Prefix potentially executable spreadsheet cells to prevent formula injection.
+ const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(text)?"'"+text:text;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+document.getElementById("exportPaymentReport")?.addEventListener("click",()=>{
+ if(!penaltyPaymentRowsCache.length){adminMsg("paymentAdminMessage","There are no payment records to export.",true);return;}
+ const headers=["Student ID","Student Name","Department","Amount ETB","Payment Method","Account Number","Transaction Reference","Status","Submitted At","Admin Note"];
+ const ids=[...new Set(penaltyPaymentRowsCache.map(r=>r.student_id).filter(Boolean))];
+ db.from("students").select("student_id,full_name,department").in("student_id",ids).then(({data,error})=>{
+  if(error)console.warn("Student names could not be loaded for report:",error.message);
+  const map=new Map((data||[]).map(st=>[st.student_id,st]));
+  const lines=[headers,...penaltyPaymentRowsCache.map(r=>{const st=map.get(r.student_id)||{};return [r.student_id,st.full_name||"",st.department||"",Number(r.amount||0).toFixed(2),r.payment_method,r.account_number,r.transaction_reference,r.status,r.submitted_at?new Date(r.submitted_at).toLocaleString():"",r.admin_note];})];
+  const csv="\uFEFF"+lines.map(row=>row.map(paymentCsvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="OSU-Nekemte-Payment-Report-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  adminMsg("paymentAdminMessage","Payment report downloaded. Open the CSV file in Excel or Google Sheets.");
+ });
+});
+document.getElementById("printPaymentReport")?.addEventListener("click",()=>{
+ const rows=penaltyPaymentRowsCache;
+ if(!rows.length){adminMsg("paymentAdminMessage","There are no payment records to print.",true);return;}
+ const esc=adminEscapeHTML;
+ const body=rows.map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.amount)} ETB</td><td>${esc(r.payment_method)}</td><td>${esc(r.status)}</td><td>${esc(r.submitted_at?new Date(r.submitted_at).toLocaleString():"")}</td><td>${esc(r.admin_note||"")}</td></tr>`).join("");
+ const normStatus=value=>String(value||"").toLowerCase();
+ const pendingCount=rows.filter(r=>normStatus(r.status)==="pending").length;
+ const approvedRows=rows.filter(r=>normStatus(r.status)==="approved");
+ const rejectedCount=rows.filter(r=>normStatus(r.status)==="rejected").length;
+ const approvedTotal=approvedRows.reduce((sum,r)=>sum+(Number(r.amount)||0),0).toFixed(2);
+ const win=window.open("","_blank");
+ if(!win){adminMsg("paymentAdminMessage","Allow pop-ups to print the report.",true);return;}
+ const reportHtml=`<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OSU Nekemte Payment Report</title>
+<style>
+body{font-family:Arial,sans-serif;padding:24px;color:#172033}
+h1{color:#087653} .summary{margin:16px 0;padding:12px;background:#eef7f3;border-radius:8px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #bbb;padding:8px;text-align:left;font-size:12px}
+th{background:#e8f3ef}
+@media print{body{padding:0}}
+</style></head><body>
+<h1>OSU Nekemte Student Portal</h1><h2>Payment Report</h2>
+<p>Generated: ${esc(new Date().toLocaleString())}</p>
+<div class="summary">Pending: ${pendingCount} | Approved: ${approvedRows.length} | Rejected: ${rejectedCount} | Approved total: ${approvedTotal} ETB</div>
+<table><thead><tr><th>Student ID</th><th>Amount</th><th>Method</th><th>Status</th><th>Submitted</th><th>Admin Note</th></tr></thead><tbody>${body}</tbody></table>
+</body></html>`;
+ win.document.open();
+ win.document.write(reportHtml);
+ win.document.close();
+ win.onload=()=>{win.focus();win.print();};
+});
 
 document.getElementById("startAdminMealScanner").addEventListener("click", startAdminMealScanner);
 document.getElementById("stopAdminMealScanner").addEventListener("click", stopAdminMealScanner);
