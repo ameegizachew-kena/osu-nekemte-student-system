@@ -903,6 +903,31 @@ function getStudentYearNumber(value){
   const match=String(value ?? "").match(/\d+/);
   return match ? Number(match[0]) : 0;
 }
+
+// Convert Ethiopian-calendar date/time values saved by the admin page to a
+// real Gregorian Date before comparing them with the student's device clock.
+// Supported date forms: YYYY-MM-DD, YYYY-MM-DDTHH:mm[:ss], and M/D/YYYY.
+function ethiopianDateTimeToGregorian(value){
+  if(value===null || value===undefined || value==="") return null;
+  const raw=String(value).trim();
+  let year,month,day,time="00:00:00";
+  let match=raw.match(/^(\d{1,4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}:\d{2}(?::\d{2})?))?/);
+  if(match){year=Number(match[1]);month=Number(match[2]);day=Number(match[3]);time=match[4]||time;}
+  else{
+    match=raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,T]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+    if(!match) return null;
+    month=Number(match[1]);day=Number(match[2]);year=Number(match[3]);time=match[4]||time;
+  }
+  if(year<1 || month<1 || month>13 || day<1 || day>(month===13?(year%4===3?6:5):30)) return null;
+  const parts=time.split(":").map(Number);
+  const hour=parts[0]||0,minute=parts[1]||0,second=parts[2]||0;
+  if(hour>23 || minute>59 || second>59) return null;
+  // Ethiopian epoch/JDN arithmetic; this correctly handles the 13th month
+  // and the Ethiopian leap-year cycle without treating the EC year as GC.
+  const jdn=1724221 + 365*(year-1) + Math.floor(year/4) + 30*(month-1) + (day-1);
+  const gregorian=new Date(Date.UTC(1970,0,1) + (jdn-2440588)*86400000);
+  return new Date(gregorian.getUTCFullYear(),gregorian.getUTCMonth(),gregorian.getUTCDate(),hour,minute,second);
+}
 async function loadCampusAnnouncement(){
   const host=document.getElementById("campusAnnouncementHost");
   if(!host || !currentStudent) return;
@@ -920,8 +945,8 @@ async function loadCampusAnnouncement(){
     if(!data) return;
     const prefix=isYearOne?"year1_announcement_":"campus_announcement_";
     if(data[prefix+"enabled"]!==true) return;
-    const start=data[prefix+"start"]?new Date(data[prefix+"start"]):null;
-    const deadline=data[prefix+"deadline"]?new Date(data[prefix+"deadline"]):null;
+    const start=ethiopianDateTimeToGregorian(data[prefix+"start"]);
+    const deadline=ethiopianDateTimeToGregorian(data[prefix+"deadline"]);
     if(!start || !deadline || Number.isNaN(start.getTime()) || Number.isNaN(deadline.getTime()) || deadline<=start || Date.now()<start.getTime()) return;
     const title=campusEscape(data[prefix+"title"] || (isYearOne?"Year 1 Semester 2 Registration":"Campus Registration Announcement"));
     const message=campusEscape(data[prefix+"message"] || "Please complete your course registration before the deadline.");
@@ -936,7 +961,7 @@ async function loadCampusAnnouncement(){
         <div><strong id="campusSeconds">00</strong><small>Seconds</small></div>
       </div>
       <button type="button" id="campusRegisterNow" class="campus-register-btn">REGISTER NOW</button>
-      <p style="font-size:.78rem;opacity:.9">Registration deadline: ${campusEscape(deadline.toLocaleString())}</p>
+      <p style="font-size:.78rem;opacity:.9">Registration deadline (GC): ${campusEscape(deadline.toLocaleString())}</p>
     </div>`;
     const button=document.getElementById("campusRegisterNow");
     button.addEventListener("click",()=>{
