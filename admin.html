@@ -873,10 +873,6 @@ textarea::placeholder {
       💳 Payment Management
     </a>
 
-    <a href="#announcements" data-section="announcements">
-      📢 Campus Announcements
-    </a>
-
     <a href="#settings" data-section="settings">
       ⚙️ Settings
     </a>
@@ -1354,7 +1350,7 @@ textarea::placeholder {
   <h2>Payment Management</h2>
   <p>View student payments and payment slips.</p>
 
-  <div id="paymentAdminMessage" class="message" role="status">Student fee payment proofs awaiting review will appear here.</div>
+  <div id="paymentAdminMessage" class="message" role="status">Registration penalty payment proofs awaiting review will appear here.</div>
   <div class="info-grid" style="margin:14px 0">
     <div class="info-card"><small>Pending review</small><strong id="paymentPendingCount">0</strong></div>
     <div class="info-card"><small>Approved / Paid</small><strong id="paymentPaidCount">0</strong></div>
@@ -1370,78 +1366,34 @@ textarea::placeholder {
     <label for="paymentStatusFilter">Filter payment requests</label>
     <select id="paymentStatusFilter">
       <option value="All">All requests</option><option value="Pending">Pending review</option>
-      <option value="Approved">Approved / Paid</option><option value="Rejected">Rejected</option>
+      <option value="Paid">Approved / Paid</option><option value="Rejected">Rejected</option>
     </select>
   </div>
   <button type="button" class="refresh-btn" id="refreshPenaltyPayments">Refresh Payment Requests</button>
   <div id="paymentAdminList" class="record-list">Loading payment requests...</div>
 
   <div class="section-panel" style="margin-top:20px">
-    <h3>Student Fee Settings</h3>
-    <p style="color:#64748b">Set the total student fee. The default fee starts at 200 ETB and may be increased by the administrator.</p>
+    <h3>Registration Announcement & Penalty Settings</h3>
+    <p style="color:#64748b">Set the registration closing date. Students registering after this deadline will be charged a 200 ETB penalty.</p>
+
+    <label for="registrationAnnouncementText">Announcement message</label>
+    <textarea id="registrationAnnouncementText" rows="3" placeholder="Registration is now open. Please complete your registration before the deadline."></textarea>
 
     <div class="info-card" style="margin:12px 0"><strong>Official penalty payment accounts</strong><p>CBE: 1000093762642 — NEKEMTE TEACHERS TRAINING COLLEGE</p><p>Siinqee: 1057680561218 — KOLLEJII BARSISOOTA NAQAMTEE</p></div>
     <label for="registrationDeadlineInput">Registration deadline (date and time)</label>
     <input id="registrationDeadlineInput" type="datetime-local">
 
-    <label for="registrationPenaltyInput">Late Registration Penalty (ETB)</label>
+    <label for="registrationPenaltyInput">Penalty amount (ETB)</label>
     <input id="registrationPenaltyInput" type="number" min="0" step="1" value="200">
-
-    <label for="studentTotalFeeSetting">General Student Fee (ETB) — minimum 200</label>
-    <input id="studentTotalFeeSetting" type="number" min="200" step="0.01" value="200">
-    <button type="button" class="primary" id="saveStudentFeeSettingBtn">Save General Student Fee</button>
-    <div id="studentFeeSettingMessage" class="message" style="margin-top:8px"></div>
-  </div>
-
-</section>
-
-
-
-<!-- CAMPUS ANNOUNCEMENTS -->
-<section id="announcements" class="student-card dashboard-section">
-  <h2>📢 Campus Announcement Management</h2>
-  <p>Create separate registration announcements for Year 1 Semester 2 and Year 2 and above. Each announcement has its own countdown and deadline.</p>
-  <div class="section-panel" style="margin-top:16px">
-    <label for="registrationAnnouncementText">Announcement message</label>
-    <textarea id="registrationAnnouncementText" rows="3" placeholder="Registration is now open. Please complete your registration before the deadline."></textarea>
-
-    <hr style="margin:18px 0;border:0;border-top:1px solid #e2e8f0">
-    <h4 style="margin:8px 0">Campus Registration Announcement (Year 2 and above)</h4>
-    <p style="color:#64748b;margin:6px 0 12px">This announcement appears to students in Year 2 or above. The countdown starts at the start date and the Register Now button closes automatically at the deadline.</p>
-    <label for="campusAnnouncementTitle">Announcement title</label>
-    <input id="campusAnnouncementTitle" type="text" maxlength="150" placeholder="e.g. Semester 2 Course Registration">
-    <label for="campusAnnouncementMessage">Announcement details</label>
-    <textarea id="campusAnnouncementMessage" rows="3" maxlength="2000" placeholder="Please complete your course registration before the deadline."></textarea>
-    <label for="campusAnnouncementStart">Announcement / registration start date and time</label>
-    <input id="campusAnnouncementStart" type="datetime-local">
-    <label for="campusAnnouncementDeadline">Registration deadline date and time</label>
-    <input id="campusAnnouncementDeadline" type="datetime-local">
-    <label style="display:flex;align-items:center;gap:8px;margin:12px 0">
-      <input id="campusAnnouncementEnabled" type="checkbox" style="width:auto">
-      Publish campus announcement (Year 2 and above)
-    </label>
-
-    <hr style="margin:18px 0;border:0;border-top:1px solid #e2e8f0">
-    <h4 style="margin:8px 0">Year 1 — Semester 2 Registration Announcement</h4>
-    <p style="color:#64748b;margin:6px 0 12px">This announcement is shown only to Year 1 students. Register Now automatically selects Semester 2.</p>
-    <label for="year1AnnouncementTitle">Announcement title</label>
-    <input id="year1AnnouncementTitle" type="text" maxlength="150" placeholder="Year 1 Semester 2 Course Registration">
-    <label for="year1AnnouncementMessage">Announcement details</label>
-    <textarea id="year1AnnouncementMessage" rows="3" maxlength="2000" placeholder="Year 1 students: please complete Semester 2 course registration before the deadline."></textarea>
-    <label for="year1AnnouncementStart">Start date and time</label>
-    <input id="year1AnnouncementStart" type="datetime-local">
-    <label for="year1AnnouncementDeadline">Registration deadline</label>
-    <input id="year1AnnouncementDeadline" type="datetime-local">
-    <label style="display:flex;align-items:center;gap:8px;margin:12px 0">
-      <input id="year1AnnouncementEnabled" type="checkbox" style="width:auto">
-      Publish Year 1 Semester 2 announcement
-    </label>
 
     <button type="button" class="primary" id="saveRegistrationSettingsBtn">Publish / Update Announcement</button>
     <div id="registrationSettingsMessage" class="message" style="margin-top:12px"></div>
     <div id="registrationSettingsSummary" class="record-list" style="margin-top:12px">Loading registration settings...</div>
   </div>
+
 </section>
+
+
 
 <!-- COURSE MANAGEMENT: DEGREE / DIPLOMA, BY SEMESTER -->
 <section id="courseManagement" class="student-card dashboard-section">
@@ -1459,7 +1411,7 @@ textarea::placeholder {
         <select id="catalogYearLevel" required></select>
       </div>
       <div class="form-group"><label for="catalogSemester">Semester</label><select id="catalogSemester" required></select></div>
-      <div class="form-group"><label for="catalogAcademicYear">Academic Year</label><input id="catalogAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="" required placeholder="Current Ethiopian year (e.g. 2019)" aria-describedby="ethiopianYearHelp"><small id="ethiopianYearHelp">Ethiopian Calendar year (e.g. 2019).</small></div>
+      <div class="form-group"><label for="catalogAcademicYear">Academic Year</label><input id="catalogAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="2019" required placeholder="2019" aria-describedby="ethiopianYearHelp"><small id="ethiopianYearHelp">Ethiopian Calendar year (e.g. 2019).</small></div>
       <div class="form-group"><label for="catalogCourseCode">Course Code</label><input id="catalogCourseCode" required placeholder="e.g. ENG101"></div>
       <div class="form-group"><label for="catalogCourseName">Course Name</label><input id="catalogCourseName" required></div>
       <div class="form-group"><label for="catalogCredits">Credit Hours</label><input id="catalogCredits" type="number" min="0.5" step="0.5" required></div>
@@ -1475,7 +1427,7 @@ textarea::placeholder {
     <div class="form-group"><label for="catalogFilterDepartment">Department</label><input id="catalogFilterDepartment" placeholder="Filter by department"></div>
     <div class="form-group"><label for="catalogFilterYear">Year Level</label><select id="catalogFilterYear"><option value="">All years</option></select></div>
     <div class="form-group"><label for="catalogFilterSemester">Semester</label><select id="catalogFilterSemester"><option value="">All semesters</option></select></div>
-    <div class="form-group"><label for="catalogFilterAcademicYear">Academic Year</label><input id="catalogFilterAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="Ethiopian year (e.g. 2019)"></div>
+    <div class="form-group"><label for="catalogFilterAcademicYear">Academic Year</label><input id="catalogFilterAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="2019"></div>
     <button type="button" id="refreshCourseCatalog">Refresh Courses</button>
     <div id="courseCatalogList" class="record-list">Load course catalogue to view courses.</div>
   </div>
@@ -1601,8 +1553,7 @@ menuLinks.forEach(link => {
     if (sectionId === "courseManagement") loadCourseCatalog();
     if (sectionId === "courseSlipReview") loadCourseSlipReviews();
     if (sectionId === "mealTracking") loadAdminMealRecords();
-    if (sectionId === "payments") { loadStudentFeeSetting(); loadPenaltyPaymentRequests(); }
-    if (sectionId === "announcements") { loadRegistrationSettings(); }
+    if (sectionId === "payments") { loadRegistrationSettings(); loadPenaltyPaymentRequests(); }
   });
 });
 
@@ -1668,30 +1619,6 @@ function formatRegistrationDate(value) {
   return date.toLocaleString();
 }
 
-
-async function loadStudentFeeSetting(){
- const input=document.getElementById("studentTotalFeeSetting");
- const message=document.getElementById("studentFeeSettingMessage");
- if(!input)return;
- const {data,error}=await db.from("student_fee_settings").select("total_fee").eq("id",1).maybeSingle();
- if(error){message.textContent="Could not load general student fee: "+error.message;message.style.color="#dc2626";return;}
- input.value=Number(data?.total_fee??200);
-}
-async function saveStudentFeeSetting(){
- const input=document.getElementById("studentTotalFeeSetting");
- const message=document.getElementById("studentFeeSettingMessage");
- const button=document.getElementById("saveStudentFeeSettingBtn");
- const fee=Number(input.value);
- if(!Number.isFinite(fee)||fee<200){message.textContent="General student fee must be at least 200 ETB.";message.style.color="#dc2626";return;}
- button.disabled=true;button.textContent="Saving...";
- const {data:userData}=await db.auth.getUser();
- const {error}=await db.from("student_fee_settings").upsert({id:1,total_fee:fee,updated_at:new Date().toISOString(),updated_by:userData?.user?.id||null},{onConflict:"id"});
- button.disabled=false;button.textContent="Save General Student Fee";
- if(error){message.textContent="Could not save fee: "+error.message;message.style.color="#dc2626";return;}
- message.textContent="General student fee updated to "+fee.toFixed(2)+" ETB.";message.style.color="#16a34a";
-}
-document.getElementById("saveStudentFeeSettingBtn")?.addEventListener("click",saveStudentFeeSetting);
-
 async function loadRegistrationSettings() {
   const summary = document.getElementById("registrationSettingsSummary");
   const message = document.getElementById("registrationSettingsMessage");
@@ -1701,7 +1628,7 @@ async function loadRegistrationSettings() {
 
   const { data, error } = await db
     .from("registration_settings")
-    .select("id, registration_start, registration_deadline, penalty_amount, announcement_message, campus_announcement_title, campus_announcement_message, campus_announcement_start, campus_announcement_deadline, campus_announcement_enabled, year1_announcement_title, year1_announcement_message, year1_announcement_start, year1_announcement_deadline, year1_announcement_enabled, updated_at")
+    .select("id, registration_start, registration_deadline, penalty_amount, announcement_message, updated_at")
     .eq("id", 1)
     .maybeSingle();
 
@@ -1731,31 +1658,6 @@ async function loadRegistrationSettings() {
   const announcementInput = document.getElementById("registrationAnnouncementText");
   if (announcementInput) announcementInput.value = data.announcement_message || "";
 
-  const setDateTimeLocal=(id,value)=>{
-    const input=document.getElementById(id);
-    if(!input) return;
-    if(!value){input.value="";return;}
-    const date=new Date(value);
-    const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);
-    input.value=local.toISOString().slice(0,16);
-  };
-  const campusTitle=document.getElementById("campusAnnouncementTitle");
-  const campusMessage=document.getElementById("campusAnnouncementMessage");
-  const campusEnabled=document.getElementById("campusAnnouncementEnabled");
-  if(campusTitle) campusTitle.value=data.campus_announcement_title||"";
-  if(campusMessage) campusMessage.value=data.campus_announcement_message||"";
-  if(campusEnabled) campusEnabled.checked=data.campus_announcement_enabled===true;
-  setDateTimeLocal("campusAnnouncementStart",data.campus_announcement_start);
-  setDateTimeLocal("campusAnnouncementDeadline",data.campus_announcement_deadline);
-  const y1Title=document.getElementById("year1AnnouncementTitle");
-  const y1Message=document.getElementById("year1AnnouncementMessage");
-  const y1Enabled=document.getElementById("year1AnnouncementEnabled");
-  if(y1Title)y1Title.value=data.year1_announcement_title||"";
-  if(y1Message)y1Message.value=data.year1_announcement_message||"";
-  if(y1Enabled)y1Enabled.checked=data.year1_announcement_enabled===true;
-  setDateTimeLocal("year1AnnouncementStart",data.year1_announcement_start);
-  setDateTimeLocal("year1AnnouncementDeadline",data.year1_announcement_deadline);
-
   const now = new Date();
   const deadline = data.registration_deadline ? new Date(data.registration_deadline) : null;
   const state = !deadline
@@ -1769,15 +1671,6 @@ async function loadRegistrationSettings() {
     <p><strong>Registration deadline:</strong> ${formatRegistrationDate(data.registration_deadline)}</p>
     <p><strong>Penalty:</strong> ${Number(data.penalty_amount ?? 200)} ETB</p>
     <p><strong>Status:</strong> ${state}</p>
-    <hr style="margin:10px 0;border:0;border-top:1px solid #e2e8f0">
-    <p><strong>Campus announcement:</strong> ${data.campus_announcement_enabled===true?"Published":"Not published"}</p>
-    <p><strong>Title:</strong> ${adminEscapeHTML(data.campus_announcement_title||"Not set")}</p>
-    <p><strong>Starts:</strong> ${formatRegistrationDate(data.campus_announcement_start)}</p>
-    <p><strong>Deadline:</strong> ${formatRegistrationDate(data.campus_announcement_deadline)}</p>
-    <hr><p><strong>Year 1 Semester 2 announcement:</strong> ${data.year1_announcement_enabled===true?"Published":"Not published"}</p>
-    <p><strong>Title:</strong> ${adminEscapeHTML(data.year1_announcement_title||"Not set")}</p>
-    <p><strong>Starts:</strong> ${formatRegistrationDate(data.year1_announcement_start)}</p>
-    <p><strong>Deadline:</strong> ${formatRegistrationDate(data.year1_announcement_deadline)}</p>
   `;
 }
 
@@ -1787,40 +1680,23 @@ async function saveRegistrationSettings() {
   const deadlineValue = document.getElementById("registrationDeadlineInput").value;
   const penaltyValue = Number(document.getElementById("registrationPenaltyInput").value);
 
-  
-
-  if (!Number.isFinite(penaltyValue) || penaltyValue < 200) {
-    message.textContent = "Student fee must be at least 200 ETB.";
+  if (!deadlineValue) {
+    message.textContent = "Please select the registration deadline.";
     message.style.color = "#dc2626";
     return;
   }
 
-  const deadline = deadlineValue ? new Date(deadlineValue) : null;
-  if (deadlineValue && Number.isNaN(deadline.getTime())) { message.textContent = "The selected deadline is not valid."; message.style.color = "#dc2626"; return; }
-
-  const campusEnabled=document.getElementById("campusAnnouncementEnabled").checked;
-  const campusTitle=document.getElementById("campusAnnouncementTitle").value.trim();
-  const campusStartValue=document.getElementById("campusAnnouncementStart").value;
-  const campusDeadlineValue=document.getElementById("campusAnnouncementDeadline").value;
-  const year1Enabled=document.getElementById("year1AnnouncementEnabled").checked;
-  const year1Title=document.getElementById("year1AnnouncementTitle").value.trim();
-  const year1StartValue=document.getElementById("year1AnnouncementStart").value;
-  const year1DeadlineValue=document.getElementById("year1AnnouncementDeadline").value;
-  if(year1Enabled){
-    const y1Start=year1StartValue?new Date(year1StartValue):null;
-    const y1Deadline=year1DeadlineValue?new Date(year1DeadlineValue):null;
-    if(!year1Title || !y1Start || !y1Deadline || Number.isNaN(y1Start.getTime()) || Number.isNaN(y1Deadline.getTime()) || y1Deadline<=y1Start){
-      message.textContent="For a published Year 1 announcement, enter a title, start date/time and a deadline later than the start.";
-      message.style.color="#dc2626";return;
-    }
+  if (!Number.isFinite(penaltyValue) || penaltyValue < 0) {
+    message.textContent = "Please enter a valid penalty amount.";
+    message.style.color = "#dc2626";
+    return;
   }
-  if(campusEnabled){
-    const campusStart=campusStartValue?new Date(campusStartValue):null;
-    const campusDeadline=campusDeadlineValue?new Date(campusDeadlineValue):null;
-    if(!campusTitle || !campusStart || !campusDeadline || Number.isNaN(campusStart.getTime()) || Number.isNaN(campusDeadline.getTime()) || campusDeadline<=campusStart){
-      message.textContent="For a published campus announcement, enter a title, start date/time and a deadline later than the start.";
-      message.style.color="#dc2626";return;
-    }
+
+  const deadline = new Date(deadlineValue);
+  if (Number.isNaN(deadline.getTime())) {
+    message.textContent = "The selected deadline is not valid.";
+    message.style.color = "#dc2626";
+    return;
   }
 
   button.disabled = true;
@@ -1829,19 +1705,9 @@ async function saveRegistrationSettings() {
   const { error } = await db
     .from("registration_settings")
     .update({
-      registration_deadline: deadline ? deadline.toISOString() : null,
+      registration_deadline: deadline.toISOString(),
       penalty_amount: penaltyValue,
       announcement_message: document.getElementById("registrationAnnouncementText").value.trim(),
-      campus_announcement_title: document.getElementById("campusAnnouncementTitle").value.trim(),
-      campus_announcement_message: document.getElementById("campusAnnouncementMessage").value.trim(),
-      campus_announcement_start: document.getElementById("campusAnnouncementStart").value ? new Date(document.getElementById("campusAnnouncementStart").value).toISOString() : null,
-      campus_announcement_deadline: document.getElementById("campusAnnouncementDeadline").value ? new Date(document.getElementById("campusAnnouncementDeadline").value).toISOString() : null,
-      campus_announcement_enabled: document.getElementById("campusAnnouncementEnabled").checked,
-      year1_announcement_title: document.getElementById("year1AnnouncementTitle").value.trim(),
-      year1_announcement_message: document.getElementById("year1AnnouncementMessage").value.trim(),
-      year1_announcement_start: document.getElementById("year1AnnouncementStart").value ? new Date(document.getElementById("year1AnnouncementStart").value).toISOString() : null,
-      year1_announcement_deadline: document.getElementById("year1AnnouncementDeadline").value ? new Date(document.getElementById("year1AnnouncementDeadline").value).toISOString() : null,
-      year1_announcement_enabled: document.getElementById("year1AnnouncementEnabled").checked,
       updated_at: new Date().toISOString()
     })
     .eq("id", 1);
@@ -1919,7 +1785,6 @@ async function checkAdmin() {
       await loadWithdrawalRequests();
       await loadRegistrationRequests();
       await loadRegistrationSettings();
-      await loadStudentFeeSetting();
       await loadPenaltyPaymentRequests();
     } catch (dataError) {
       console.error("Dashboard data error:", dataError);
@@ -2395,10 +2260,7 @@ document.getElementById("logoutBtn")
 });
 
 db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") { showLogin(); return; }
-  if (session?.user?.email && session.user.email.toLowerCase() !== "nekemteosu@gmail.com") {
-    db.auth.signOut();
-    alert("This administrator account is not authorized.");
+  if (event === "SIGNED_OUT") {
     showLogin();
   }
 });
@@ -3308,6 +3170,28 @@ document.getElementById("academicAdminForm")
 
 
 /* =================================
+   ETHIOPIAN ACADEMIC YEAR HELPERS
+   GPA selector always displays Ethiopian Calendar year.
+================================= */
+function gpaEthiopianYearLabel(value) {
+  const raw = String(value || '').trim();
+  const range = raw.match(/^(\d{4})\s*\/\s*(\d{4})$/);
+  if (range) return String(Number(range[1]) - 7);
+  if (/^\d{4}$/.test(raw)) {
+    const n = Number(raw);
+    // Academic years stored as Gregorian start-year (e.g. 2026/2027)
+    // are handled above; standalone values are treated as their saved year.
+    return String(n >= 2000 ? n - 8 : n);
+  }
+  return raw;
+}
+function gpaAcademicYearAliases(value) {
+  const ec = Number(gpaEthiopianYearLabel(value));
+  if (!Number.isFinite(ec) || ec < 1900) return [String(value || '').trim()];
+  return [String(ec), String(ec + 7), String(ec + 8), `${ec + 7}/${ec + 8}`];
+}
+
+/* =================================
    GPA & CGPA CALCULATION
    DEGREE: 8 SEMESTERS
    DIPLOMA: 4 SEMESTERS
@@ -3437,9 +3321,10 @@ async function calculateGPA() {
       : 0;
 
     // FILTER SELECTED SEMESTER & YEAR
+    const selectedYearAliases = gpaAcademicYearAliases(academicYear);
     const semesterResults = validResults.filter(course =>
       Number(course.semester) === semester &&
-      String(course.academic_year) === String(academicYear)
+      selectedYearAliases.includes(String(course.academic_year || '').trim())
     );
 
     // CALCULATE SEMESTER GPA
@@ -3540,18 +3425,17 @@ async function loadGPAAcademicYears() {
     return;
   }
 
+  // Convert saved academic-year formats to one Ethiopian Calendar year.
   const years = [...new Set(
     (data || [])
-      .map(row => row.academic_year)
-      .filter(Boolean)
-  )];
-
-  years.sort().reverse();
+      .map(row => gpaEthiopianYearLabel(row.academic_year))
+      .filter(year => /^\d{4}$/.test(String(year)))
+  )].sort((a, b) => Number(b) - Number(a));
 
   years.forEach(year => {
     const option = document.createElement("option");
     option.value = year;
-    option.textContent = year;
+    option.textContent = `${year} EC`;
     yearSelect.appendChild(option);
   });
 }
@@ -4286,16 +4170,16 @@ let penaltyPaymentRowsCache=[];
 async function loadPenaltyPaymentRequests(){
  const host=document.getElementById("paymentAdminList");if(!host)return;
  host.textContent="Loading payment requests...";
- const {data,error}=await db.from("student_fee_payments")
+ const {data,error}=await db.from("registration_penalty_payments")
   .select("id,student_id,amount,payment_method,account_number,transaction_reference,proof_path,status,admin_note,submitted_at")
   .order("submitted_at",{ascending:false});
- if(error){host.textContent="Could not load payment requests: "+error.message;adminMsg("paymentAdminMessage","Check student_fee_payments table and its RLS policies.",true);return;}
+ if(error){host.textContent="Could not load payment requests: "+error.message;adminMsg("paymentAdminMessage","Check registration_penalty_payments table and its RLS policies.",true);return;}
  penaltyPaymentRowsCache=data||[];
  const count=status=>penaltyPaymentRowsCache.filter(r=>String(r.status||"").toLowerCase()===status.toLowerCase()).length;
- const approvedRows=penaltyPaymentRowsCache.filter(r=>String(r.status||"").toLowerCase()==="approved");
+ const approvedRows=penaltyPaymentRowsCache.filter(r=>String(r.status||"").toLowerCase()==="paid");
  const approvedTotal=approvedRows.reduce((sum,r)=>sum+(Number(r.amount)||0),0);
  document.getElementById("paymentPendingCount").textContent=count("Pending");
- document.getElementById("paymentPaidCount").textContent=count("Approved");
+ document.getElementById("paymentPaidCount").textContent=count("Paid");
  document.getElementById("paymentRejectedCount").textContent=count("Rejected");
  document.getElementById("paymentApprovedTotal").textContent=approvedTotal.toFixed(2);
  await renderPenaltyPaymentRequests();
@@ -4304,7 +4188,7 @@ async function renderPenaltyPaymentRequests(){
  const host=document.getElementById("paymentAdminList");if(!host)return;
  const filter=document.getElementById("paymentStatusFilter")?.value||"All";
  const rows=penaltyPaymentRowsCache.filter(r=>filter==="All"||String(r.status||"").toLowerCase()===filter.toLowerCase());
- if(!rows.length){host.textContent=penaltyPaymentRowsCache.length?"No requests match this filter.":"No student fee payment requests found.";return;}
+ if(!rows.length){host.textContent=penaltyPaymentRowsCache.length?"No requests match this filter.":"No penalty payment requests found.";return;}
  const ids=[...new Set(rows.map(r=>r.student_id).filter(Boolean))];
  const {data:students,error:studentError}=ids.length?await db.from("students").select("student_id,full_name,department").in("student_id",ids):{data:[],error:null};
  if(studentError)console.warn("Student lookup:",studentError.message);
@@ -4330,7 +4214,7 @@ async function renderPenaltyPaymentRequests(){
    ${pending?`<label for="penalty-note-${adminEscapeHTML(r.id)}">Admin note (optional)</label>
    <input id="penalty-note-${adminEscapeHTML(r.id)}" type="text" maxlength="250" placeholder="Reason or confirmation note">
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-   <button type="button" class="primary" data-penalty-action="approve" data-payment-id="${adminEscapeHTML(r.id)}">Approve Payment</button>
+   <button type="button" class="primary" data-penalty-action="approve" data-payment-id="${adminEscapeHTML(r.id)}">Approve / Mark Paid</button>
    <button type="button" class="refresh-btn" data-penalty-action="reject" data-payment-id="${adminEscapeHTML(r.id)}">Reject</button></div>`:""}
   </div>`;
  }));
@@ -4339,7 +4223,7 @@ async function renderPenaltyPaymentRequests(){
 async function updatePenaltyPayment(id,status){
  const note=document.getElementById("penalty-note-"+CSS.escape(String(id)))?.value.trim()||null;
  const {data:userData}=await db.auth.getUser();
- const {data:updated,error}=await db.from("student_fee_payments")
+ const {data:updated,error}=await db.from("registration_penalty_payments")
   .update({status,admin_note:note,reviewed_at:new Date().toISOString(),reviewed_by:userData?.user?.id||null})
   .eq("id",id).eq("status","Pending").select("id").maybeSingle();
  if(error){adminMsg("paymentAdminMessage","Could not update payment: "+error.message,true);return;}
@@ -4347,7 +4231,7 @@ async function updatePenaltyPayment(id,status){
  adminMsg("paymentAdminMessage",`Payment request ${status.toLowerCase()} successfully.`);
  await loadPenaltyPaymentRequests();
 }
-document.getElementById("paymentAdminList")?.addEventListener("click",event=>{const button=event.target.closest("button[data-penalty-action]");if(!button)return;const id=button.dataset.paymentId,action=button.dataset.penaltyAction;if(!id||!["approve","reject"].includes(action))return;button.disabled=true;updatePenaltyPayment(id,action==="approve"?"Approved":"Rejected").catch(e=>adminMsg("paymentAdminMessage",e.message,true));});
+document.getElementById("paymentAdminList")?.addEventListener("click",event=>{const button=event.target.closest("button[data-penalty-action]");if(!button)return;const id=button.dataset.paymentId,action=button.dataset.penaltyAction;if(!id||!["approve","reject"].includes(action))return;button.disabled=true;updatePenaltyPayment(id,action==="approve"?"Paid":"Rejected").catch(e=>adminMsg("paymentAdminMessage",e.message,true));});
 document.getElementById("refreshPenaltyPayments")?.addEventListener("click",loadPenaltyPaymentRequests);
 document.getElementById("paymentStatusFilter")?.addEventListener("change",renderPenaltyPaymentRequests);
 
@@ -4376,7 +4260,7 @@ document.getElementById("printPaymentReport")?.addEventListener("click",()=>{
  if(!rows.length){adminMsg("paymentAdminMessage","There are no payment records to print.",true);return;}
  const esc=adminEscapeHTML;
  const body=rows.map(r=>`<tr><td>${esc(r.student_id)}</td><td>${esc(r.amount)} ETB</td><td>${esc(r.payment_method)}</td><td>${esc(r.status)}</td><td>${esc(r.submitted_at?new Date(r.submitted_at).toLocaleString():"")}</td><td>${esc(r.admin_note||"")}</td></tr>`).join("");
- const normStatus=value=>String(value||"").toLowerCase();
+ const normStatus=value=>{const v=String(value||"").toLowerCase();return v==="paid"||v==="approved"?"approved":v;};
  const pendingCount=rows.filter(r=>normStatus(r.status)==="pending").length;
  const approvedRows=rows.filter(r=>normStatus(r.status)==="approved");
  const rejectedCount=rows.filter(r=>normStatus(r.status)==="rejected").length;
@@ -4425,10 +4309,6 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
   const level = byId('catalogLevel');
   const year = byId('catalogYearLevel');
   const semester = byId('catalogSemester');
-  function currentEthiopianYear(date=new Date()){
-    const y=date.getFullYear();
-    return date>=new Date(y,8,11,0,0,0,0)?y-7:y-8;
-  }
   const message = (text, bad=false) => {
     const el=byId('catalogMessage'); if(el){el.textContent=text;el.style.color=bad?'#dc2626':'#15803d';}
   };
@@ -4454,7 +4334,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
     if(fs) fs.innerHTML='<option value="">All semesters</option>'+Array.from({length:8},(_,i)=>`<option value="${i+1}">Semester ${i+1}</option>`).join('');
   }
   function reset(){
-    form.reset(); byId('catalogCourseId').value=''; byId('catalogAcademicYear').value=String(currentEthiopianYear());
+    form.reset(); byId('catalogCourseId').value=''; byId('catalogAcademicYear').value='2019';
     level.value='Degree'; populate(); byId('saveCatalogCourse').textContent='Save Course';
     message('Form cleared.');
   }
@@ -4478,7 +4358,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
       const fLevel=byId('catalogFilterLevel').value, fDept=byId('catalogFilterDepartment').value.trim().toLowerCase();
       const fYear=byId('catalogFilterYear').value, fSem=byId('catalogFilterSemester').value;
       const fAY=byId('catalogFilterAcademicYear').value.trim();
-      const rows=(data||[]).filter(c=>(!fLevel||String(c.level||'').toLowerCase()===fLevel.toLowerCase())&&(!fDept||String(c.department||'').toLowerCase().includes(fDept))&&(!fYear||String(c.year_level||'').toLowerCase()===fYear.toLowerCase())&&(!fSem||String(c.semester)===fSem)&&(!fAY||academicYearAliases(fAY).some(alias=>academicYearAliases(c.academic_year).includes(alias))));
+      const rows=(data||[]).filter(c=>(!fLevel||String(c.level||'').toLowerCase()===fLevel.toLowerCase())&&(!fDept||String(c.department||'').toLowerCase().includes(fDept))&&(!fYear||String(c.year_level||'').toLowerCase()===fYear.toLowerCase())&&(!fSem||String(c.semester)===fSem)&&(!fAY||academicYearAliases(fAY).includes(String(c.academic_year||'').trim())));
       host.dataset.rows=JSON.stringify(rows);
       if(!rows.length){host.textContent='No courses match these filters.';return;}
       host.innerHTML=rows.map(c=>`<article class="section-panel" style="margin:10px 0;padding:14px"><strong>${esc(c.course_code)} — ${esc(c.course_name||c.course_title)}</strong><p>${esc(c.level)} | ${esc(c.department)} | ${esc(c.year_level)} | Semester ${esc(c.semester)} | Ethiopian Academic Year ${esc(ethiopianYearLabel(c.academic_year))} (${esc(c.academic_year)})</p><p>Credit Hours: ${esc(c.credit_hours)} | Status: ${esc(c.status||'Active')}</p><button type="button" data-catalog-edit="${esc(c.id)}">Edit</button> <button type="button" data-catalog-toggle="${esc(c.id)}" data-next-status="${String(c.status||'Active').toLowerCase()==='active'?'Inactive':'Active'}">${String(c.status||'Active').toLowerCase()==='active'?'Deactivate':'Activate'}</button> <button type="button" data-catalog-delete="${esc(c.id)}">Delete</button></article>`).join('');
@@ -4506,7 +4386,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
   });
   ['catalogFilterLevel','catalogFilterDepartment','catalogFilterYear','catalogFilterSemester','catalogFilterAcademicYear'].forEach(id=>{const el=byId(id);el.addEventListener('change',load);if(el.tagName==='INPUT')el.addEventListener('input',()=>{clearTimeout(el._courseTimer);el._courseTimer=setTimeout(load,350);});});
   byId('refreshCourseCatalog').addEventListener('click',load);
-  populate();populateFilters();byId('catalogAcademicYear').value=String(currentEthiopianYear());
+  populate();populateFilters();byId('catalogAcademicYear').value='2019';
   // Make sure the course section's controls remain touch/click enabled.
   document.querySelectorAll('#courseManagement button,#courseManagement select,#courseManagement input').forEach(el=>{el.style.pointerEvents='auto';el.style.touchAction='manipulation';});
   window.addEventListener('error',ev=>{if(ev.message)message('Dashboard script error: '+ev.message,true);});
