@@ -688,7 +688,7 @@ footer {
         <option value="7">Semester 7</option><option value="8">Semester 8</option>
       </select>
       <label for="registrationAcademicYear">Academic Year</label>
-      <input id="registrationAcademicYear" type="text" placeholder="Example: 2026/2027" maxlength="20">
+      <input id="registrationAcademicYear" type="text" placeholder="Bara Itoophiyaa (fakkeenya: 2019)" maxlength="20">
       <button type="button" class="refresh-btn" id="loadAvailableCourses">Load Available Courses</button>
       <div id="courseRegistrationMessage" class="message info"></div>
       <h3>Available Courses</h3>
@@ -1318,11 +1318,39 @@ function courseIsActive(course){
   if(typeof flag==="boolean")return flag;
   return ["active","true","1","enabled","published"].includes(String(flag).trim().toLowerCase());
 }
+// OSU stores academic years in the Ethiopian Calendar (EC), e.g. 2019.
+// Accept older Gregorian inputs too, but normalize them to the EC year before
+// comparing course and result records.
+function getCurrentEthiopianYear(date=new Date()){
+  const year=date.getFullYear();
+  const newYearMonth=9; // Ethiopian New Year is normally September 11.
+  const afterEthiopianNewYear=date.getMonth()+1>newYearMonth ||
+    (date.getMonth()+1===newYearMonth && date.getDate()>=11);
+  return year-(afterEthiopianNewYear?7:8);
+}
+function normalizeAcademicYearToEC(value){
+  const v=String(value??"").trim().replace(/\s/g,"");
+  if(/^\d{4}$/.test(v)){
+    const y=Number(v);
+    // A current Gregorian year entered alone is interpreted using today's EC year.
+    // The current Gregorian year maps to the current Ethiopian year.
+    if(y===new Date().getFullYear())return String(getCurrentEthiopianYear());
+    // Values around the Ethiopian year (e.g. 2019) are already EC.
+    // Other Gregorian years (e.g. 2026) are normalized to EC.
+    if(y>=getCurrentEthiopianYear()+7 && y<=2200)return String(y-7);
+    return v;
+  }
+  const range=v.match(/^(\d{4})\/(\d{4})$/);
+  if(range){
+    const start=Number(range[1]);
+    return String(start-7);
+  }
+  return v;
+}
 function courseAcademicYearAliases(value){
-  const v=String(value||"").trim();
-  if(/^\d{4}\s*\/\s*\d{4}$/.test(v))return [v.replace(/\s/g,"")];
-  if(/^\d{4}$/.test(v)){const y=Number(v);return [v,`${y+7}/${y+8}`];}
-  return [v];
+  const ec=normalizeAcademicYearToEC(value);
+  if(/^\d{4}$/.test(ec)){const y=Number(ec);return [ec,`${y+7}/${y+8}`];}
+  return [ec];
 }
 function courseAcademicYearMatches(course,selectedYear){
   const value=courseField(course,["academic_year","academicYear","year"]);
@@ -1357,8 +1385,8 @@ async function loadAvailableCourses(){
   const button=document.getElementById("loadAvailableCourses");
   if(!currentStudent||!currentSession){showMessage("courseRegistrationMessage","Please login first.","error");return;}
   const semester=Number(document.getElementById("registrationSemester").value);
-  const academicYear=document.getElementById("registrationAcademicYear").value.trim();
-  if(!academicYear){showMessage("courseRegistrationMessage","Enter the academic year first (for example 2026/2027).","error");return;}
+  const academicYear=normalizeAcademicYearToEC(document.getElementById("registrationAcademicYear").value);
+  if(!academicYear){showMessage("courseRegistrationMessage","Bara barnootaa Itoophiyaa galchi (fakkeenya: 2019 EC).","error");return;}
   if(!Number.isInteger(semester)||semester<1||semester>getCourseSemesterLimit()){
     showMessage("courseRegistrationMessage","Choose a valid semester for your program level.","error");return;
   }
@@ -1477,7 +1505,7 @@ async function loadAvailableCourses(){
 async function registerForCourse(course,button){
   if(!currentStudent||!currentSession)return;
   const semester=Number(document.getElementById("registrationSemester").value);
-  const academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  const academicYear=normalizeAcademicYearToEC(document.getElementById("registrationAcademicYear").value);
   try{
     const progression=await checkSemesterProgression(semester,academicYear);
     if(!progression.allowed){showMessage("courseRegistrationMessage",progression.message,"error");return;}
@@ -1535,6 +1563,8 @@ async function loadCourseRegistrationSlip(){
     showMessage("courseRegistrationMessage","Registration slip updated.","success");
   }catch(error){console.error("Registration slip error:",error);box.textContent="Unable to load registration slip.";showMessage("courseRegistrationMessage","Unable to load registration slip: "+error.message,"error");}
 }
+const registrationYearInput=document.getElementById("registrationAcademicYear");
+if(registrationYearInput && !registrationYearInput.value.trim()) registrationYearInput.value=String(getCurrentEthiopianYear());
 document.getElementById("loadAvailableCourses").addEventListener("click",loadAvailableCourses);
 document.getElementById("refreshCourseSlip").addEventListener("click",loadCourseRegistrationSlip);
 async function loadMyUploadedCourseSlips(){
@@ -1563,7 +1593,7 @@ async function uploadMyCourseSlip(){
   if(!currentStudent||!currentSession){showMessage("courseSlipUploadMessage","Please login first.","error");return;}
   if(!file){showMessage("courseSlipUploadMessage","Choose your registration slip first.","error");return;}
   if(!["application/pdf","image/jpeg","image/png"].includes(file.type)||file.size>5*1024*1024){showMessage("courseSlipUploadMessage","Choose a PDF, JPG or PNG file up to 5 MB.","error");return;}
-  const semester=Number(document.getElementById("registrationSemester").value),academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  const semester=Number(document.getElementById("registrationSemester").value),academicYear=normalizeAcademicYearToEC(document.getElementById("registrationAcademicYear").value);
   if(!academicYear||!Number.isInteger(semester)){showMessage("courseSlipUploadMessage","Choose the semester and academic year first.","error");return;}
   button.disabled=true;button.textContent="Uploading...";let uploadedPath="";
   try{
