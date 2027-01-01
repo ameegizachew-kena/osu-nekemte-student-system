@@ -1459,7 +1459,7 @@ textarea::placeholder {
         <select id="catalogYearLevel" required></select>
       </div>
       <div class="form-group"><label for="catalogSemester">Semester</label><select id="catalogSemester" required></select></div>
-      <div class="form-group"><label for="catalogAcademicYear">Academic Year</label><input id="catalogAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="2019" required placeholder="2019" aria-describedby="ethiopianYearHelp"><small id="ethiopianYearHelp">Ethiopian Calendar year (e.g. 2019).</small></div>
+      <div class="form-group"><label for="catalogAcademicYear">Academic Year</label><input id="catalogAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="" required placeholder="Current Ethiopian year (e.g. 2019)" aria-describedby="ethiopianYearHelp"><small id="ethiopianYearHelp">Ethiopian Calendar year (e.g. 2019).</small></div>
       <div class="form-group"><label for="catalogCourseCode">Course Code</label><input id="catalogCourseCode" required placeholder="e.g. ENG101"></div>
       <div class="form-group"><label for="catalogCourseName">Course Name</label><input id="catalogCourseName" required></div>
       <div class="form-group"><label for="catalogCredits">Credit Hours</label><input id="catalogCredits" type="number" min="0.5" step="0.5" required></div>
@@ -1475,7 +1475,7 @@ textarea::placeholder {
     <div class="form-group"><label for="catalogFilterDepartment">Department</label><input id="catalogFilterDepartment" placeholder="Filter by department"></div>
     <div class="form-group"><label for="catalogFilterYear">Year Level</label><select id="catalogFilterYear"><option value="">All years</option></select></div>
     <div class="form-group"><label for="catalogFilterSemester">Semester</label><select id="catalogFilterSemester"><option value="">All semesters</option></select></div>
-    <div class="form-group"><label for="catalogFilterAcademicYear">Academic Year</label><input id="catalogFilterAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="2019"></div>
+    <div class="form-group"><label for="catalogFilterAcademicYear">Academic Year</label><input id="catalogFilterAcademicYear" type="number" inputmode="numeric" min="1900" max="2100" step="1" placeholder="Ethiopian year (e.g. 2019)"></div>
     <button type="button" id="refreshCourseCatalog">Refresh Courses</button>
     <div id="courseCatalogList" class="record-list">Load course catalogue to view courses.</div>
   </div>
@@ -4425,6 +4425,10 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
   const level = byId('catalogLevel');
   const year = byId('catalogYearLevel');
   const semester = byId('catalogSemester');
+  function currentEthiopianYear(date=new Date()){
+    const y=date.getFullYear();
+    return date>=new Date(y,8,11,0,0,0,0)?y-7:y-8;
+  }
   const message = (text, bad=false) => {
     const el=byId('catalogMessage'); if(el){el.textContent=text;el.style.color=bad?'#dc2626':'#15803d';}
   };
@@ -4450,7 +4454,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
     if(fs) fs.innerHTML='<option value="">All semesters</option>'+Array.from({length:8},(_,i)=>`<option value="${i+1}">Semester ${i+1}</option>`).join('');
   }
   function reset(){
-    form.reset(); byId('catalogCourseId').value=''; byId('catalogAcademicYear').value='2019';
+    form.reset(); byId('catalogCourseId').value=''; byId('catalogAcademicYear').value=String(currentEthiopianYear());
     level.value='Degree'; populate(); byId('saveCatalogCourse').textContent='Save Course';
     message('Form cleared.');
   }
@@ -4474,7 +4478,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
       const fLevel=byId('catalogFilterLevel').value, fDept=byId('catalogFilterDepartment').value.trim().toLowerCase();
       const fYear=byId('catalogFilterYear').value, fSem=byId('catalogFilterSemester').value;
       const fAY=byId('catalogFilterAcademicYear').value.trim();
-      const rows=(data||[]).filter(c=>(!fLevel||String(c.level||'').toLowerCase()===fLevel.toLowerCase())&&(!fDept||String(c.department||'').toLowerCase().includes(fDept))&&(!fYear||String(c.year_level||'').toLowerCase()===fYear.toLowerCase())&&(!fSem||String(c.semester)===fSem)&&(!fAY||academicYearAliases(fAY).includes(String(c.academic_year||'').trim())));
+      const rows=(data||[]).filter(c=>(!fLevel||String(c.level||'').toLowerCase()===fLevel.toLowerCase())&&(!fDept||String(c.department||'').toLowerCase().includes(fDept))&&(!fYear||String(c.year_level||'').toLowerCase()===fYear.toLowerCase())&&(!fSem||String(c.semester)===fSem)&&(!fAY||academicYearAliases(fAY).some(alias=>academicYearAliases(c.academic_year).includes(alias))));
       host.dataset.rows=JSON.stringify(rows);
       if(!rows.length){host.textContent='No courses match these filters.';return;}
       host.innerHTML=rows.map(c=>`<article class="section-panel" style="margin:10px 0;padding:14px"><strong>${esc(c.course_code)} — ${esc(c.course_name||c.course_title)}</strong><p>${esc(c.level)} | ${esc(c.department)} | ${esc(c.year_level)} | Semester ${esc(c.semester)} | Ethiopian Academic Year ${esc(ethiopianYearLabel(c.academic_year))} (${esc(c.academic_year)})</p><p>Credit Hours: ${esc(c.credit_hours)} | Status: ${esc(c.status||'Active')}</p><button type="button" data-catalog-edit="${esc(c.id)}">Edit</button> <button type="button" data-catalog-toggle="${esc(c.id)}" data-next-status="${String(c.status||'Active').toLowerCase()==='active'?'Inactive':'Active'}">${String(c.status||'Active').toLowerCase()==='active'?'Deactivate':'Activate'}</button> <button type="button" data-catalog-delete="${esc(c.id)}">Delete</button></article>`).join('');
@@ -4502,7 +4506,7 @@ document.getElementById("adminMealSearch").addEventListener("input", renderAdmin
   });
   ['catalogFilterLevel','catalogFilterDepartment','catalogFilterYear','catalogFilterSemester','catalogFilterAcademicYear'].forEach(id=>{const el=byId(id);el.addEventListener('change',load);if(el.tagName==='INPUT')el.addEventListener('input',()=>{clearTimeout(el._courseTimer);el._courseTimer=setTimeout(load,350);});});
   byId('refreshCourseCatalog').addEventListener('click',load);
-  populate();populateFilters();byId('catalogAcademicYear').value='2019';
+  populate();populateFilters();byId('catalogAcademicYear').value=String(currentEthiopianYear());
   // Make sure the course section's controls remain touch/click enabled.
   document.querySelectorAll('#courseManagement button,#courseManagement select,#courseManagement input').forEach(el=>{el.style.pointerEvents='auto';el.style.touchAction='manipulation';});
   window.addEventListener('error',ev=>{if(ev.message)message('Dashboard script error: '+ev.message,true);});
