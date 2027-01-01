@@ -797,6 +797,7 @@ const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentStudent = null;
+window.addEventListener("DOMContentLoaded",()=>{const ay=document.getElementById("registrationAcademicYear");if(ay&&!ay.value)ay.value=String(currentEthiopianYear());});
 let currentSession = null;
 function setText(id,value){
   const element=document.getElementById(id);
@@ -1279,6 +1280,27 @@ async function loadStudentAcademicResults(){
 function normalizeCourseValue(value){
   return String(value??"").trim().toLowerCase().replace(/\s+/g," ").replace(/[._-]/g," ");
 }
+// Degree/Diploma labels may be stored with extra words in student or course rows.
+function normalizeCourseProgramme(value){
+  const v=normalizeCourseValue(value);
+  if(/\bdiploma\b/.test(v)) return "diploma";
+  if(/\bdegree\b|\bbachelor\b|\bbsc\b|\bba\b/.test(v)) return "degree";
+  return v;
+}
+function courseProgrammeMatches(studentLevel,courseLevel){
+  const student=normalizeCourseProgramme(studentLevel),course=normalizeCourseProgramme(courseLevel);
+  return !!student && !!course && student===course;
+}
+// Ethiopian calendar academic year changes around 11 September each Gregorian year.
+function currentEthiopianYear(date=new Date()){
+  const y=date.getFullYear();
+  const newYear=new Date(y,8,11,0,0,0,0);
+  return date>=newYear ? y-7 : y-8;
+}
+function currentEthiopianAcademicRange(){
+  const ec=currentEthiopianYear();
+  return `${ec}/${ec+1}`;
+}
 function normalizeCourseYear(value){
   const v=normalizeCourseValue(value).replace(/^year\s*/,"").trim();
   const roman={i:"1",ii:"2",iii:"3",iv:"4",v:"5",vi:"6",vii:"7",viii:"8"};
@@ -1382,7 +1404,7 @@ async function loadAvailableCourses(){
     stages.active=matching.length;
     matching=matching.filter(course=>courseDepartmentMatches(studentDept,course.department));
     stages.department=matching.length;
-    matching=matching.filter(course=>normalizeCourseValue(course.level)===studentLevel);
+    matching=matching.filter(course=>courseProgrammeMatches(currentStudent.level,course.level));
     stages.level=matching.length;
     matching=matching.filter(course=>normalizeCourseYear(course.year_level)===studentYear);
     stages.year=matching.length;
@@ -1397,7 +1419,7 @@ async function loadAvailableCourses(){
       const code=String(course.course_code||"").trim().toUpperCase();
       return failedCodes.has(code) && courseIsActive(course) &&
         courseDepartmentMatches(studentDept,course.department) &&
-        normalizeCourseValue(course.level)===studentLevel &&
+        courseProgrammeMatches(currentStudent.level,course.level) &&
         !normalCourseIds.has(String(course.id));
     });
     const repeatCourseIds=new Set(repeatCourses.map(course=>String(course.id)));
