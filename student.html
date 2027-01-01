@@ -797,7 +797,6 @@ const SUPABASE_URL = "https://lolsexqgqeimijvcctpy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_irxK41tmqKEpJ4RdbCQD1w_XPJphzlA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentStudent = null;
-window.addEventListener("DOMContentLoaded",()=>{const ay=document.getElementById("registrationAcademicYear");if(ay&&!ay.value)ay.value=String(currentEthiopianYear());});
 let currentSession = null;
 function setText(id,value){
   const element=document.getElementById(id);
@@ -1280,27 +1279,6 @@ async function loadStudentAcademicResults(){
 function normalizeCourseValue(value){
   return String(value??"").trim().toLowerCase().replace(/\s+/g," ").replace(/[._-]/g," ");
 }
-// Degree/Diploma labels may be stored with extra words in student or course rows.
-function normalizeCourseProgramme(value){
-  const v=normalizeCourseValue(value);
-  if(/\bdiploma\b/.test(v)) return "diploma";
-  if(/\bdegree\b|\bbachelor\b|\bbsc\b|\bba\b/.test(v)) return "degree";
-  return v;
-}
-function courseProgrammeMatches(studentLevel,courseLevel){
-  const student=normalizeCourseProgramme(studentLevel),course=normalizeCourseProgramme(courseLevel);
-  return !!student && !!course && student===course;
-}
-// Ethiopian calendar academic year changes around 11 September each Gregorian year.
-function currentEthiopianYear(date=new Date()){
-  const y=date.getFullYear();
-  const newYear=new Date(y,8,11,0,0,0,0);
-  return date>=newYear ? y-7 : y-8;
-}
-function currentEthiopianAcademicRange(){
-  const ec=currentEthiopianYear();
-  return `${ec}/${ec+1}`;
-}
 function normalizeCourseYear(value){
   const v=normalizeCourseValue(value).replace(/^year\s*/,"").trim();
   const roman={i:"1",ii:"2",iii:"3",iv:"4",v:"5",vi:"6",vii:"7",viii:"8"};
@@ -1350,6 +1328,28 @@ function courseAcademicYearMatches(course,selectedYear){
   const value=courseField(course,["academic_year","academicYear","year"]);
   return value==="-" || courseAcademicYearAliases(value).some(v=>courseAcademicYearAliases(selectedYear).includes(v));
 }
+async function checkSemesterProgression(targetSemester, academicYear){
+  if(Number(targetSemester)===1) return {allowed:true,status:"FIRST SEMESTER",gpa:null,message:"First semester registration does not require a previous semester GPA."};
+  const previousSemester=Number(targetSemester)-1;
+  const {data,error}=await db.from("academic_results")
+    .select("credit_hours,grade_point,semester,academic_year")
+    .eq("student_id",currentStudent.student_id)
+    .eq("semester",previousSemester);
+  if(error) throw new Error("Unable to verify the previous semester GPA: "+error.message);
+  const yearAliases=courseAcademicYearAliases(academicYear);
+  const previousResults=(data||[]).filter(row=>
+    row.academic_year==null || String(row.academic_year).trim()==="" ||
+    courseAcademicYearAliases(row.academic_year).some(value=>yearAliases.includes(value))
+  );
+  const totals=calculateAcademicGPA(previousResults);
+  if(!previousResults.length || totals.credits<=0 || totals.gpa==="N/A"){
+    return {allowed:false,status:"RESULT PENDING",gpa:null,message:"Registration is not available yet: Semester "+previousSemester+" results have not been published for the selected academic year."};
+  }
+  const gpa=Number(totals.gpa);
+  if(gpa<1.50) return {allowed:false,status:"FAILED",gpa,message:"FAILED — Your Semester "+previousSemester+" GPA is "+gpa.toFixed(2)+". GPA below 1.50 does not allow registration for the next semester. Please contact your department."};
+  if(gpa<=1.75) return {allowed:true,status:"WARNING",gpa,message:"WARNING — Your Semester "+previousSemester+" GPA is "+gpa.toFixed(2)+". You may register for the next semester, but your WARNING status remains."};
+  return {allowed:true,status:"PASS",gpa,message:"PASS — Your Semester "+previousSemester+" GPA is "+gpa.toFixed(2)+". You may register for this semester."};
+}
 function courseName(course){return courseField(course,["course_name","course_title","title","name"]);}
 function courseCredits(course){return courseField(course,["credit_hours","credit_hour","credits","credit"]);}
 async function loadAvailableCourses(){
@@ -1364,6 +1364,13 @@ async function loadAvailableCourses(){
   }
   button.disabled=true;button.textContent="Loading courses...";box.textContent="Loading courses...";
   try{
+    const progression=await checkSemesterProgression(semester,academicYear);
+    if(!progression.allowed){
+      box.textContent=progression.message;
+      showMessage("courseRegistrationMessage",progression.message,"error");
+      return;
+    }
+    if(progression.status==="WARNING") showMessage("courseRegistrationMessage",progression.message,"error");
     // Load the course catalogue independently. A problem reading the student's
     // registration history must not hide otherwise available courses.
     const {data,error}=await db.from("courses").select("*");
@@ -1404,7 +1411,7 @@ async function loadAvailableCourses(){
     stages.active=matching.length;
     matching=matching.filter(course=>courseDepartmentMatches(studentDept,course.department));
     stages.department=matching.length;
-    matching=matching.filter(course=>courseProgrammeMatches(currentStudent.level,course.level));
+    matching=matching.filter(course=>normalizeCourseValue(course.level)===studentLevel);
     stages.level=matching.length;
     matching=matching.filter(course=>normalizeCourseYear(course.year_level)===studentYear);
     stages.year=matching.length;
@@ -1419,7 +1426,7 @@ async function loadAvailableCourses(){
       const code=String(course.course_code||"").trim().toUpperCase();
       return failedCodes.has(code) && courseIsActive(course) &&
         courseDepartmentMatches(studentDept,course.department) &&
-        courseProgrammeMatches(currentStudent.level,course.level) &&
+        normalizeCourseValue(course.level)===studentLevel &&
         !normalCourseIds.has(String(course.id));
     });
     const repeatCourseIds=new Set(repeatCourses.map(course=>String(course.id)));
@@ -1471,6 +1478,11 @@ async function registerForCourse(course,button){
   if(!currentStudent||!currentSession)return;
   const semester=Number(document.getElementById("registrationSemester").value);
   const academicYear=document.getElementById("registrationAcademicYear").value.trim();
+  try{
+    const progression=await checkSemesterProgression(semester,academicYear);
+    if(!progression.allowed){showMessage("courseRegistrationMessage",progression.message,"error");return;}
+    if(progression.status==="WARNING") showMessage("courseRegistrationMessage",progression.message,"error");
+  }catch(checkError){showMessage("courseRegistrationMessage",checkError.message,"error");return;}
   if(!confirm("Register for "+course.course_code+" — "+courseName(course)+"?"))return;
   button.disabled=true;button.textContent="Registering...";
   try{
